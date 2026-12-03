@@ -42,6 +42,7 @@
 7. **可测试**：纯逻辑落 `lib/utils`、状态落 `lib/hooks`，均配 Vitest 单测；关键流配 Playwright e2e。
 8. **暂不做登录与身份验证**：前后端均不引入用户体系 / 鉴权；任务无归属用户概念。用户的「历史任务」靠**浏览器本地记忆**（localStorage 记录本浏览器创建过的 task_id），不依赖后端按用户过滤。清缓存 / 换设备 / 隐私模式会丢失历史记录（详情页凭 URL 中的 task_id 仍可访问，见 ADR-0002）。
 9. **全栈可调整**：本项目虽以「完成前端页面」为主，但**前端功能实现如有必要，可修改后端代码**（`ppt-speech-python`）以支撑——不限于新增/调整接口字段、任务存储字段、SSE 事件字段等。改后端时遵循：保持向后兼容或同步更新前端调用；同步更新 `api.md` 契约文档；补后端测试；变更记入 ADR（见 §17.3）。
+10. **不造轮子**：实现功能时**优先安装并使用成熟、维护活跃的依赖**（统一用 pnpm，见 §19），不为通用能力（图标、格式化、通知、覆盖率等）手写重复实现；选库遵循小而专、类型友好、与当前技术栈兼容。
 
 ---
 
@@ -602,6 +603,7 @@ components/
 - `ppt-speech-nextjs/README.md`：补充本地启动、目录结构、测试与浏览器验证说明。
 - `.trae/rules/` 下相关规则：与最终实现保持一致（如组件拆分规范落到 `frontend-global.md`）。
 - 如前端功能需要后端配合，**可修改 `ppt-speech-python` 代码与 `api.md` 契约**（见 §2.9、§15.7）；接口/契约变更必须同步：更新 `api.md` + 补/改后端测试 + 前端适配 + ADR 记录，四者一致。
+- 新增/升级依赖须提交 `pnpm-lock.yaml`，保证可复现；依赖选型遵循 §19。
 
 ---
 
@@ -632,3 +634,35 @@ components/
 - 实现阶段发现某文件膨胀时**立即拆分**，不等到收口阶段。
 - 拆分后补全/迁移对应测试，确保 §12.1 覆盖率不回退。
 - 拆分属架构决策时，同步更新 `docs/adr/`（§17）。
+
+---
+
+## 19. 包管理与依赖策略
+
+### 19.1 包管理器
+- 统一使用 **pnpm**（项目已为 pnpm 工作区，根有 `pnpm-workspace.yaml`，`ppt-speech-nextjs` 有 `pnpm-lock.yaml`；规则见 `.trae/rules/frontend-global.md`）。
+- **禁止混用 npm / yarn**。安装依赖：`pnpm add <pkg>`（运行时）/ `pnpm add -D <pkg>`（开发）；CI / 复现安装：`pnpm install --frozen-lockfile`。
+- `pnpm-lock.yaml` **必须提交**，保证团队与 CI 依赖版本一致、可复现。
+
+### 19.2 优先用成熟依赖，避免造轮子
+实现功能前先评估：能否用已有依赖（HeroUI / next-intl / 原生 Web API）实现；不能则**安装合适的成熟库**，不为通用能力手写重复实现。按需选用（非全部必装）：
+
+| 能力 | 推荐方向 | 说明 |
+| --- | --- | --- |
+| 图标 | `lucide-react` | 轻量、树摇友好、类型完备，覆盖侧边栏/按钮/状态图标 |
+| 通知 Toast | 优先 HeroUI 内置 Toaster；不足再 `sonner` | 提交成功/失败、错误提示 |
+| 日期/时间/相对时间 | `date-fns` | 列表创建时间、日志时间戳格式化，小而专 |
+| 文件大小/数字格式化 | `bytes` 或 `intl` 原生 | 上传文件大小展示 |
+| 测试覆盖率 | `@vitest/coverage-v8` | §12.1 计划安装，加 `test:coverage` 脚本 |
+| 滚动列表性能 | `@tanstack/react-virtual`（仅在语音列表确有卡顿时装） | Edge TTS 数百条语音的渲染优化 |
+
+明确**不做**的：
+- HTTP：复用 `lib/api` 基于 `fetch` 的现有封装，**不额外引入 axios**，除非出现明确的拦截器/重试需求。
+- 状态管理：不引入 Redux / Zustand 等全局库，React state + hooks + URL/localStorage 足够（§9）。
+- 不引入与 Next.js 16 / React 19 / Tailwind v4 不兼容的过时库。
+
+### 19.3 选库与新增约束
+- 选库标准：与 Next.js 16 + React 19 + Tailwind v4 兼容；有 TypeScript 类型；维护活跃（近半年有更新、Issue 响应正常）；体积合理（优先小而专，避免引入全家桶）。
+- 新增依赖前先确认：是否可用 HeroUI / 原生实现替代；是否会与现有依赖冲突或显著增大产物体积。
+- 新增依赖须同步：`package.json` + `pnpm-lock.yaml`（提交）+ 正确的导入与类型；如改变构建/运行行为，在 ADR 或文档中说明。
+- 依赖升级遵循「最小必要」原则，不无故大范围升级；升级后跑通 `pnpm build` / `pnpm lint` / `pnpm test:run`。
