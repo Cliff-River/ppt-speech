@@ -50,8 +50,6 @@ ifeq ($(SHELL_FLAVOR),pwsh)
     SHELL := $(strip $(PWSH_EXE))
   endif
   .SHELLFLAGS := -NoProfile -Command
-  # 切换到指定目录；失败即终止（-ErrorAction Stop），不依赖 PowerShell 7 的 &&
-  CD = Set-Location '$(1)' -ErrorAction Stop;
   # PowerShell 删除不存在的路径会返回非零退出码，这里先判断再删除
   RM_RF = if (Test-Path '$(1)') { Remove-Item -Recurse -Force -Path '$(1)' }
   CLEAN_PYCACHE = Get-ChildItem -Path '$(BACKEND_DIR)/src','$(BACKEND_DIR)/tests' -Recurse -Directory -Filter '__pycache__' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
@@ -64,7 +62,6 @@ else ifeq ($(SHELL_FLAVOR),bash)
     SHELL := $(strip $(BASH_EXE))
   endif
   .SHELLFLAGS := -c
-  CD = cd '$(1)' &&
   RM_RF = rm -rf '$(1)'
   CLEAN_PYCACHE = find '$(BACKEND_DIR)/src' '$(BACKEND_DIR)/tests' -type d -name __pycache__ -prune -exec rm -rf {} \;
 else
@@ -154,15 +151,15 @@ install: install-backend install-frontend
 
 install-backend:
 	@echo '==> install backend deps (uv sync)'
-	$(call CD,$(BACKEND_DIR)) $(UV) sync
+	$(UV) --directory $(BACKEND_DIR) sync
 
 install-frontend:
 	@echo '==> install frontend deps (pnpm install)'
-	$(call CD,$(FRONTEND_DIR)) $(PNPM) install
+	$(PNPM) --dir $(FRONTEND_DIR) install
 
 install-test:
 	@echo '==> install backend test deps (uv sync --extra test)'
-	$(call CD,$(BACKEND_DIR)) $(UV) sync --extra test
+	$(UV) --directory $(BACKEND_DIR) sync --extra test
 
 ## ----------------------------------------------------------------------------
 ## Develop
@@ -172,10 +169,10 @@ dev:
 	@$(MAKE) --no-print-directory -j$(JOBS) dev-backend dev-frontend
 
 dev-backend:
-	$(call CD,$(BACKEND_DIR)) $(UV) run python -m ppt_speech.server
+	$(UV) --directory $(BACKEND_DIR) run ppt-speech-server
 
 dev-frontend:
-	$(call CD,$(FRONTEND_DIR)) $(PNPM) dev --port $(FRONTEND_PORT)
+	$(PNPM) --dir $(FRONTEND_DIR) dev --port $(FRONTEND_PORT)
 
 ## ----------------------------------------------------------------------------
 ## Build and production start
@@ -184,21 +181,21 @@ build: build-backend build-frontend
 
 build-backend:
 	@echo '==> build backend (uv build)'
-	$(call CD,$(BACKEND_DIR)) $(UV) build
+	$(UV) --directory $(BACKEND_DIR) build
 
 build-frontend:
 	@echo '==> build frontend (next build, API_BASE_URL=$(API_BASE_URL))'
-	$(call CD,$(FRONTEND_DIR)) $(PNPM) build
+	$(PNPM) --dir $(FRONTEND_DIR) build
 
 start:
 	@echo '==> start backend and frontend production servers (Ctrl+C to stop)'
 	@$(MAKE) --no-print-directory -j$(JOBS) start-backend start-frontend
 
 start-backend:
-	$(call CD,$(BACKEND_DIR)) $(UV) run python -m ppt_speech.server
+	$(UV) --directory $(BACKEND_DIR) run ppt-speech-server
 
 start-frontend:
-	$(call CD,$(FRONTEND_DIR)) $(PNPM) start --port $(FRONTEND_PORT)
+	$(PNPM) --dir $(FRONTEND_DIR) start --port $(FRONTEND_PORT)
 
 ## ----------------------------------------------------------------------------
 ## Test and check
@@ -207,27 +204,27 @@ test: test-backend test-frontend
 
 test-backend:
 	@echo '==> backend tests (unittest + coverage)'
-	$(call CD,$(BACKEND_DIR)) $(UV) run --extra test coverage run -m unittest discover -s tests -v
+	$(UV) --directory $(BACKEND_DIR) run --extra test coverage run -m unittest discover -s tests -v
 
 test-frontend:
 	@echo '==> frontend unit tests'
-	$(call CD,$(FRONTEND_DIR)) $(PNPM) test:unit
+	$(PNPM) --dir $(FRONTEND_DIR) test:unit
 
 test-frontend-watch:
-	$(call CD,$(FRONTEND_DIR)) $(PNPM) test
+	$(PNPM) --dir $(FRONTEND_DIR) test
 
 test-frontend-integration:
 	@echo '==> frontend integration tests (backend must be running at $(API_BASE_URL))'
-	$(call CD,$(FRONTEND_DIR)) $(PNPM) test:integration
+	$(PNPM) --dir $(FRONTEND_DIR) test:integration
 
 lint:
 	@echo '==> frontend ESLint'
-	$(call CD,$(FRONTEND_DIR)) $(PNPM) lint
+	$(PNPM) --dir $(FRONTEND_DIR) lint
 
 verify: lint test
 
 check-redis:
-	@$(call CD,$(BACKEND_DIR)) $(UV) run python -c 'import socket, sys; s = socket.socket(); s.settimeout(3); rc = s.connect_ex(("$(REDIS_HOST)", $(REDIS_PORT))); print("Redis reachable: $(REDIS_HOST):$(REDIS_PORT)" if rc == 0 else "Redis unreachable: $(REDIS_HOST):$(REDIS_PORT)"); sys.exit(rc)'
+	@$(UV) --directory $(BACKEND_DIR) run python -c 'import socket, sys; s = socket.socket(); s.settimeout(3); rc = s.connect_ex(("$(REDIS_HOST)", $(REDIS_PORT))); print("Redis reachable: $(REDIS_HOST):$(REDIS_PORT)" if rc == 0 else "Redis unreachable: $(REDIS_HOST):$(REDIS_PORT)"); sys.exit(rc)'
 
 ## ----------------------------------------------------------------------------
 ## Clean
