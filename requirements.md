@@ -532,7 +532,7 @@ components/
    - 组件交互：`FileUpload`（选择/拖拽/校验）、`StatusBadge`、`MiniProgress`。
 2. **集成测试**：创建页提交成功 → 跳转详情页 → SSE 进度 → 下载（mock API + mock SSE）。
 3. **e2e（Playwright）**：扩展 `e2e/smoke.spec.ts`，覆盖默认跳 `/tasks`、空态引导、创建页表单校验、提交→详情进度→下载、列表→详情跳转、语言切换、主题切换。
-   - **后端依赖落地（定死一种）**：`playwright.config.ts` 配置 `webServer` 数组，e2e 前同时启动**真实前端**（`pnpm build` 后 `pnpm start`，端口 3000）与**真实后端**（`uv run uvicorn ppt_speech.server.main:app --port 8000`，需本地 redis 可用，参考根 `Makefile` / `dev-containers` 启动依赖）；前端通过 `.env` 注入 `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`。无 redis 的环境 e2e 可标记跳过，但本地开发必须跑通真实闭环（ADR-0003 验证 SSE 直连与多任务流）。
+   - **后端依赖落地（定死一种）**：`playwright.config.ts` 配置 `webServer` 数组，e2e 前同时启动**真实前端**（`pnpm build` 后 `pnpm start`，端口 3000）与**真实后端**（从仓库根执行 `make dev-backend`，等价于 `uv --directory ppt-speech-python run ppt-speech-server`；端口由 `PORT` 环境变量控制，默认 8000，`REDIS_HOST`/`REDIS_PORT` 同理由环境变量注入）；需本地 redis 可用，参考根 `Makefile` / `dev-containers` 启动依赖。前端通过 `.env` 注入 `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`。无 redis 的环境 e2e 可标记跳过，但本地开发必须跑通真实闭环（ADR-0003 验证 SSE 直连与多任务流）。
 4. 不改坏既有测试（`useVoiceSource`、`useVoicesList`、`voiceFilter`、`api`、`voice.api` 现有用例保持绿）。
 
 ### 12.1 测试覆盖度要求
@@ -558,8 +558,8 @@ components/
 **目标**：建立设计 Token、明暗主题、HeroUI Provider，为后续页面提供基座。
 **动作**：
 1. 安装依赖：`pnpm add lucide-react`；`pnpm add -D @vitest/coverage-v8`；在 `package.json` 的 `scripts` 增加 `"test:coverage": "vitest run --coverage"`。
-2. **后端连接配置（P0，ADR-0003）**：新建 `ppt-speech-nextjs/.env.example`（含 `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`，提交）；本地建 `.env.local`（已 gitignore）覆盖；确认 `lib/api/api.ts` 的 `baseUrl` 从该环境变量取（缺省回退 `http://127.0.0.1:8000`），所有请求与 SSE 拼绝对地址直连后端。
-3. **后端开启 CORS**：在 `ppt-speech-python` 后端允许前端来源（默认 `http://localhost:3000`）跨域访问，含 `text/event-stream`；同步后端与 `api.md`（§2.9）。
+2. **后端连接配置（P0，ADR-0003）**：新建 `ppt-speech-nextjs/.env.example`（含 `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`，需提交）；⚠️ 现有 `.gitignore` 的 `.env*` 会忽略它，必须在 `.gitignore` 追加一行 `!.env.example` 才能提交。本地建 `.env.local`（已被 gitignore）覆盖。修改 `lib/api/api.ts` 的 `API_BASE_URL`：从该环境变量取，**缺省回退改为 `http://127.0.0.1:8000`**（当前为 `""`，未配环境变量时请求会打到前端自身导致 404）；所有请求与 SSE 拼绝对地址直连后端。
+3. **后端开启 CORS（P0 阻塞）**：在 `ppt-speech-python` 后端允许前端来源跨域访问，含 `text/event-stream`。**当前后端未启用 CORS**，若不先做，阶段 1 起服务后 `/api/v1/voices` 等请求会被浏览器拦截，连现有语音列表都加载失败；允许来源通过环境变量配置（默认 `http://localhost:3000`），避免硬编码便于部署；同步后端与 `api.md`（§2.9）。
 4. **coverage 配置落地**：在 `vitest.config.mts` 的 `test` 块新增 `coverage`（provider v8 + thresholds 按 §12.1 + exclude `.next`/`e2e`/`*.config.*`），使 `pnpm test:coverage` 不达标即失败。
 5. 编辑 `app/globals.css`（按 §3.3 Token 表与 §7.1）：新增 `:root`（亮）与 `[data-theme="dark"]`（暗）语义变量；用 `@theme inline` 映射语义色到 Tailwind（与 HeroUI v3 变量不重复定义，§7.1）；补全局基础样式与工具类（`.glass` / `.card-hover` / `.text-gradient` / `.animate-fade-in` / `.animate-pulse-ring`）；加 `@media (prefers-reduced-motion: reduce)` 降级动效。
 6. 新建 `lib/hooks/useTheme.ts`（读写 `ppt_speech_theme`，向 `<html>` 应用 `data-theme`，暴露 `toggle`）。
@@ -690,8 +690,9 @@ components/
 代码编写完成后，**必须启动 Trae 内置浏览器进行调试与验证**，不能只依赖单元测试。
 
 ### 16.1 启动方式
-- `pnpm dev` 起前端本地服务（默认 3000），用 Trae 内置浏览器打开 `http://localhost:3000`；本地 `.env.local` 配好 `NEXT_PUBLIC_API_BASE_URL`（默认 `http://127.0.0.1:8000`）。
-- 后端服务 + redis 需同时可用（参考根 `Makefile` / `dev-containers`），以便跑通提交 → 进度 → 下载真实闭环，并验证 ADR-0003 的 SSE 直连与多任务流。仅前端静态走查时可临时 mock `/api/v1/*`，但阶段 7 验收必须用真实后端。
+- **推荐**：从仓库根执行 `make dev`——已自动注入 `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`、`PORT`、`REDIS_HOST`/`REDIS_PORT`，并同时启动前后端（后端 `make dev-backend` = `uv run ppt-speech-server`，前端 3000）。用 Trae 内置浏览器打开 `http://localhost:3000`。
+- 备选：单独起前端时用 `pnpm dev`，并在 `ppt-speech-nextjs/.env.local` 配 `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`；后端需单独 `make dev-backend` 起。
+- redis 需同时可用（参考根 `Makefile` / `dev-containers`），以便跑通提交 → 进度 → 下载真实闭环，并验证 ADR-0003 的 SSE 直连与多任务流。仅前端静态走查时可临时 mock `/api/v1/*`，但阶段 7 验收必须用真实后端。
 
 ### 16.2 验证清单（逐项通过并截图/记录留存）
 1. 默认进入 `/tasks`，空态引导「去创建一个」正确。
@@ -732,7 +733,8 @@ components/
 
 ### 17.4 同步更新的文档
 - `requirements.md`（本文档，作为实现方案源头）。
-- `ppt-speech-nextjs/README.md`：补充本地启动、目录结构、测试与浏览器验证说明。
+- `ppt-speech-nextjs/README.md`：补充本地启动（`make dev` / `pnpm dev` + `.env.local`）、目录结构、测试与浏览器验证说明。
+- `ppt-speech-python/README.md`：修正其「前端通过 `BACKEND_ORIGIN` 配置后端地址」的过时描述——前端实际使用 `NEXT_PUBLIC_API_BASE_URL`（`make dev` 已注入），需对齐。
 - `.trae/rules/` 下相关规则：与最终实现保持一致（如组件拆分规范落到 `frontend-global.md`）。
 - 如前端功能需要后端配合，**可修改 `ppt-speech-python` 代码与 `api.md` 契约**（见 §2.9、§15.7）；接口/契约变更必须同步：更新 `api.md` + 补/改后端测试 + 前端适配 + ADR 记录，四者一致。
 - 新增/升级依赖须提交 `pnpm-lock.yaml`，保证可复现；依赖选型遵循 §19。
@@ -772,7 +774,7 @@ components/
 ## 19. 包管理与依赖策略
 
 ### 19.1 包管理器
-- 统一使用 **pnpm**（项目已为 pnpm 工作区，根有 `pnpm-workspace.yaml`，`ppt-speech-nextjs` 有 `pnpm-lock.yaml`；规则见 `.trae/rules/frontend-global.md`）。
+- 统一使用 **pnpm**（`ppt-speech-nextjs` 为独立 pnpm 项目，自带 `pnpm-lock.yaml` 与 `pnpm-workspace.yaml`——后者仅 `allowBuilds` 配置；仓库根无 monorepo workspace，前端依赖在 `ppt-speech-nextjs/` 内安装；规则见 `.trae/rules/frontend-global.md`）。
 - **禁止混用 npm / yarn**。安装依赖：`pnpm add <pkg>`（运行时）/ `pnpm add -D <pkg>`（开发）；CI / 复现安装：`pnpm install --frozen-lockfile`。
 - `pnpm-lock.yaml` **必须提交**，保证团队与 CI 依赖版本一致、可复现。
 
