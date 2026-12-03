@@ -2,6 +2,39 @@
 
 > 子项目：`ppt-speech-nextjs`（Next.js 16 + TypeScript + Tailwind CSS v4 + HeroUI v3 + next-intl）
 > 目标：在已有导航栏与语音列表基础设施之上，完成完整、现代、美观、易用的前端页面。
+> 受众：本文件是给 **AI Agent 的一次性完整实施方案**，按 §13 顺序执行即可一轮交付。
+
+---
+
+## 0. Agent 执行前必读（一次性实施约定）
+
+### 0.1 执行方式
+- **顺序执行**：严格按 §13 的「阶段 0 → 7」自上而下推进；**每阶段结束必须跑通其「验证」命令、全部通过后才进入下一阶段**，不跳阶段、不攒到最后一起修。
+- **边做边验**：每改完一组文件立即 `pnpm lint` / `pnpm test:run`，错误当场修，不堆积。
+- **先读后写**：动手前先读 §1.1 列出的已有文件与 `.trae/rules/` 规则，复用而非重写。
+- **遇阻处理**：HeroUI v3 API 不确定时查 `@heroui/react` 导出与 `.trae/rules/heroui-rules.md`，不臆造属性；后端契约以 `ppt-speech-python/docs/api.md` 为准。
+
+### 0.2 不可违反的硬约束
+1. **包管理只用 pnpm**：装依赖用 `pnpm add <pkg>` / `pnpm add -D <pkg>`，禁止 npm/yarn；`pnpm-lock.yaml` 必须提交。
+2. **不造轮子**：通用能力（图标、格式化、通知、覆盖率、滚动）优先装成熟库（§19.2），不手写重复实现；UI 优先 HeroUI v3，不够再原生 + Tailwind 补。
+3. **不做登录/鉴权**：前后端均不引入用户体系；「我的历史」靠 `localStorage` 的 `ppt_speech_my_task_ids`（见 ADR-0002）；列表页**不用**后端 `listTasks`，只用本地记录的 id 逐条 `getTask`。
+4. **任务身份靠 URL**：详情页 `task_id` 取 `useParams()`，不存 `current_task` 到 localStorage。
+5. **单文件 ≤ 300 行**（不含测试）；页面容器只做组合与状态聚合；超限立即拆分（§18）。
+6. **后端可改但要同步**：实现前端功能确需后端配合时可改 `ppt-speech-python`，但必须同步更新 `api.md` + 后端测试 + ADR，禁止只改前端绕后端导致不一致（§2.9、§15.7）。
+7. **不破坏既有**：不无故改坏 `request` / `fetchVoices` / `useVoiceSource` / `useVoicesList` / `voiceFilter` 及其现有测试。
+
+### 0.3 常用验证命令（在 `ppt-speech-nextjs/` 目录执行）
+| 目的 | 命令 | 通过标准 |
+| --- | --- | --- |
+| 类型/构建 | `pnpm build` | exit 0，无 TS 错误 |
+| 代码规范 | `pnpm lint` | exit 0 |
+| 单测 | `pnpm test:run` | 全部 pass |
+| 覆盖率 | `pnpm test:coverage` | 达 §12.1 阈值（阶段 0 安装后才有该脚本） |
+| e2e | `pnpm test:e2e` | 全部 pass（需后端可用或已 mock） |
+| 本地预览 | `pnpm dev` | 打开 http://localhost:3000 无控制台报错 |
+
+### 0.4 最终出口
+全部阶段完成后必须同时满足：① 用 Trae 内置浏览器按 §16 清单验证通过；② §20 完成自检清单全部勾选；③ 文档与 ADR 已同步（§17）。三者满足才视为实施完成。
 
 ---
 
@@ -491,38 +524,92 @@ components/
 
 ---
 
-## 13. 分阶段实施计划
+## 13. 分阶段执行清单（Agent 按此顺序执行）
 
-> 每阶段结束应保证 `pnpm build` / `pnpm lint` / `pnpm test:run` 通过。
+> 每个阶段 = **目标 → 动作（文件级）→ 验证**。验证不通过不得进入下一阶段。
+> 所有命令在 `ppt-speech-nextjs/` 目录执行；设计细节见 §3/§5/§7，契约见 `ppt-speech-python/docs/api.md`。
 
 ### 阶段 0：基础设施与设计系统
-- 补 `HeroUIProvider`；扩展 `globals.css` 语义 Token + 明暗主题；新增 `useTheme` + 防闪烁脚本。
-- 验证：主题切换无闪烁、无 hydration 警告、Token 类名可用。
+**目标**：建立设计 Token、明暗主题、HeroUI Provider，为后续页面提供基座。
+**动作**：
+1. 安装依赖：`pnpm add lucide-react`；`pnpm add -D @vitest/coverage-v8`；在 `package.json` 的 `scripts` 增加 `"test:coverage": "vitest run --coverage"`。
+2. 编辑 `app/globals.css`（按 §3.3 Token 表与 §7.1）：新增 `:root`（亮）与 `[data-theme="dark"]`（暗）语义变量；用 `@theme inline` 映射语义色到 Tailwind；补全局基础样式与工具类（`.glass` / `.card-hover` / `.text-gradient` / `.animate-fade-in` / `.animate-pulse-ring`）。
+3. 新建 `lib/hooks/useTheme.ts`（读写 `ppt_speech_theme`，向 `<html>` 应用 `data-theme`，暴露 `toggle`）。
+4. 新建 `components/providers/ThemeScript.tsx`（防 hydration 闪烁的内联脚本）。
+5. 编辑 `app/[locale]/layout.tsx`：包裹 `<HeroUIProvider>` + 渲染 `<ThemeScript/>`，`<body>` 带主题 className（§7.2、§7.3）。
+**验证**：`pnpm lint` 绿 → `pnpm test:run` 绿（既有用例不破坏）→ `pnpm dev` 起服务，明暗切换无闪烁、无 hydration 警告；确认 `coverage/` 已在 `.gitignore`。
 
-### 阶段 1：布局框架（侧边栏 + 顶部条 + 路由骨架）
-- 新增 `AppShell`/`Sidebar`/`TopBar`/`ThemeToggle`；`page.tsx` redirect 到 `/tasks`；新建 `/new`、`/tasks`、`/tasks/[id]` 三个占位页。
-- 验证：三页路由可切换、侧边栏当前项高亮、移动端抽屉可用。
+### 阶段 1：布局框架 + 路由骨架
+**目标**：搭起侧边栏 + 顶部工具条 + 三页路由骨架，页面可切换。
+**动作**：
+1. 新建 `components/layout/AppShell.tsx`（整体布局容器）。
+2. 新建 `components/layout/Sidebar.tsx`、`components/layout/SidebarNav.tsx`（功能导航：创建任务 / 任务列表，当前项高亮）。
+3. 新建 `components/layout/TopBar.tsx`（语言 / 主题 / GitHub + 移动端汉堡）。
+4. 新建 `components/NavigationBar/ThemeToggle.tsx`；优化 `NavigationBar/Logo.tsx`、`GitHubLink.tsx` 样式对齐新 Token（保留 `LanguageSelector.tsx` 逻辑）。
+5. 编辑 `app/[locale]/layout.tsx`：用 `AppShell` 包裹 `{children}`；内部链接一律用 `@/i18n/navigation` 的 `Link`。
+6. 编辑 `app/[locale]/page.tsx`：重定向到 `/tasks`（用 next-intl 的 `redirect`，保留 locale）。
+7. 新建三个占位页：`app/[locale]/new/page.tsx`、`app/[locale]/tasks/page.tsx`、`app/[locale]/tasks/[id]/page.tsx`（先渲染简单标题）。
+**验证**：`pnpm build` 绿 → 浏览器访问三页可切换、侧边栏当前项高亮、移动端抽屉可用、语言切换保持当前路由。
 
-### 阶段 2：API 层与 Hooks
-- 新增 `lib/types/task.ts`、`task.api.ts`、`progress.sse.ts`（解析抽纯函数）；新增各 hooks；补单测。
+### 阶段 2：API 层 + 类型 + Hooks
+**目标**：补齐任务相关的数据访问与状态层，并配单测。
+**动作**：
+1. 新建 `lib/types/task.ts`（类型定义见 §8）。
+2. 新建 `lib/api/task.api.ts`：`createTask` / `getTask` / `listTasks` / `getResultDownloadUrl` / `fetchHealth`，复用 `lib/api/api.ts` 的 `request`。
+3. 新建 `lib/api/progress.sse.ts`：`subscribeProgress(taskId, handlers)`；解析逻辑抽纯函数 `parseProgressEvent(raw)`。
+4. 新建 `lib/utils/stageLabel.ts`（stage → 多语言 key 的纯映射）。
+5. 新建 hooks（§9.1）：`useTaskProgress` / `useCreateTask` / `useTasksList` / `useTaskResult` / `useRecentVoices` / `useCreateFormDraft` / `useHealth` / `useMyTaskIds`（`useTheme` 阶段 0 已建）。
+6. 补单测：`task.api.test.ts`、`progress.sse.test.ts`、`stageLabel.test.ts` 及各 hooks 测试（mock fetch / EventSource / localStorage）。
+**验证**：`pnpm test:run` 绿 → `pnpm test:coverage` 达 §12.1 阈值 → `pnpm lint` 绿。
 
 ### 阶段 3：创建任务页 `/new`
-- 实现上传/选音/选项表单 + 提交；提交成功跳详情页；配置持久化回填；i18n 文案。
-- 提交成功时把 `task_id` 写入 `localStorage` 的 `ppt_speech_my_task_ids`（供列表页展示「我的历史」，见 ADR-0002）。
+**目标**：完成上传 → 选音 → 选项 → 提交 → 跳转详情页的表单页。
+**动作**：
+1. 新建 `components/CreateTaskPage/{index,FileUpload,AdvancedOptions}.tsx` 与 `components/CreateTaskPage/VoicePicker/{index,VoiceFilters,VoiceList,RecentVoices}.tsx`（§10）。
+2. `index.tsx` 聚合表单状态：文件校验（`.pptx` / `≤100MB` / 非空）、语音选择（复用 `useVoiceSource` + `useVoicesList`，默认 `zh-CN-XiaoxiaoNeural`）、高级选项（语速正则 / 翻页 / 延迟）。
+3. 提交：调 `useCreateTask` → 成功则用 `useMyTaskIds` 把 `task_id` 写入 `localStorage.ppt_speech_my_task_ids` → `router.push(/tasks/${task_id})`；失败 Toast。
+4. 配置持久化：`useCreateFormDraft` 回填语音/语速/翻页。
+5. 补 `messages/{zh,en,fr,ja}.json` 的 `create` / `upload` / `voice` / `options` 文案（§11）。
+**验证**：`pnpm build` / `pnpm lint` 绿 → 浏览器走查：上传校验提示、语音筛选选中、选项折叠、提交中态、成功跳转。
 
-### 阶段 4：任务列表页 `/tasks`
-- 实现表格/卡片列表 + 迷你进度 + 轮询 + 空态 + 跳转详情；操作按钮（查看/下载）。
-- 数据来源：`useMyTaskIds`（localStorage 本地记录）+ 逐条 `getTask` 快照；**不**用后端 `listTasks`（见 ADR-0002）。
+### 阶段 4：任务列表页 `/tasks`（默认首页）
+**目标**：多任务总览，轻量概览，点击进详情。
+**动作**：
+1. 新建 `components/TasksListPage/{index,TasksTable,TaskRow,TaskCard}.tsx`（§10）。
+2. 数据源：`useMyTaskIds` 取本地记录 → 逐条 `getTask` 取快照渲染；**不**调用 `listTasks`（ADR-0002）。
+3. 实现：状态 Chip、迷你进度条（`MiniProgress`）、阶段、页数、时间；「查看」跳详情、「下载」仅完成态可用。
+4. 低频轮询（约 10s 逐条刷新），`visibilitychange` 页面隐藏时暂停；本地 id 后端 404 时标记「已失效」可移除。
+5. 空态引导跳 `/new`；响应式：PC 表格 / `<md` 卡片（`TaskCard`）。
+6. 新建 `components/ui/{StatusBadge,MiniProgress,EmptyState}.tsx`；补 `messages` 的 `task` 文案。
+**验证**：`pnpm build` / `pnpm lint` / `pnpm test:run` 绿 → 浏览器：空态、多条总览、轮询微动、点击进详情、失效 id 处理。
 
 ### 阶段 5：任务详情页 `/tasks/[id]`
-- 实现 SSE 进度各状态视图（连接中/进行中/完成/失败）+ 断线重连 + 下载；阶段 Steps + 日志流。
+**目标**：单个任务 SSE 实时进度 + 结果下载。
+**动作**：
+1. 新建 `components/TaskDetailPage/{index,ProgressOverview,StageSteps,ProgressLog,ResultCard,ErrorCard}.tsx`（§10）。
+2. `index.tsx`：`useParams()` 取 `task_id` → 首屏 `getTask` 快照回填 → `useTaskProgress(taskId)` 订阅 SSE。
+3. 状态视图：连接中骨架 / 进行中（阶段 Steps + 进度条 + ETA + 日志流自动滚底）/ 完成（`ResultCard` 下载）/ 失败（`ErrorCard` 重试）。
+4. 断线重连：非终态断开显示「重新连接」按钮；`useTaskResult` 下载并捕获 409 / 410 / 404。
+5. 任务不存在（快照 404）：显示提示 + 返回列表。
+6. 补 `messages` 的 `detail` / `result` / `error` 文案。
+**验证**：`pnpm build` / `pnpm lint` / `pnpm test:run` 绿 → 浏览器（后端或 mock SSE）：进度实时更新、完成下载、断线重连、失败重试、404。
 
-### 阶段 6：打磨与测试收口
-- 响应式断点细调、动效统一、无障碍（aria/键盘焦点）；补全 e2e；跑通全部测试与构建；启用 coverage 并达到 §12.1 阈值。
+### 阶段 6：打磨 + 测试收口
+**目标**：响应式、动效、无障碍、测试覆盖全绿。
+**动作**：
+1. 三档断点细调（PC / 平板 / 手机）、动效统一（缓动与时长按 §3.2）、a11y（aria-label / 键盘焦点 / 对比度）。
+2. 补全 e2e：扩展 `e2e/smoke.spec.ts`，覆盖 §12 第 3 条场景（mock 后端或起本地后端）。
+3. 跑 `pnpm test:coverage`，补测试至达 §12.1 阈值且整体不回退。
+**验证**：`pnpm build` / `pnpm lint` / `pnpm test:run` / `pnpm test:coverage` 全绿；后端可用时 `pnpm test:e2e` 通过。
 
-### 阶段 7：浏览器验证与文档收口
-- 启动 Trae 内置浏览器，按 §16 清单完成主流程 + 异常路径 + 响应式验证，修复发现的问题并回归，留存截图/记录。
-- 创建 `docs/adr/` 与首条 ADR（§17）；同步更新 `ppt-speech-nextjs/README.md` 与相关 `.trae/rules/` 文档；核对后端 `api.md` 契约是否仍准确（只读核对，不擅自改后端）。
+### 阶段 7：浏览器验证 + 文档收口
+**目标**：用 Trae 内置浏览器完成最终验证，同步文档与 ADR。
+**动作**：
+1. `pnpm dev` 起服务，用 Trae 内置浏览器按 §16 验证清单逐项过；发现问题当场修复并回归。
+2. 同步文档（§17.4）：更新 `ppt-speech-nextjs/README.md`（启动 / 目录 / 测试 / 浏览器验证）；按需更新 `.trae/rules/` 规则。
+3. 确认 `docs/adr/`：`0001`、`0002` 已存在；若实施中产生新架构决策（如改了后端契约、换了数据获取策略），**新增对应 ADR** 并更新 `docs/adr/README.md` 索引。
+4. 若改过后端，确认 `api.md` 与后端测试已同步（§2.9）。
+**验证**：§16 清单全过、无控制台报错 / hydration 警告；§20 自检清单全部勾选。
 
 ---
 
@@ -666,3 +753,24 @@ components/
 - 新增依赖前先确认：是否可用 HeroUI / 原生实现替代；是否会与现有依赖冲突或显著增大产物体积。
 - 新增依赖须同步：`package.json` + `pnpm-lock.yaml`（提交）+ 正确的导入与类型；如改变构建/运行行为，在 ADR 或文档中说明。
 - 依赖升级遵循「最小必要」原则，不无故大范围升级；升级后跑通 `pnpm build` / `pnpm lint` / `pnpm test:run`。
+
+---
+
+## 20. 完成自检清单（Definition of Done）
+
+实施完成前，Agent 必须逐项确认（对应 §14 验收标准 + §0.4 最终出口）：
+
+- [ ] **视觉**：侧边栏 + 顶部条 + 卡片化主内容达现代 SaaS 质感；明暗双主题无闪烁。
+- [ ] **导航**：侧边栏当前项高亮、移动端抽屉、语言/主题/GitHub 正常；三页路由切换流畅。
+- [ ] **主流程闭环**：`/new` 上传 → 选音/配置 → 提交 → 自动跳 `/tasks/[id]` → SSE 实时进度 → 下载。
+- [ ] **多任务总览**：`/tasks` 展示本地记录任务、迷你进度轮询微动、点击进详情、查看/下载操作正确。
+- [ ] **异常处理**：非 pptx / 超大 / 空文件、提交失败、SSE 断线重连、结果 409/410/404、任务不存在 404 均有提示。
+- [ ] **国际化**：四语言切换文案正确且保持当前路由。
+- [ ] **响应式**：PC / 平板 / 手机三档无溢出 / 拥挤。
+- [ ] **工程**：`pnpm build` / `pnpm lint` / `pnpm test:run` 全绿，既有测试未破坏。
+- [ ] **覆盖度**：`pnpm test:coverage` 达 §12.1 阈值；新增 API/纯函数/Hook 均有单测，整体不回退。
+- [ ] **浏览器验证**：Trae 内置浏览器按 §16 全过，无控制台报错与 hydration 警告。
+- [ ] **文档与 ADR**：README / 规则已同步；`docs/adr/` 决策记录完整（含实施中新决策）。
+- [ ] **包管理**：仅用 pnpm，`pnpm-lock.yaml` 已提交，无 npm/yarn 产物。
+
+> 全部勾选 = 实施完成，可交付。
