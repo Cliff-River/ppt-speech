@@ -20,7 +20,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
-from typing import Any, Optional, TypedDict
+from typing import Any, Mapping, Optional, TypedDict
 
 from redis.asyncio import Redis
 
@@ -81,6 +81,77 @@ class ProgressEvent(TypedDict, total=False):
 
 def _now() -> float:
     return time.time()
+
+
+def _to_float(value: Any, default: float = 0.0) -> float:
+    """安全转 float，失败返回 default。"""
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _to_int(value: Any, default: int = 0) -> int:
+    """安全转 int，失败返回 default。"""
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def serialize_task_snapshot(
+    task_id: str, data: Mapping[str, Any]
+) -> dict[str, Any]:
+    """将 Redis Hash 任务快照转换为对外暴露的 ``TaskSnapshot`` JSON。
+
+    Hash 中所有值都是字符串，这里统一归一化为前端契约
+    （``requirements.md`` §8）要求的类型：数字、布尔、``null``，并补齐
+    展示字段 ``original_filename`` / ``timestamp`` 以及创建参数
+    （``voice_name`` / ``speech_rate`` / ``auto_advance`` /
+    ``auto_advance_delay``）。
+
+    ``GET /api/v1/tasks/{id}``、批量列表项与 SSE 首事件共用本函数，保证三处
+    输出结构一致。内部存储字段 ``input_filename`` 映射为对外的
+    ``original_filename``，避免改动既有写入路径。
+    """
+    eta_raw = data.get("eta_seconds", "")
+    eta = float(eta_raw) if eta_raw not in (None, "") else None
+
+    auto_advance_raw = data.get("auto_advance", "true")
+    if isinstance(auto_advance_raw, str):
+        auto_advance = auto_advance_raw.strip().lower() in (
+            "true",
+            "1",
+            "yes",
+            "on",
+        )
+    else:
+        auto_advance = bool(auto_advance_raw)
+
+    original_filename = (
+        data.get("input_filename") or data.get("original_filename") or ""
+    )
+
+    return {
+        "task_id": task_id or data.get("task_id", "") or "",
+        "status": data.get("status", "") or "",
+        "stage": data.get("stage", "") or "",
+        "slide_idx": _to_int(data.get("slide_idx", 0)),
+        "total_slides": _to_int(data.get("total_slides", 0)),
+        "percent": _to_float(data.get("percent", 0.0)),
+        "eta_seconds": eta,
+        "message": data.get("message", "") or "",
+        "timestamp": _to_float(
+            data.get("updated_at", data.get("timestamp", 0.0))
+        ),
+        "error": data.get("error") or None,
+        "result_ready": str(data.get("result_ready", "false")).lower() == "true",
+        "voice_name": data.get("voice_name", "") or "",
+        "speech_rate": data.get("speech_rate", "+0%") or "+0%",
+        "auto_advance": auto_advance,
+        "auto_advance_delay": _to_float(data.get("auto_advance_delay", 2.0), 2.0),
+        "original_filename": original_filename,
+    }
 
 
 class ProgressReporter:

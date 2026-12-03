@@ -80,6 +80,7 @@ describe("useVoiceSource 集成测试（真实后端）", () => {
     expect(result.current.error).toBeNull();
   });
 
+  // 两次真实请求 + 大列表深比较，放宽单测超时避免 CI/慢机误报。
   it("挂载后自动拉取真实语音列表，数据与后端契约一致", async () => {
     const expectedVoices = await fetchVoicesDirectly();
 
@@ -113,7 +114,7 @@ describe("useVoiceSource 集成测试（真实后端）", () => {
     expect(
       result.current.voices.every((v) => v.Gender === "Female" || v.Gender === "Male"),
     ).toBe(true);
-  });
+  }, 30_000);
 
   it("返回的列表中包含中文普通话语音 zh-CN-XiaoxiaoNeural", async () => {
     const { result } = renderHook(() => useVoiceSource());

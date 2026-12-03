@@ -12,7 +12,8 @@
 | GET | `/api/v1/tasks/{task_id}/progress` | SSE 实时进度流 | 200 |
 | GET | `/api/v1/tasks/{task_id}` | 查询任务状态 | 200 |
 | GET | `/api/v1/tasks/{task_id}/result` | 下载结果 pptx | 200 |
-| GET | `/api/v1/tasks` | 列出全部任务 | 200 |
+| GET | `/api/v1/tasks` | 列出任务（支持 `ids` 过滤） | 200 |
+| GET | `/api/v1/tasks/progress` | 多任务 SSE 实时进度流（`ids` 过滤） | 200 |
 | GET | `/api/v1/health` | 健康检查 | 200 |
 
 ---
@@ -105,13 +106,26 @@ SSE 实时进度流。`Content-Type: text/event-stream`。
 | `COMPLETED` | 处理完成 |
 | `FAILED` | 处理失败 |
 
+**TaskSnapshot 扩展字段**（快照接口 `GET /api/v1/tasks/{id}` 与 `GET /api/v1/tasks?ids=` 的返回项，在 ProgressEvent 基础上补充；字段已归一化为 JSON 原生类型，非字符串）：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `original_filename` | string | 上传的原始文件名（内部存储字段 `input_filename` 的对外命名） |
+| `voice_name` | string | 创建时的语音名称 |
+| `speech_rate` | string | 创建时的语速（如 `-10%`） |
+| `auto_advance` | bool | 创建时是否启用自动翻页 |
+| `auto_advance_delay` | number | 创建时的自动翻页延迟秒数 |
+| `timestamp` | number | 快照更新时间戳（取自 `updated_at`） |
+
+> SSE 增量事件（pub/sub 转发）为 ProgressEvent，**不一定**携带上述创建参数；首事件为当前快照（TaskSnapshot），携带完整字段。前端「重试」应从 `GET /api/v1/tasks/{id}` 快照读取创建参数预填。
+
 ---
 
 ## GET /api/v1/tasks/{task_id}
 
-查询任务状态快照（Redis Hash 内容）。
+查询任务状态快照（归一化为 TaskSnapshot JSON，含创建参数）。
 
-**成功** `200`：返回任务字段（同 ProgressEvent 的快照，字段为字符串）。
+**成功** `200`：返回 TaskSnapshot（字段为数字/布尔等原生类型，含 `original_filename` 与创建参数）。
 **错误** `404` `not_found`：任务不存在。
 
 ---
@@ -132,7 +146,29 @@ SSE 实时进度流。`Content-Type: text/event-stream`。
 
 ## GET /api/v1/tasks
 
-列出全部任务状态。`200`：`{"tasks": [ <任务快照>, ... ]}`。
+列出任务状态。`200`：`{"tasks": [ <TaskSnapshot>, ... ]}`。
+
+| 查询参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ids` | string | 否 | 逗号分隔的 task_id 列表；传入时只返回这些 id 的快照（不存在的 id 静默忽略），供前端列表页批量快照首屏渲染；不传则返回全部任务（无用户隔离，前端不使用，见 ADR-0002） |
+
+---
+
+## GET /api/v1/tasks/progress
+
+多任务 SSE 实时进度流。`Content-Type: text/event-stream`。
+
+一条连接推送 `ids` 指定的所有任务的进度事件，事件体同 `ProgressEvent`（带 `task_id` 区分），前端按 `task_id` 增量覆盖对应行——列表页无需为每个任务开独立连接或轮询。
+
+| 查询参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ids` | string | 是 | 逗号分隔的 task_id 列表 |
+
+**行为**：
+- 连接建立后，先为每个 id 推送一条当前快照事件（重连续看）；不存在的 id 推送一条 `{"status":"FAILED","error":"not found"}` 后不再订阅。
+- 随后订阅各任务事件频道，转发实时 `ProgressEvent`；所有任务终态（`COMPLETED`/`FAILED`）后流结束。
+- 空闲时推送心跳注释行 `: keepalive`（默认 15s）。
+- 缺少或为空的 `ids` → `400` `{"code":"missing_ids"}`。
 
 ---
 

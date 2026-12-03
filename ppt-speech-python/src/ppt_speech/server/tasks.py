@@ -114,6 +114,17 @@ class TaskManager:
             self._remove_dir(task_dir)
             raise ValueError(str(exc)) from exc
 
+        # 创建参数落盘到 Hash，供后续快照（GET 详情/批量列表/SSE 首事件）返回，
+        # 前端「重试」据此精确预填。ProgressReporter / set_terminal_state 只更新
+        # 进度字段，不会覆盖这些创建参数。
+        voice_name = params.get("voice_name", "zh-CN-XiaoxiaoNeural")
+        speech_rate = params.get("speech_rate", "+0%")
+        auto_advance = "true" if params.get("auto_advance", True) else "false"
+        try:
+            auto_advance_delay = str(float(params.get("auto_advance_delay", 2.0)))
+        except (TypeError, ValueError):
+            auto_advance_delay = "2.0"
+
         # 写入 PENDING 初始状态。
         await self._redis.hset(
             redis_client.task_key(task_id),
@@ -127,6 +138,10 @@ class TaskManager:
                 "eta_seconds": "",
                 "message": "任务已创建，等待处理",
                 "input_filename": filename,
+                "voice_name": voice_name,
+                "speech_rate": speech_rate,
+                "auto_advance": auto_advance,
+                "auto_advance_delay": auto_advance_delay,
                 "created_at": str(asyncio.get_event_loop().time()),
                 "updated_at": str(asyncio.get_event_loop().time()),
                 "error": "",
@@ -234,6 +249,25 @@ class TaskManager:
         task_ids = await self._redis.smembers(redis_client.task_index_key())
         tasks: list[dict[str, str]] = []
         for task_id in task_ids:
+            data = await self.get_task(task_id)
+            if data:
+                tasks.append(data)
+        return tasks
+
+    async def list_tasks_by_ids(
+        self, task_ids: list[str]
+    ) -> list[dict[str, str]]:
+        """按给定 id 顺序返回任务快照；不存在的 id 跳过（不整体 404）。
+
+        供前端列表页批量快照使用：只取本地记录的 id，缺失项静默忽略，由前端
+        标记「已失效」。重复 id 只返回一次。
+        """
+        tasks: list[dict[str, str]] = []
+        seen: set[str] = set()
+        for task_id in task_ids:
+            if not task_id or task_id in seen:
+                continue
+            seen.add(task_id)
             data = await self.get_task(task_id)
             if data:
                 tasks.append(data)

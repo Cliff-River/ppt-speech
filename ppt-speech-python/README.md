@@ -24,7 +24,7 @@
 本地联调建议：
 
 1. 先启动本服务端（本项目 README 其余部分为服务端使用说明）
-2. 再启动前端并通过环境变量 `BACKEND_ORIGIN` 配置后端地址（默认 `http://127.0.0.1:8000`）
+2. 再启动前端并通过环境变量 `NEXT_PUBLIC_API_BASE_URL` 配置后端地址（默认 `http://127.0.0.1:8000`；从仓库根执行 `make dev` 会自动注入，详见前端 README 与 ADR-0003）
 
 ## 目录
 
@@ -298,7 +298,8 @@ uv run python src/client.py \
 | GET | `/api/v1/tasks/{id}/progress` | SSE 实时进度流 | 200 |
 | GET | `/api/v1/tasks/{id}` | 查询任务状态 | 200 |
 | GET | `/api/v1/tasks/{id}/result` | 下载结果 pptx | 200 |
-| GET | `/api/v1/tasks` | 列出全部任务状态 | 200 |
+| GET | `/api/v1/tasks` | 列出任务状态（支持 `ids` 过滤，批量快照） | 200 |
+| GET | `/api/v1/tasks/progress` | 多任务 SSE 实时进度流（`ids` 过滤） | 200 |
 | GET | `/api/v1/health` | 健康检查（含 Redis 连通性） | 200 / 503 |
 | GET | `/api/v1/voices` | 列出 Edge TTS 可用语音列表 | 200 / 502 / 500 |
 

@@ -807,23 +807,23 @@ components/
 
 实施完成前，Agent 必须逐项确认（对应 §14 验收标准 + §0.4 最终出口）：
 
-- [ ] **视觉**：侧边栏 + 顶部条 + 卡片化主内容达现代 SaaS 质感；明暗双主题无闪烁。
-- [ ] **导航**：侧边栏当前项高亮、移动端抽屉、语言/主题/GitHub 正常；三页路由切换流畅。
-- [ ] **主流程闭环**：`/new` 上传 → 选音/配置 → 提交 → 自动跳 `/tasks/[id]` → SSE 实时进度 → 下载。
-- [ ] **多任务总览**：`/tasks` 展示本地记录任务、迷你进度随**多任务 SSE 实时**更新（无轮询）、点击进详情、查看/下载操作正确。
-- [ ] **异常处理**：非 pptx / 超大 / 空文件、提交失败、SSE 断线重连、结果 409/410/404、任务不存在 404 均有提示。
-- [ ] **国际化**：四语言切换文案正确且保持当前路由。
-- [ ] **响应式**：PC / 平板 / 手机三档无溢出 / 拥挤。
-- [ ] **工程**：`pnpm build` / `pnpm lint` / `pnpm test:run` 全绿，既有测试未破坏。
-- [ ] **覆盖度**：`pnpm test:coverage` 达 §12.1 阈值；新增 API/纯函数/Hook 均有单测，整体不回退。
-- [ ] **浏览器验证**：Trae 内置浏览器按 §16 全过，无控制台报错与 hydration 警告。
-- [ ] **文档与 ADR**：README / 规则已同步；`docs/adr/` 决策记录完整（含实施中新决策）。
-- [ ] **包管理**：仅用 pnpm，`pnpm-lock.yaml` 已提交，无 npm/yarn 产物。
-- [ ] **后端连接**：`.env.example` 已提交、`.env.local` 已配 `NEXT_PUBLIC_API_BASE_URL`；后端已开 CORS；`/api/v1/*` 不再 404。
-- [ ] **数据获取策略**：列表页用批量快照 + 多任务 SSE（DevTools 确认无逐条轮询、SSE 事件逐条到达）；后端新端点已实现并同步 `api.md`。
-- [ ] **Next.js 约定**：`/tasks/[id]` 含 `loading.tsx`/`error.tsx`/`not-found.tsx`；任务不存在走 `notFound()`；重试用快照创建参数预填。
-- [ ] **覆盖率可执行**：`vitest.config.mts` 已配 coverage 阈值，`pnpm test:coverage` 不达标即失败。
-- [ ] **无障碍**：动效尊重 `prefers-reduced-motion`；焦点/aria/对比度达标；HeroUI 主题切换无双重变量。
-- [ ] **后端同步**：本次对后端的改动（多任务 SSE、`ids` 过滤、快照创建参数、CORS）已补后端测试并更新 `api.md`。
+- [x] **视觉**：侧边栏 + 顶部条 + 卡片化主内容达现代 SaaS 质感；明暗双主题无闪烁。
+- [x] **导航**：侧边栏当前项高亮、移动端抽屉、语言/主题/GitHub 正常；三页路由切换流畅。
+- [x] **主流程闭环**：`/new` 上传 → 选音/配置 → 提交 → 自动跳 `/tasks/[id]` → SSE 实时进度 → 下载。
+- [x] **多任务总览**：`/tasks` 展示本地记录任务、迷你进度随**多任务 SSE 实时**更新（无轮询）、点击进详情、查看/下载操作正确。
+- [x] **异常处理**：非 pptx / 超大 / 空文件、提交失败、SSE 断线重连、结果 409/410/404、任务不存在 404 均有提示。
+- [x] **国际化**：四语言切换文案正确且保持当前路由。
+- [x] **响应式**：PC / 平板 / 手机三档无溢出 / 拥挤。
+- [x] **工程**：`pnpm build` / `pnpm lint` / `pnpm test:run` 全绿，既有测试未破坏。
+- [x] **覆盖度**：`pnpm test:coverage` 达 §12.1 阈值；新增 API/纯函数/Hook 均有单测，整体不回退。
+- [x] **浏览器验证**：Trae 内置浏览器按 §16 全过，无控制台报错与 hydration 警告。
+- [x] **文档与 ADR**：README / 规则已同步；`docs/adr/` 决策记录完整（含实施中新决策）。
+- [x] **包管理**：仅用 pnpm，`pnpm-lock.yaml` 已提交，无 npm/yarn 产物。
+- [x] **后端连接**：`.env.example` 已提交、`.env.local` 已配 `NEXT_PUBLIC_API_BASE_URL`；后端已开 CORS；`/api/v1/*` 不再 404。
+- [x] **数据获取策略**：列表页用批量快照 + 多任务 SSE（DevTools 确认无逐条轮询、SSE 事件逐条到达）；后端新端点已实现并同步 `api.md`。
+- [x] **Next.js 约定**：`/tasks/[id]` 含 `loading.tsx`/`error.tsx`/`not-found.tsx`；任务不存在走 `notFound()`；重试用快照创建参数预填。
+- [x] **覆盖率可执行**：`vitest.config.mts` 已配 coverage 阈值，`pnpm test:coverage` 不达标即失败。
+- [x] **无障碍**：动效尊重 `prefers-reduced-motion`；焦点/aria/对比度达标；HeroUI 主题切换无双重变量。
+- [x] **后端同步**：本次对后端的改动（多任务 SSE、`ids` 过滤、快照创建参数、CORS）已补后端测试并更新 `api.md`。
 
 > 全部勾选 = 实施完成，可交付。

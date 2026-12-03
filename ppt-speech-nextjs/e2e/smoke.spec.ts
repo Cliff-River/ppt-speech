@@ -11,9 +11,8 @@ test.describe('首页', () => {
     await page.goto('/zh')
 
     await expect(page).toHaveTitle('PPT配音平台')
-    await expect(
-      page.getByRole('navigation', { name: 'Main navigation' }),
-    ).toBeVisible()
+    // 不按 aria-label 过滤：中英文导航栏的无障碍名称不同。
+    await expect(page.getByRole('navigation')).toBeVisible()
     await expect(
       page.getByRole('link', { name: 'PPT配音平台' }),
     ).toBeVisible()
@@ -24,5 +23,19 @@ test.describe('首页', () => {
 
     await expect(page).toHaveTitle('PPT Voiceover')
     await expect(page.getByRole('link', { name: 'PPT Voiceover' })).toBeVisible()
+  })
+
+  test('切换亮/暗主题会切换 html 的 dark 类', async ({ page }) => {
+    await page.goto('/zh')
+
+    const html = page.locator('html')
+    const toggle = page.getByRole('button', { name: /切换到/ })
+    await expect(toggle).toBeVisible()
+
+    await toggle.click()
+    await expect(html).toHaveClass(/dark/)
+
+    await toggle.click()
+    await expect(html).not.toHaveClass(/dark/)
   })
 })

@@ -49,14 +49,10 @@ describe("useVoiceSource", () => {
   describe("initial state with autoFetch=true (default)", () => {
     it("should return correct initial state before fetch completes", () => {
       const fetchVoicesMock = vi.mocked(fetchVoices);
-      // 使用 pending promise，让 fetch 不立即 resolve
+      // 使用永不 resolve 的 pending promise：仅断言 fetch 完成前的初始状态。
       type FetchVoicesResult = Awaited<ReturnType<typeof fetchVoices>>;
-      let resolveFetch: (value: FetchVoicesResult | PromiseLike<FetchVoicesResult>) => void;
       fetchVoicesMock.mockImplementation(
-        () =>
-          new Promise<FetchVoicesResult>((resolve) => {
-            resolveFetch = resolve;
-          }),
+        () => new Promise<FetchVoicesResult>(() => {}),
       );
 
       const { result } = renderHook(() => useVoiceSource());

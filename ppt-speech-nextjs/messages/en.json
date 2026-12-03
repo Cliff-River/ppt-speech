@@ -4,7 +4,23 @@
     "subtitle": "Upload a PPTX, track progress in real-time, and download the voiced result"
   },
   "nav": {
-    "language": "Language"
+    "language": "Language",
+    "new": "New Task",
+    "tasks": "Tasks",
+    "taskDetail": "Task Detail"
+  },
+  "pages": {
+    "new": {
+      "title": "New Task",
+      "subtitle": "Upload a PPTX and configure voiceover options"
+    },
+    "tasks": {
+      "title": "Tasks",
+      "subtitle": "Track the live status of all your voiceover tasks"
+    },
+    "taskDetail": {
+      "title": "Task Detail"
+    }
   },
   "voice": {
     "section": "Voice",
@@ -33,7 +49,14 @@
     "quick": {
       "title": "Recent"
     },
-    "selected": "Selected"
+    "selected": "Selected",
+    "reset": "Reset filters",
+    "empty": "No voices match the filters",
+    "loadMore": "Load more",
+    "selectHint": "Please select a voice first",
+    "defaultLabel": "Default",
+    "loading": "Loading…",
+    "selectPlaceholder": "Select a voice for narration"
   },
   "upload": {
     "section": "Upload",
@@ -42,7 +65,16 @@
       "hint": "Only .pptx is supported"
     },
     "submit": "Submit",
-    "submitting": "Submitting…"
+    "submitting": "Submitting…",
+    "dropzone": "Drag & drop a file here, or click to browse",
+    "dropHint": "Supports .pptx, up to 100 MB per file",
+    "sizeHint": "{size} MB",
+    "remove": "Remove file",
+    "errors": {
+      "notPptx": "Only .pptx files are supported",
+      "tooLarge": "File size must not exceed 100 MB",
+      "empty": "Please select a file before submitting"
+    }
   },
   "task": {
     "section": "Tasks",
@@ -52,7 +84,13 @@
     "downloading": "Downloading…",
     "notReady": "Result is not ready",
     "expired": "Result expired. Please re-submit.",
-    "failed": "Task failed"
+    "failed": "Task failed",
+    "status": {
+      "pending": "Queued",
+      "processing": "Processing",
+      "completed": "Completed",
+      "failed": "Failed"
+    }
   },
   "progress": {
     "section": "Progress",
@@ -60,14 +98,97 @@
     "disconnected": "Disconnected",
     "stage": "Stage",
     "slide": "Slide",
-    "percent": "Progress"
+    "percent": "Progress",
+    "stages": {
+      "validating": "Validating",
+      "readingNotes": "Reading notes",
+      "synthesizing": "Synthesizing",
+      "embedding": "Embedding",
+      "settingTransition": "Setting transitions",
+      "saving": "Saving",
+      "completed": "Completed",
+      "failed": "Failed"
+    }
   },
   "common": {
     "refresh": "Refresh",
     "retry": "Retry",
-    "clear": "Clear"
+    "clear": "Clear",
+    "all": "All",
+    "search": "Search"
   },
   "error": {
-    "generic": "Request failed. Please try again later."
+    "generic": "Request failed. Please try again later.",
+    "submitFailed": "Failed to create task"
+  },
+  "options": {
+    "rate": "Speech rate",
+    "autoAdvance": "Auto-advance",
+    "autoAdvanceDelay": "Advance delay",
+    "rateHint": "Negative slows down, positive speeds up",
+    "delayHint": "Seconds to wait on each slide before auto-advancing",
+    "seconds": "s",
+    "preset": "Preset",
+    "advanced": "Advanced options",
+    "invalidRate": "Rate must be ±number%, e.g. -10%"
+  },
+  "taskList": {
+    "empty": {
+      "title": "No tasks yet",
+      "hint": "Create a voiceover task to get started",
+      "cta": "Create task"
+    },
+    "loading": "Loading tasks…",
+    "error": {
+      "title": "Failed to load"
+    },
+    "stale": {
+      "title": "Task not found",
+      "hint": "It may have expired or been cleaned up",
+      "remove": "Remove"
+    },
+    "meta": {
+      "voice": "Voice",
+      "createdAt": "Created",
+      "eta": "ETA",
+      "slides": "Slides"
+    },
+    "actions": {
+      "view": "View details",
+      "retry": "Resubmit",
+      "remove": "Remove"
+    },
+    "count": "{count} items"
+  },
+  "taskDetail": {
+    "back": "Back to list",
+    "logs": {
+      "title": "Activity log",
+      "empty": "No logs yet"
+    },
+    "result": {
+      "title": "Voiceover ready",
+      "hint": "Download the PPTX with embedded audio"
+    },
+    "failed": {
+      "title": "Task failed",
+      "hint": "Resubmit with the same settings"
+    },
+    "disconnected": {
+      "hint": "Progress connection lost"
+    },
+    "pending": {
+      "hint": "Task submitted, queued for processing…"
+    },
+    "notFound": {
+      "title": "Task not found",
+      "hint": "It may have expired or been cleaned up",
+      "back": "Back to tasks"
+    },
+    "error": {
+      "title": "Failed to load",
+      "hint": "Please try again later",
+      "retry": "Retry"
+    }
   }
 }

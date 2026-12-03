@@ -1,12 +1,8 @@
-import { useTranslations } from "next-intl";
+import { redirect } from "@/i18n/navigation";
+import { getLocale } from "next-intl/server";
 
-
-export default function Home() {
-  const t = useTranslations("app");
-
-  return (
-    <div>
-      {t("title")}
-    </div>
-  );
+// 根路径重定向到任务列表（默认页）
+export default async function HomePage() {
+  const locale = await getLocale();
+  redirect({ href: "/tasks", locale });
 }

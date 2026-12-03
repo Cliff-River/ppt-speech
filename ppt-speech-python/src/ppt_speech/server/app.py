@@ -19,21 +19,29 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator, Optional
 
-from fastapi import Depends, FastAPI, File, Form, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Query, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from redis.asyncio import Redis
 
 from ppt_speech.server import redis_client
 from ppt_speech.server.cleanup import cleanup_loop
 from ppt_speech.server.config import ServerConfig
-from ppt_speech.server.progress import TaskStatus
-from ppt_speech.server.sse import event_stream
+from ppt_speech.server.progress import TaskStatus, serialize_task_snapshot
+from ppt_speech.server.sse import event_stream, multi_event_stream
 from ppt_speech.server.tasks import TaskManager
 
 # PPTX MIME 类型
 _PPTX_MEDIA_TYPE = (
     "application/vnd.openxmlformats-officedocument.presentationml.presentation"
 )
+
+# SSE 响应头：禁用缓存与代理缓冲，保障流式实时性（单/多任务流共用）。
+_SSE_HEADERS = {
+    "Cache-Control": "no-cache",
+    "X-Accel-Buffering": "no",  # 禁用 Nginx 缓冲
+    "Connection": "keep-alive",
+}
 
 # 模块级单例（由 lifespan 初始化），供依赖注入函数返回。
 _config: Optional[ServerConfig] = None
@@ -106,6 +114,17 @@ app = FastAPI(
     description="将 PowerPoint 备注自动转为语音并嵌入演示文稿的 HTTP 服务",
     version="0.1.0",
     lifespan=lifespan,
+)
+
+# CORS：前端通过 NEXT_PUBLIC_API_BASE_URL 浏览器直连后端（含 SSE
+# text/event-stream），不走反向代理。允许来源由 CORS_ALLOWED_ORIGINS 环境
+# 变量（逗号分隔）配置，默认 http://localhost:3000 与 http://127.0.0.1:3000，便于本地与部署切换。
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_config().cors_allowed_origins,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
@@ -227,16 +246,49 @@ async def create_task(
     )
 
 
+@app.get("/api/v1/tasks/progress", response_model=None)
+async def tasks_progress(
+    ids: Optional[str] = Query(None),
+    redis: Redis = Depends(get_redis_dep),
+    config: ServerConfig = Depends(get_config),
+):
+    """多任务 SSE 实时进度流。``ids`` 为逗号分隔的 task_id 列表。
+
+    一条连接推送 ``ids`` 指定的所有任务的进度事件（事件带 ``task_id``），
+    供前端列表页增量更新，避免 N 条单任务连接或轮询。
+
+    注意：本路由必须注册在 ``/api/v1/tasks/{task_id}`` 之前，否则静态段
+    ``progress`` 会被路径参数 ``{task_id}`` 捕获。
+    """
+    from fastapi.responses import StreamingResponse
+
+    if not ids:
+        return _error(400, "missing_ids", "缺少 ids 参数")
+    task_ids = [i.strip() for i in ids.split(",") if i.strip()]
+    if not task_ids:
+        return _error(400, "missing_ids", "ids 为空")
+
+    return StreamingResponse(
+        multi_event_stream(
+            task_ids, redis, heartbeat_seconds=config.sse_heartbeat_seconds
+        ),
+        media_type="text/event-stream",
+        headers=_SSE_HEADERS,
+    )
+
+
 @app.get("/api/v1/tasks/{task_id}", response_model=None)
 async def get_task(
     task_id: str,
     manager: TaskManager = Depends(get_manager),
 ) -> JSONResponse:
-    """查询任务状态。"""
+    """查询任务状态快照（归一化为前端契约类型，含创建参数）。"""
     task = await manager.get_task(task_id)
     if not task:
         return _error(404, "not_found", f"任务不存在: {task_id}")
-    return JSONResponse(status_code=200, content=task)
+    return JSONResponse(
+        status_code=200, content=serialize_task_snapshot(task_id, task)
+    )
 
 
 @app.get("/api/v1/tasks/{task_id}/progress", response_model=None)
@@ -251,11 +303,7 @@ async def task_progress(
     return StreamingResponse(
         event_stream(task_id, redis, heartbeat_seconds=config.sse_heartbeat_seconds),
         media_type="text/event-stream",
-        headers={
-            "Cache-Control": "no-cache",
-            "X-Accel-Buffering": "no",  # 禁用 Nginx 缓冲，保障 SSE 实时性
-            "Connection": "keep-alive",
-        },
+        headers=_SSE_HEADERS,
     )
 
 
@@ -288,8 +336,22 @@ async def task_result(
 
 @app.get("/api/v1/tasks", response_model=None)
 async def list_tasks(
+    ids: Optional[str] = Query(None),
     manager: TaskManager = Depends(get_manager),
 ) -> JSONResponse:
-    """列出所有任务状态。"""
-    tasks = await manager.list_tasks()
+    """列出任务状态。
+
+    - 不传 ``ids``：返回全部任务快照（后端管理视角，前端不使用，ADR-0002）。
+    - 传 ``ids``（逗号分隔）：只返回这些 id 的快照，不存在的 id 静默忽略，
+      供前端列表页批量快照首屏渲染。
+    """
+    if ids:
+        task_ids = [i.strip() for i in ids.split(",") if i.strip()]
+        raw = await manager.list_tasks_by_ids(task_ids)
+    else:
+        raw = await manager.list_tasks()
+
+    tasks = [
+        serialize_task_snapshot(t.get("task_id", ""), t) for t in raw
+    ]
     return JSONResponse(status_code=200, content={"tasks": tasks})

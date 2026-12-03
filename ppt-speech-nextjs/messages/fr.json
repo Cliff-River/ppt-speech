@@ -4,7 +4,23 @@
     "subtitle": "Téléversez un PPTX, suivez la progression en temps réel et téléchargez le résultat"
   },
   "nav": {
-    "language": "Langue"
+    "language": "Langue",
+    "new": "Nouvelle tâche",
+    "tasks": "Tâches",
+    "taskDetail": "Détail de la tâche"
+  },
+  "pages": {
+    "new": {
+      "title": "Nouvelle tâche",
+      "subtitle": "Téléversez un PPTX et configurez le doublage"
+    },
+    "tasks": {
+      "title": "Tâches",
+      "subtitle": "Suivez l’état en direct de tous vos doublages"
+    },
+    "taskDetail": {
+      "title": "Détail de la tâche"
+    }
   },
   "voice": {
     "section": "Voix",
@@ -33,7 +49,14 @@
     "quick": {
       "title": "Récents"
     },
-    "selected": "Sélectionné"
+    "selected": "Sélectionné",
+    "reset": "Réinitialiser les filtres",
+    "empty": "Aucune voix ne correspond aux filtres",
+    "loadMore": "Charger plus",
+    "selectHint": "Veuillez d'abord sélectionner une voix",
+    "defaultLabel": "Par défaut",
+    "loading": "Chargement…",
+    "selectPlaceholder": "Sélectionnez une voix pour la narration"
   },
   "upload": {
     "section": "Téléversement",
@@ -42,7 +65,16 @@
       "hint": "Seulement .pptx est pris en charge"
     },
     "submit": "Envoyer",
-    "submitting": "Envoi…"
+    "submitting": "Envoi…",
+    "dropzone": "Glissez-déposez un fichier ici, ou cliquez pour parcourir",
+    "dropHint": "Format .pptx accepté, 100 Mo maximum par fichier",
+    "sizeHint": "{size} Mo",
+    "remove": "Retirer le fichier",
+    "errors": {
+      "notPptx": "Seuls les fichiers .pptx sont acceptés",
+      "tooLarge": "La taille du fichier ne doit pas dépasser 100 Mo",
+      "empty": "Veuillez sélectionner un fichier avant de soumettre"
+    }
   },
   "task": {
     "section": "Tâches",
@@ -52,7 +84,13 @@
     "downloading": "Téléchargement…",
     "notReady": "Le résultat n’est pas prêt",
     "expired": "Résultat expiré. Veuillez renvoyer.",
-    "failed": "Échec de la tâche"
+    "failed": "Échec de la tâche",
+    "status": {
+      "pending": "En attente",
+      "processing": "Traitement",
+      "completed": "Terminé",
+      "failed": "Échec"
+    }
   },
   "progress": {
     "section": "Progression",
@@ -60,14 +98,97 @@
     "disconnected": "Déconnecté",
     "stage": "Étape",
     "slide": "Diapositive",
-    "percent": "Progression"
+    "percent": "Progression",
+    "stages": {
+      "validating": "Validation",
+      "readingNotes": "Lecture des notes",
+      "synthesizing": "Synthèse",
+      "embedding": "Intégration",
+      "settingTransition": "Transitions",
+      "saving": "Enregistrement",
+      "completed": "Terminé",
+      "failed": "Échec"
+    }
   },
   "common": {
     "refresh": "Rafraîchir",
     "retry": "Réessayer",
-    "clear": "Effacer"
+    "clear": "Effacer",
+    "all": "Tous",
+    "search": "Rechercher"
   },
   "error": {
-    "generic": "Échec de la requête. Veuillez réessayer plus tard."
+    "generic": "Échec de la requête. Veuillez réessayer plus tard.",
+    "submitFailed": "Échec de la création de la tâche"
+  },
+  "options": {
+    "rate": "Débit de parole",
+    "autoAdvance": "Avance automatique",
+    "autoAdvanceDelay": "Délai avant avance",
+    "rateHint": "Négatif ralentit, positif accélère",
+    "delayHint": "Secondes d'attente sur chaque diapositive",
+    "seconds": "s",
+    "preset": "Préréglage",
+    "advanced": "Options avancées",
+    "invalidRate": "Le débit doit être au format ±nombre%, ex. -10%"
+  },
+  "taskList": {
+    "empty": {
+      "title": "Aucune tâche",
+      "hint": "Créez une tâche de voix off pour commencer",
+      "cta": "Créer une tâche"
+    },
+    "loading": "Chargement des tâches…",
+    "error": {
+      "title": "Échec du chargement"
+    },
+    "stale": {
+      "title": "Tâche introuvable",
+      "hint": "Elle a peut-être expiré ou été supprimée",
+      "remove": "Retirer"
+    },
+    "meta": {
+      "voice": "Voix",
+      "createdAt": "Créé le",
+      "eta": "Restant",
+      "slides": "Diapositives"
+    },
+    "actions": {
+      "view": "Voir le détail",
+      "retry": "Re-soumettre",
+      "remove": "Retirer"
+    },
+    "count": "{count} tâches"
+  },
+  "taskDetail": {
+    "back": "Retour à la liste",
+    "logs": {
+      "title": "Journal",
+      "empty": "Aucun journal"
+    },
+    "result": {
+      "title": "Voix off prête",
+      "hint": "Téléchargez le PPTX avec l'audio intégré"
+    },
+    "failed": {
+      "title": "Échec de la tâche",
+      "hint": "Renvoyez avec les mêmes réglages"
+    },
+    "disconnected": {
+      "hint": "Connexion au flux interrompue"
+    },
+    "pending": {
+      "hint": "Tâche soumise, en attente de traitement…"
+    },
+    "notFound": {
+      "title": "Tâche introuvable",
+      "hint": "Elle a peut-être expiré ou été supprimée",
+      "back": "Retour aux tâches"
+    },
+    "error": {
+      "title": "Échec du chargement",
+      "hint": "Veuillez réessayer",
+      "retry": "Réessayer"
+    }
   }
 }

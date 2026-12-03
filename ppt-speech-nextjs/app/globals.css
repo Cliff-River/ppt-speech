@@ -1,27 +1,159 @@
 @import "tailwindcss";
-@import "@heroui/styles"; 
+@import "@heroui/styles";
 
+/*
+ * 设计 Token（仅补充 HeroUI v3 未提供的项目语义色）。
+ *
+ * HeroUI v3 已通过 `@heroui/styles` 的 @theme 注册了完整色板：
+ * background / foreground / surface / border / accent / success /
+ * warning / danger / muted 等——这些开箱即用且随主题切换，故此处
+ * 不重复定义，避免出现「双重变量」导致主题切换错乱。
+ *
+ * 明暗作用域与 HeroUI 保持一致：`:root`/[data-theme="light"] 为亮色，
+ * `.dark`/[data-theme="dark"] 为暗色（见 @heroui/styles 默认主题）。
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --app-primary: #6366f1; /* indigo-500：主按钮、选中态、当前导航项 */
+  --app-primary-foreground: #ffffff;
+  --app-accent: #8b5cf6; /* violet-500：渐变、高亮点缀 */
+  --app-sidebar: #ffffff;
+  --app-sidebar-foreground: #18181b; /* zinc-900 */
+  --app-muted-foreground: #71717a; /* zinc-500 */
+}
+
+.dark,
+[data-theme="dark"] {
+  --app-primary: #818cf8; /* indigo-400 */
+  --app-primary-foreground: #0f172a;
+  --app-accent: #a78bfa; /* violet-400 */
+  --app-sidebar: #111113;
+  --app-sidebar-foreground: #f4f4f5; /* zinc-100 */
+  --app-muted-foreground: #a1a1aa; /* zinc-400 */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* 项目独有色板（HeroUI 未提供） */
+  --color-primary: var(--app-primary);
+  --color-primary-foreground: var(--app-primary-foreground);
+  --color-sidebar: var(--app-sidebar);
+  --color-sidebar-foreground: var(--app-sidebar-foreground);
+  --color-muted-foreground: var(--app-muted-foreground);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), system-ui, -apple-system, "Segoe UI", Roboto,
+      "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--app-primary) 30%, transparent);
+  }
+
+  /* 细淡滚动条（亮色 / 暗色均由 foreground 派生） */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 20%, transparent)
+      transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--foreground) 20%, transparent);
+    border-radius: 9999px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* 玻璃拟态（顶部工具条） */
+  .glass {
+    background: color-mix(in oklab, var(--background) 70%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  /* 卡片悬浮微动效 */
+  .card-hover {
+    transition:
+      transform 0.2s var(--ease-out-fluid, ease),
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--app-primary) 40%, var(--border));
+  }
+
+  /* 品牌渐变文字 */
+  .text-gradient {
+    background: linear-gradient(135deg, var(--app-primary), var(--app-accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* 淡入 */
+  .animate-fade-in {
+    animation: fadeIn 0.3s var(--ease-out-fluid, ease) both;
+  }
+
+  /* 进行中状态的脉动环 */
+  .animate-pulse-ring {
+    animation: pulseRing 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  /* 侧边栏当前项：主色浅底 + 文字主色 + 左侧 3px 竖条 */
+  .sidebar-active {
+    background: color-mix(in oklab, var(--app-primary) 12%, transparent);
+    color: var(--app-primary);
+    box-shadow: inset 3px 0 0 var(--app-primary);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--app-primary) 50%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* 无障碍：尊重减少动态偏好，降级/禁用自定义动效 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

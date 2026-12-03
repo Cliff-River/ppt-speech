@@ -17,12 +17,12 @@
 from __future__ import annotations
 
 import json
-from typing import Any, AsyncIterator, Optional
+from typing import Any, AsyncIterator
 
 from redis.asyncio import Redis
 
 from ppt_speech.server import redis_client
-from ppt_speech.server.progress import TaskStatus
+from ppt_speech.server.progress import TaskStatus, serialize_task_snapshot
 
 
 def _format_data(payload: dict[str, Any]) -> str:
@@ -31,34 +31,8 @@ def _format_data(payload: dict[str, Any]) -> str:
 
 
 def _hash_to_event(task_id: str, data: dict[str, str]) -> dict[str, Any]:
-    """将 Redis Hash 快照转换为事件字典。"""
-    eta_raw = data.get("eta_seconds", "")
-    eta: Optional[float] = float(eta_raw) if eta_raw else None
-    try:
-        percent = float(data.get("percent", "0.0"))
-    except ValueError:
-        percent = 0.0
-    try:
-        slide_idx = int(data.get("slide_idx", "0"))
-    except ValueError:
-        slide_idx = 0
-    try:
-        total_slides = int(data.get("total_slides", "0"))
-    except ValueError:
-        total_slides = 0
-
-    return {
-        "task_id": task_id,
-        "status": data.get("status", ""),
-        "stage": data.get("stage", ""),
-        "slide_idx": slide_idx,
-        "total_slides": total_slides,
-        "percent": percent,
-        "eta_seconds": eta,
-        "message": data.get("message", ""),
-        "error": data.get("error", "") or None,
-        "result_ready": data.get("result_ready", "false").lower() == "true",
-    }
+    """将 Redis Hash 快照转换为对外事件字典（复用统一序列化）。"""
+    return serialize_task_snapshot(task_id, data)
 
 
 async def event_stream(
@@ -161,6 +135,136 @@ async def event_stream(
     finally:
         try:
             await pubsub.unsubscribe(channel)
+            await pubsub.aclose()
+        except Exception:
+            pass
+
+
+async def multi_event_stream(
+    task_ids: list[str],
+    redis: Redis,
+    heartbeat_seconds: int = 15,
+) -> AsyncIterator[str]:
+    """多任务 SSE 流：为 ``task_ids`` 推送快照 + 订阅各任务事件频道。
+
+    供列表页 ``GET /api/v1/tasks/progress?ids=<...>`` 使用。一条连接覆盖多个
+    任务，事件体同 :class:`ProgressEvent`（带 ``task_id`` 区分），前端按
+    ``task_id`` 增量覆盖对应行。
+
+    流程：
+    1. 逐个 ``HGETALL`` 推送首快照（重连续看）；不存在的 id 推 FAILED 并视为
+       终态，不订阅其频道。
+    2. 其余 id 订阅各自 ``ppt_speech:events:{task_id}`` 频道，转发消息。
+    3. 全部任务终态后结束；空闲时推心跳；Redis 异常时给所有非终态任务推
+       FAILED 后结束。
+    """
+    # 去重保序，避免重复 id 导致终态集合计数错误。
+    task_ids = list(dict.fromkeys(task_ids))
+    if not task_ids:
+        return
+
+    terminal: set[str] = set()
+    channels: list[str] = []
+    channel_to_task: dict[str, str] = {}
+
+    # 1) 逐个推送首快照
+    for task_id in task_ids:
+        key = redis_client.task_key(task_id)
+        try:
+            data = await redis.hgetall(key)
+        except Exception:
+            yield _format_data(
+                {
+                    "task_id": task_id,
+                    "status": TaskStatus.FAILED,
+                    "stage": TaskStatus.FAILED,
+                    "message": "读取任务状态失败（Redis 不可用）",
+                    "error": "redis unavailable",
+                }
+            )
+            terminal.add(task_id)
+            continue
+
+        if not data:
+            yield _format_data(
+                {
+                    "task_id": task_id,
+                    "status": TaskStatus.FAILED,
+                    "stage": TaskStatus.FAILED,
+                    "message": "任务不存在或已过期",
+                    "error": "not found",
+                }
+            )
+            terminal.add(task_id)
+            continue
+
+        event = serialize_task_snapshot(task_id, data)
+        yield _format_data(event)
+        if TaskStatus.is_terminal(event.get("status")):
+            terminal.add(task_id)
+        else:
+            ch = redis_client.events_channel(task_id)
+            channels.append(ch)
+            channel_to_task[ch] = task_id
+
+    # 全部终态（或全部缺失）→ 无需订阅，结束。
+    if not channels:
+        return
+
+    # 2) 订阅全部频道，转发消息直到所有任务终态。
+    pubsub = redis.pubsub()
+    try:
+        await pubsub.subscribe(*channels)
+        while True:
+            try:
+                message = await pubsub.get_message(
+                    ignore_subscribe_messages=True,
+                    timeout=heartbeat_seconds,
+                )
+            except Exception:
+                # Redis 异常：给所有非终态任务推 FAILED 后结束。
+                for task_id in task_ids:
+                    if task_id not in terminal:
+                        yield _format_data(
+                            {
+                                "task_id": task_id,
+                                "status": TaskStatus.FAILED,
+                                "stage": TaskStatus.FAILED,
+                                "message": "实时事件流中断（Redis 不可用）",
+                                "error": "redis unavailable",
+                            }
+                        )
+                return
+
+            if message is None:
+                # 超时无消息 → 心跳。
+                yield ": keepalive\n\n"
+                continue
+
+            if message.get("type") != "message":
+                continue
+
+            raw = message.get("data")
+            if isinstance(raw, bytes):
+                raw = raw.decode("utf-8", errors="replace")
+
+            yield f"data: {raw}\n\n"
+
+            try:
+                event = json.loads(raw)
+            except (TypeError, ValueError):
+                continue
+
+            evt_task_id = event.get("task_id") or channel_to_task.get(
+                message.get("channel")
+            )
+            if evt_task_id and TaskStatus.is_terminal(event.get("status")):
+                terminal.add(evt_task_id)
+                if all(t in terminal for t in task_ids):
+                    return
+    finally:
+        try:
+            await pubsub.unsubscribe(*channels)
             await pubsub.aclose()
         except Exception:
             pass

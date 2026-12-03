@@ -14,6 +14,7 @@ import {
 import Logo from "./Logo";
 import GitHubLink from "./GitHubLink";
 import LanguageSelector from "./LanguageSelector";
+import ThemeToggle from "./ThemeToggle";
 
 /**
  * 顶部导航栏组件
@@ -57,6 +58,7 @@ export default function NavigationBar() {
 
             {/* 右侧：桌面端功能区 */}
             <div className="hidden sm:flex items-center gap-2 sm:gap-3">
+              <ThemeToggle />
               <LanguageSelector />
               <GitHubLink />
             </div>
@@ -112,9 +114,10 @@ export default function NavigationBar() {
                     </DrawerHeader>
                     <DrawerBody>
                       <div className="flex flex-col gap-1 py-4">
-                        {/* 移动端语言选择器 */}
-                        <div className="w-full px-2 py-2">
+                        {/* 移动端语言选择器 + 主题切换 */}
+                        <div className="flex items-center justify-between px-2 py-2">
                           <LanguageSelector />
+                          <ThemeToggle />
                         </div>
 
                         {/* 分隔线 */}

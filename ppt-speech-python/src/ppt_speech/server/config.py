@@ -36,6 +36,8 @@ class ServerConfig:
             文件与 Redis 任务键。
         sse_heartbeat_seconds: SSE 心跳间隔（秒）。
         cleanup_interval_seconds: 磁盘清理协程扫描间隔（秒）。
+        cors_allowed_origins: 允许跨域访问的前端来源列表（浏览器直连后端，
+            含 SSE）；逗号分隔的环境变量 CORS_ALLOWED_ORIGINS 覆盖。
     """
 
     redis_host: str = "localhost"
@@ -48,6 +50,12 @@ class ServerConfig:
     result_ttl_seconds: int = 3600
     sse_heartbeat_seconds: int = 15
     cleanup_interval_seconds: int = 300
+    cors_allowed_origins: list[str] = field(
+        default_factory=lambda: [
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+        ]
+    )
 
     @classmethod
     def from_env(cls) -> "ServerConfig":
@@ -58,6 +66,7 @@ class ServerConfig:
         """
         work_dir = os.environ.get("WORK_DIR")
         max_upload_mb = os.environ.get("MAX_UPLOAD_MB")
+        cors_origins_env = os.environ.get("CORS_ALLOWED_ORIGINS")
 
         return cls(
             redis_host=os.environ.get("REDIS_HOST", "localhost"),
@@ -73,5 +82,13 @@ class ServerConfig:
             sse_heartbeat_seconds=int(os.environ.get("SSE_HEARTBEAT_SECONDS", "15")),
             cleanup_interval_seconds=int(
                 os.environ.get("CLEANUP_INTERVAL_SECONDS", "300")
+            ),
+            cors_allowed_origins=(
+                [o.strip() for o in cors_origins_env.split(",") if o.strip()]
+                if cors_origins_env
+                else [
+                    "http://localhost:3000",
+                    "http://127.0.0.1:3000",
+                ]
             ),
         )

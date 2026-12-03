@@ -1,36 +1,115 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ppt-speech-nextjs
 
-## Getting Started
+PPT 配音平台的前端：上传 `.pptx` → 选音 / 配置 → 提交 → SSE 实时进度 → 下载配音结果，
+并在「任务列表」里用一条**多任务 SSE** 总览本地记录的所有任务进度。
 
-First, run the development server:
+配套后端：同仓库 `../ppt-speech-python`（FastAPI + Redis）。数据获取策略见
+[`docs/adr/0003-frontend-data-strategy.md`](../docs/adr/0003-frontend-data-strategy.md)。
+
+## 技术栈
+
+- **Next.js 16**（App Router）+ **React 19** + **TypeScript**
+- **Tailwind CSS v4** + **HeroUI v3**（`@heroui/react` / `@heroui/styles`）
+- **next-intl 4**：四语言（`zh` / `en` / `fr` / `ja`），路由带 locale 前缀，切换保持当前路由
+- **Vitest** + **React Testing Library**（单测 / 覆盖率），**Playwright**（E2E，真实后端闭环）
+- 包管理：仅 **pnpm**
+
+## 快速开始
+
+### 方式一：仓库根 `make dev`（推荐，前后端一起起）
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd /path/to/ppt-speech
+make dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`make dev` 会自动注入 `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`、`PORT`、
+`REDIS_HOST` / `REDIS_PORT`，同时启动后端（`uv run ppt-speech-server`，:8000）与前端（:3000）。
+浏览器打开 <http://localhost:3000>。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> 前提：Redis 可用（默认 `127.0.0.1:6379`），以便跑通「提交 → 进度 → 下载」真实闭环。
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 方式二：单独启动前端
 
-## Learn More
+1. 确保后端 `:8000` 与 Redis 已起（后端 `cd ../ppt-speech-python && uv run ppt-speech-server`）。
+2. 配置环境变量：复制 `.env.example` 为 `.env.local`（已 gitignore），确认
+   `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`。
+3. 启动：
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   pnpm install
+   pnpm dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+前端**直连**后端（不走 Next rewrite 代理，避免 SSE 被缓冲）；后端已开 CORS 允许
+`localhost:3000` 与 `127.0.0.1:3000`。
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 环境变量
 
-## Deploy on Vercel
+| 变量 | 默认 | 说明 |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_BASE_URL` | `http://127.0.0.1:8000` | 后端基地址（含 SSE 直连）。生产部署必须显式设置。 |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`.env.example` 已提交；本地用 `.env.local` 覆盖。
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 目录结构
+
+```
+app/[locale]/          # 路由：/tasks 列表、/new 创建、/tasks/[id] 详情（含 loading/error/not-found）
+components/            # 容器组件 + 展示子组件（按页面分目录，index.tsx 桶导出）
+  layout/              #   AppShell / Sidebar / TopBar
+  NavigationBar/       #   顶栏：语言 / 主题 / GitHub
+  TasksListPage/       #   任务列表（多任务 SSE 迷你进度）
+  TaskDetailPage/      #   任务详情（单任务 SSE：阶段 / 百分比 / 日志 / ETA）
+  CreateTaskPage/      #   创建任务（上传 / 语音选择 / 高级选项）
+  providers/           #   ThemeScript（无闪烁主题注入）
+lib/
+  api/                 # 资源域封装：task.api / voice.api / progress.sse / api（fetch 封装）
+  hooks/               # 副作用与状态：useTasksList / useTaskProgress / useVoiceSource ...
+  types/               # 集中类型：task（TaskSnapshot）/ voice
+  utils/               # 纯逻辑：taskMeta / voiceFilter / taskHistory / storage / cn
+  constants/           # 常量
+i18n/                  # next-intl 路由 / request / 本地化导航（Link、useRouter）
+messages/              # zh / en / fr / ja 文案
+e2e/                   # Playwright E2E（smoke / navigation / create-flow）+ fixtures
+tests/                 # 测试辅助（renderWithProviders）与集成测试
+```
+
+> 工程规范：单源文件 ≤ 300 行；纯逻辑下沉 `lib/utils`，副作用在 `lib/hooks`，网络在 `lib/api`，
+> 组件只调用 hook 不直写 fetch/SSE。详见 `.trae/rules/frontend-global.md`。
+
+## 测试
+
+```bash
+pnpm test:unit        # 单测（排除 integration，无需联网/真实服务）
+pnpm test:coverage    # 全量测试 + v8 覆盖率，不达标即失败（阈值见 vitest.config.mts）
+pnpm test:e2e         # Playwright E2E（真实后端闭环），需前后端已起
+```
+
+覆盖率分级阈值（`vitest.config.mts`）：`lib/api` / `lib/utils` / `lib/types` ≥ 90%，
+`lib/hooks` ≥ 80%，`components/**` ≥ 70%。
+
+> **E2E 运行提示**：Trae 环境会注入 `CI=true`，会让 Playwright 尝试自行拉起 :3000 并与已有 dev
+> 冲突。复用现有服务器时请用 `CI= pnpm test:e2e`（`reuseExistingServer` 生效）。
+> `pnpm lint` / `build` / `test` / `dev` 在沙箱内可能报 "sandbox backend failed"，
+> 需关闭沙箱执行。
+
+## 浏览器验证
+
+按 `requirements.md` §16，用 Trae 内置浏览器走查：
+
+1. `/` → 重定向到 `/<locale>/tasks`，空态引导「去创建一个」。
+2. 侧边栏当前项高亮；主题切换无闪烁；语言切换保持当前路由（zh/en/fr/ja）。
+3. `/new`：拖拽/点击上传 `.pptx`；非 pptx / 超大 / 空文件校验；语音筛选与选中；高级选项折叠。
+4. 主流程闭环：提交 → 自动跳 `/tasks/[id]` → SSE 实时更新（阶段 / 百分比 / 页 / 日志 / ETA）→ 完成后下载。
+5. `/tasks`：多任务总览，迷你进度随多任务 SSE 实时微动（无轮询）；点击进详情；下载按钮按状态启用。
+6. 异常：SSE 断线重连、结果 409/410/404、任务不存在 404（走 `notFound()`，不手写 404）。
+7. 响应式 PC / 平板 / 手机三档；无控制台报错、无 hydration 警告。
+
+E2E 套件（`e2e/`）对上述主流程与导航做了自动化回归。
+
+## 相关文档
+
+- 需求与实现方案：[`../requirements.md`](../requirements.md)
+- 架构决策：[`../docs/adr/`](../docs/adr/)（0001 信息架构 / 0002 无鉴权 / 0003 数据获取策略）
+- 后端 API：[`../ppt-speech-python/docs/api.md`](../ppt-speech-python/docs/api.md)

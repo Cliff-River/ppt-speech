@@ -218,5 +218,45 @@ class TestTaskManagerLifecycle(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(out.exists())
 
 
+    @patch("ppt_speech.server.tasks.Presentation")
+    @patch("ppt_speech.server.tasks.process_slides", new_callable=AsyncMock)
+    async def test_create_task_persists_creation_params(
+        self, mock_process: AsyncMock, mock_presentation: MagicMock
+    ) -> None:
+        """创建参数写入 Hash 并在整个生命周期保留（供前端重试精确回填）。"""
+        mock_presentation.return_value = MagicMock(slides=[MagicMock()])
+        params = {
+            "voice_name": "en-US-JennyNeural",
+            "speech_rate": "-10%",
+            "auto_advance": False,
+            "auto_advance_delay": 3.5,
+        }
+        task_id = await self.manager.create_task(b"fake", "deck.pptx", params)
+
+        task = await _wait_terminal(self.manager, task_id)
+        self.assertIsNotNone(task)
+        # 创建参数字段在终态后仍保留（ProgressReporter/set_terminal_state 不覆盖）
+        self.assertEqual(task["voice_name"], "en-US-JennyNeural")
+        self.assertEqual(task["speech_rate"], "-10%")
+        self.assertEqual(task["auto_advance"], "false")
+        self.assertEqual(task["auto_advance_delay"], "3.5")
+        self.assertEqual(task["input_filename"], "deck.pptx")
+
+    async def test_list_tasks_by_ids_filters_dedup_and_orders(self) -> None:
+        """按 id 过滤、去重、保序；缺失 id 跳过。"""
+        await self.redis.hset(
+            redis_client.task_key("t-a"),
+            mapping={"task_id": "t-a", "status": "PENDING"},
+        )
+        await self.redis.hset(
+            redis_client.task_key("t-b"),
+            mapping={"task_id": "t-b", "status": "PENDING"},
+        )
+        tasks = await self.manager.list_tasks_by_ids(
+            ["t-a", "nope", "t-a", "t-b", ""]
+        )
+        self.assertEqual([t["task_id"] for t in tasks], ["t-a", "t-b"])
+
+
 if __name__ == "__main__":
     unittest.main()

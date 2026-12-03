@@ -62,6 +62,17 @@ class FakeTaskManager:
     async def list_tasks(self):
         return list(self.tasks.values())
 
+    async def list_tasks_by_ids(self, task_ids):
+        seen: set[str] = set()
+        result = []
+        for tid in task_ids:
+            if not tid or tid in seen:
+                continue
+            seen.add(tid)
+            if tid in self.tasks:
+                result.append(self.tasks[tid])
+        return result
+
     def is_result_ready(self, task: dict) -> bool:
         return task.get("status") == TaskStatus.COMPLETED and task.get(
             "result_ready", "false"
@@ -272,6 +283,47 @@ class TestServerApp(unittest.TestCase):
             resp = client.get("/api/v1/tasks")
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(len(resp.json()["tasks"]), 1)
+
+    def test_list_tasks_with_ids_filter(self) -> None:
+        """传 ids 只返回匹配任务，缺失 id 静默忽略。"""
+        self.fake_manager.tasks["t-1"] = {"task_id": "t-1", "status": TaskStatus.PENDING}
+        self.fake_manager.tasks["t-2"] = {"task_id": "t-2", "status": TaskStatus.PENDING}
+        with self._client() as client:
+            resp = client.get("/api/v1/tasks?ids=t-1,missing,t-1")
+        self.assertEqual(resp.status_code, 200)
+        tasks = resp.json()["tasks"]
+        self.assertEqual([t["task_id"] for t in tasks], ["t-1"])
+
+    def test_get_task_serialized_snapshot(self) -> None:
+        """GET 详情返回归一化类型 + 映射 original_filename + 创建参数。"""
+        self.fake_manager.tasks["t-1"] = {
+            "task_id": "t-1",
+            "status": TaskStatus.PROCESSING,
+            "percent": "50.0",
+            "result_ready": "false",
+            "input_filename": "deck.pptx",
+            "voice_name": "en-US-JennyNeural",
+            "speech_rate": "-10%",
+            "auto_advance": "false",
+            "auto_advance_delay": "3.5",
+        }
+        with self._client() as client:
+            resp = client.get("/api/v1/tasks/t-1")
+        self.assertEqual(resp.status_code, 200)
+        body = resp.json()
+        self.assertEqual(body["original_filename"], "deck.pptx")
+        self.assertEqual(body["voice_name"], "en-US-JennyNeural")
+        self.assertEqual(body["speech_rate"], "-10%")
+        self.assertIs(body["auto_advance"], False)  # 字符串归一化为布尔
+        self.assertEqual(body["auto_advance_delay"], 3.5)
+        self.assertEqual(body["percent"], 50.0)  # 字符串归一化为数字
+
+    def test_tasks_progress_missing_ids_400(self) -> None:
+        """多任务 SSE 缺 ids → 400。"""
+        with self._client() as client:
+            resp = client.get("/api/v1/tasks/progress")
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.json()["code"], "missing_ids")
 
     # ------------------------------------------------------------------
     # 下载结果

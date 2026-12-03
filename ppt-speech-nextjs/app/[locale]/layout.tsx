@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import "../globals.css";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import NavigationBar from "@/components/NavigationBar";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
+import AppShell from "@/components/layout/AppShell";
+import ThemeScript from "@/components/providers/ThemeScript";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app");
@@ -17,11 +20,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = await getLocale();
 
   return (
-    <html lang={locale}>
+    <html
+      lang={locale}
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      suppressHydrationWarning
+    >
       <body>
+        {/* 水合前内联设置主题，避免首屏闪烁；<html> 已加 suppressHydrationWarning */}
+        <ThemeScript />
         <NextIntlClientProvider>
-          <NavigationBar />
-          {children}
+          <AppShell>{children}</AppShell>
         </NextIntlClientProvider>
       </body>
     </html>
