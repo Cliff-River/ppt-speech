@@ -245,3 +245,9 @@ distclean: clean
 	@echo '==> remove dependency directories'
 	$(call RM_RF,$(FRONTEND_DIR)/node_modules)
 	$(call RM_RF,$(BACKEND_DIR)/.venv)
+
+## ----------------------------------------------------------------------------
+## Skills
+## ----------------------------------------------------------------------------
+skills:
+	 pnpm dlx skills experimental_install --agent universal  

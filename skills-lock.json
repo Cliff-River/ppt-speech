@@ -1,0 +1,61 @@
+{
+  "version": 2,
+  "skills": {
+    "heroui-react": {
+      "source": "heroui-inc/heroui",
+      "commit": "9adb9c89305ed814ff160a7368b7e8575a50f790",
+      "sourceType": "github",
+      "skillPath": "skills/heroui-react/SKILL.md",
+      "computedHash": "92d0ba29cb5e866f9174f780a452d874ed8ec890c594772664ba38ce1e61c505"
+    },
+    "heroui-theming": {
+      "source": "heroui-inc/heroui",
+      "commit": "9adb9c89305ed814ff160a7368b7e8575a50f790",
+      "sourceType": "github",
+      "skillPath": "skills/heroui-theming/SKILL.md",
+      "computedHash": "2ba07cb1a6fd7096c84c7b19c8c6f3b32cfe5cefa27bd8a97be1af6f3f93184e"
+    },
+    "next-bundle-optimizer": {
+      "source": "vercel/next.js",
+      "commit": "012544435e7e4891d272809c9132a488c39e2791",
+      "sourceType": "github",
+      "skillPath": "skills/next-bundle-optimizer/SKILL.md",
+      "computedHash": "2a2d38e9ba5476f6eef7a86cc1531801b454fdcd5ee8b96745973e01b5d25397"
+    },
+    "next-dev-loop": {
+      "source": "vercel/next.js",
+      "commit": "012544435e7e4891d272809c9132a488c39e2791",
+      "sourceType": "github",
+      "skillPath": "skills/next-dev-loop/SKILL.md",
+      "computedHash": "b017504d5638aed70c9f9be8d2d5719de929144217beccef6a436a1a4df6f604"
+    },
+    "nextjs-testing-setup": {
+      "source": "Cliff-River/skills",
+      "commit": "4494870cf475cc612c79c373bb305fe7d5ed9cfc",
+      "sourceType": "github",
+      "skillPath": "skills/nextjs-testing-setup/SKILL.md",
+      "computedHash": "af46a5371121c0709ed3355f112e4a4aae38109b33872f1e278a319545f2973f"
+    },
+    "vercel-react-best-practices": {
+      "source": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "sourceType": "github",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299"
+    },
+    "vercel-react-view-transitions": {
+      "source": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "sourceType": "github",
+      "skillPath": "skills/react-view-transitions/SKILL.md",
+      "computedHash": "d5bdffc1f132ae0d6d9260c260ae206d48cd83cb148e3e3b75fc1a3b94b249fa"
+    },
+    "web-design-guidelines": {
+      "source": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "sourceType": "github",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71"
+    }
+  }
+}
