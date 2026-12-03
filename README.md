@@ -2,7 +2,7 @@
 
 前后端分离的 PowerPoint 自动配音平台：
 
-- 后端 `ppt-speech/`：FastAPI + Redis + SSE，负责将 PPT 备注合成语音、嵌入音频并输出结果文件
+- 后端 `ppt-speech-python/`：FastAPI + Redis + SSE，负责将 PPT 备注合成语音、嵌入音频并输出结果文件
 - 前端 `ppt-speech-nextjs/`：Next.js + HeroUI + Tailwind，负责语音选择、上传任务、实时进度与下载
 
 ## 快速开始（本地联调）
@@ -10,7 +10,7 @@
 ### 1) 启动后端
 
 ```bash
-cd ppt-speech
+cd ppt-speech-python
 uv run python -m ppt_speech.server
 ```
 
@@ -21,7 +21,7 @@ uv run python -m ppt_speech.server
 - `GET /api/v1/tasks/{id}/progress`：SSE 进度
 - `GET /api/v1/tasks/{id}/result`：下载结果
 
-更多接口详见 [api.md](file:///e:/Documents/Projects/ppt-speech/ppt-speech/docs/api.md)。
+更多接口详见 [api.md](file:///e:/Documents/Projects/ppt-speech/ppt-speech-python/docs/api.md)。
 
 ### 2) 启动前端
 

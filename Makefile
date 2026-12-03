@@ -2,7 +2,7 @@
 # ppt-speech 开发工作流
 #
 # 仓库包含两个子项目：
-#   - ppt-speech/        后端（Python 3.13 + FastAPI + Redis，包管理：uv）
+#   - ppt-speech-python/ 后端（Python 3.13 + FastAPI + Redis，包管理：uv）
 #   - ppt-speech-nextjs/ 前端（Next.js 16 + TypeScript，包管理：pnpm）
 #
 # 常用命令：
@@ -68,7 +68,7 @@ else
   $(error SHELL_FLAVOR must be 'auto', 'pwsh' or 'bash')
 endif
 
-BACKEND_DIR  ?= ppt-speech
+BACKEND_DIR  ?= ppt-speech-python
 FRONTEND_DIR ?= ppt-speech-nextjs
 
 BACKEND_HOST ?= 0.0.0.0
@@ -82,7 +82,7 @@ API_BASE_URL  ?= http://127.0.0.1:$(BACKEND_PORT)
 
 # UV 直接携带后端工作目录，所有 uv 调用都在 BACKEND_DIR 下执行。
 # 与其他变量一致用 ?=，可被环境变量或命令行覆盖，但覆盖时要带上
-# --directory，例如 make UV='/path/to/uv --directory ppt-speech' dev。
+# --directory，例如 make UV='/path/to/uv --directory ppt-speech-python' dev。
 UV ?= uv --directory $(BACKEND_DIR)
 # PNPM 直接携带前端工作目录，所有 pnpm 调用都在 FRONTEND_DIR 下执行。
 # 与其他变量一致用 ?=，可被环境变量或命令行覆盖，但覆盖时要带上

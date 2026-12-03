@@ -104,10 +104,10 @@ After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory=/opt/ppt-speech
+WorkingDirectory=/opt/ppt-speech-python
 Environment="REDIS_HOST=192.168.79.160"
 Environment="PORT=8000"
-ExecStart=/opt/ppt-speech/.venv/bin/ppt-speech-server
+ExecStart=/opt/ppt-speech-python/.venv/bin/ppt-speech-server
 Restart=on-failure
 
 [Install]

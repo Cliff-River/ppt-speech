@@ -65,7 +65,7 @@
 ## 项目结构
 
 ```
-ppt-speech/
+ppt-speech-python/
 ├── src/
 │   ├── client.py                  # 示例客户端（上传 + SSE + 下载，需 [client] extra）
 │   └── ppt_speech/
@@ -150,7 +150,7 @@ ppt-speech/
 
    ```bash
    git clone <仓库地址>
-   cd ppt-speech
+   cd ppt-speech/ppt-speech-python
    uv sync
    ```
 

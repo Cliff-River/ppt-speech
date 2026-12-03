@@ -9,7 +9,7 @@ description:
 ## 顶层目录
 
 ```
-ppt-speech/
+ppt-speech-python/
 ├── src/                    # Python 包源码（可复用核心库 + 可选服务端）
 │   ├── client.py           # 示例客户端脚本（依赖 [client] extra）
 │   └── ppt_speech/         # Python 包（core/server/cli 子包）
