@@ -215,6 +215,8 @@ test-backend:
 test-frontend:
 	@echo '==> frontend unit tests'
 	$(PNPM) test:unit
+	@echo '==> frontend e2e tests'
+	$(PNPM) test:e2e
 
 test-frontend-watch:
 	$(PNPM) test
