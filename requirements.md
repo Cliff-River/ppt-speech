@@ -17,11 +17,12 @@
 ### 0.2 不可违反的硬约束
 1. **包管理只用 pnpm**：装依赖用 `pnpm add <pkg>` / `pnpm add -D <pkg>`，禁止 npm/yarn；`pnpm-lock.yaml` 必须提交。
 2. **不造轮子**：通用能力（图标、格式化、通知、覆盖率、滚动）优先装成熟库（§19.2），不手写重复实现；UI 优先 HeroUI v3，不够再原生 + Tailwind 补。
-3. **不做登录/鉴权**：前后端均不引入用户体系；「我的历史」靠 `localStorage` 的 `ppt_speech_my_task_ids`（见 ADR-0002）；列表页**不用**后端 `listTasks`，只用本地记录的 id 逐条 `getTask`。
+3. **不做登录/鉴权**：前后端均不引入用户体系；「我的历史」靠 `localStorage` 的 `ppt_speech_my_task_ids`（见 ADR-0002）；列表页用 `getTasksSnapshot(ids)` 批量快照 + 多任务 SSE 增量更新，**不用**后端 `listTasks`（无 `ids` 的全量列表）。
 4. **任务身份靠 URL**：详情页 `task_id` 取 `useParams()`，不存 `current_task` 到 localStorage。
 5. **单文件 ≤ 300 行**（不含测试）；页面容器只做组合与状态聚合；超限立即拆分（§18）。
 6. **后端可改但要同步**：实现前端功能确需后端配合时可改 `ppt-speech-python`，但必须同步更新 `api.md` + 后端测试 + ADR，禁止只改前端绕后端导致不一致（§2.9、§15.7）。
 7. **不破坏既有**：不无故改坏 `request` / `fetchVoices` / `useVoiceSource` / `useVoicesList` / `voiceFilter` 及其现有测试。
+8. **后端连接显式配置**：前端通过 `NEXT_PUBLIC_API_BASE_URL`（默认 `http://127.0.0.1:8000`）**直连后端**（含 SSE），不用 Next rewrite 代理（避免 SSE 被缓冲）；必须提供 `.env.example`，本地用 `.env.local` 覆盖；后端开启 CORS 允许前端来源（见 ADR-0003）。禁止依赖未配置的 rewrites 导致 `/api/*` 404。
 
 ### 0.3 常用验证命令（在 `ppt-speech-nextjs/` 目录执行）
 | 目的 | 命令 | 通过标准 |
@@ -249,16 +250,21 @@
 - 创建时间
 - 操作：**查看**（跳详情页）、**下载**（仅完成态可点，否则禁用 + tooltip「结果未就绪」）
 
-**数据来源**（无登录，历史靠浏览器记忆）：
+**数据来源**（无登录，历史靠浏览器记忆，ADR-0002 / ADR-0003）：
 - 列表展示的是 `localStorage` 中 `ppt_speech_my_task_ids` 记录的、**本浏览器创建过的任务**；创建成功时由创建页写入该 id。
-- 页面加载与刷新时，对列表中的每个 id 调 `GET /api/v1/tasks/{id}`（`getTask`）取快照渲染。
-- 后端 `GET /api/v1/tasks`（返回全部任务、无用户隔离）**不作为本页数据源**，避免展示他人任务。
+- 页面加载与刷新时，用**批量快照** `GET /api/v1/tasks?ids=<id1,id2,...>`（`getTasksSnapshot`）一次取回全部任务渲染，不逐条请求。
+- 后端 `GET /api/v1/tasks`（无 `ids`，返回全部任务、无用户隔离）**不作为本页数据源**，避免展示他人任务。
+
+**实时更新（多任务 SSE，方案 A，ADR-0003）**：
+- 首屏批量快照后，订阅**多任务 SSE 流** `GET /api/v1/tasks/progress?ids=<...>`（`subscribeTasksProgress`），事件按 `task_id` 增量覆盖更新对应行——**列表页不做任何轮询**。
+- 本地记录的 `ids` 变化时（新建任务、移除失效任务）重订阅该 SSE 流。
+- 页面隐藏时不断开（SSE 成本低），但可降级；组件卸载时关闭订阅，避免泄漏。
+- 「刷新」按钮 = 重新拉一次批量快照 + 重订阅 SSE（兜底一致性）。
 
 **交互**：
 - 整行可点击 → `/tasks/[id]`。
-- 「刷新」手动重新拉取本列表中各任务快照；可开启**低频自动轮询**（约 10s，对列表中每个 id 调 `getTask`），让多任务进度在总览微动；页面隐藏时暂停轮询（`visibilitychange`）；任务数较多时轮询请求合并/限速。
 - 空态：插画图标 + 「还没有任务，去创建一个」+ 主按钮跳 `/new`。
-- 本地记录的 id 若在后端已不存在（过期/被清理，`getTask` 返回 404），该行标记「已失效」并提供移除本地记录的操作，不阻断其他任务。
+- 批量快照中某个 id 后端不存在（404 / 缺失）→ 该行标记「已失效」并提供移除本地记录的操作，不阻断其他任务；SSE 不再订阅该 id。
 
 **响应式**：PC 用 HeroUI `Table`；`< md` 转卡片列表（每张卡折叠字段，主操作「查看详情」）。
 
@@ -293,7 +299,7 @@
 - **加载/连接中**：骨架屏 + 「连接中…」。
 - **进行中**：阶段 Steps（当前高亮、已完成打勾）、进度条（`percent` + `slide_idx/total_slides` + ETA）、日志流逐条追加（新消息高亮淡出，自动滚底）。
 - **完成**：绿色成功卡 + 结果信息（文件名、任务 ID、完成时间）+ 主按钮「下载结果」+ 次按钮「再做一份」（跳 `/new`）。
-- **失败**：红色错误卡（`error` 字段）+ 「重试」按钮（跳回 `/new` 并预填原配置，或直接同参数重新提交）。
+- **失败**：红色错误卡（`error` 字段）+ 「重试」按钮——跳回 `/new` 并**用 `getTask` 快照中的创建参数（voice_name/speech_rate/auto_advance/auto_advance_delay，ADR-0003）精确预填**，再让用户确认提交（不自动重提，避免误操作）。
 
 **断线重连**：
 - SSE 断开且任务非终态 → 顶部提示条「连接已断开」+ 「重新连接」按钮；也可先调 `GET /api/v1/tasks/{id}` 取快照回填，再重连 SSE。
@@ -301,7 +307,11 @@
 
 **下载**：`GET /api/v1/tasks/{id}/result`，用 `<a download>` 触发浏览器下载；捕获 409（未就绪）/410（过期）/404（失败）错误并提示。
 
-**任务不存在**：调快照返回 404 → 显示「任务不存在或已过期」+ 返回列表按钮。
+**Next.js App Router 原生约定（不造轮子，替代手写视图）**：
+- **任务不存在**：`getTask` 快照返回 404 → 调 `notFound()`（next/navigation），由路由段 `app/[locale]/tasks/[id]/not-found.tsx` 渲染「任务不存在或已过期 + 返回列表」，不手写 404 视图。
+- **加载骨架**：用 `app/[locale]/tasks/[id]/loading.tsx`（Suspense 边界）渲染连接中骨架，不手写 isLoading 分支。
+- **页面错误**：用 `app/[locale]/tasks/[id]/error.tsx` 兜底渲染异常（含「重试」），配合 `error.tsx` 的 `reset`。
+- 同理，`/tasks` 与 `/new` 也按需补 `loading.tsx` / `error.tsx`，保持全站一致。
 
 ---
 
@@ -355,6 +365,8 @@
 - `@theme inline` 映射语义色（primary/accent/sidebar/background/surface/border/muted/success/warning/danger）。
 - 全局基础样式：`body` 字体/背景；平滑滚动；自定义细淡滚动条；选中文字主色背景。
 - 工具类：`.glass`、`.card-hover`、`.text-gradient`、`.animate-fade-in`、`.animate-pulse-ring`（进行中状态）、`.sidebar-active`。
+- **无障碍：尊重减少动态偏好**：所有自定义动画/过渡（`.animate-*`、`transition-*` 关键动效）在 `@media (prefers-reduced-motion: reduce)` 下禁用或降级为瞬时；HeroUI 组件动效也尽量遵循（设置 `disableAnimation` 或缩短时长）。
+- **HeroUI v3 变量隔离**：HeroUI v3 自带 CSS 变量，`@theme inline` 只定义本项目语义色，**不重复定义** HeroUI 已接管的变量（如 `--color-primary` 若 HeroUI 已提供则对齐复用而非重声明）；阶段 0 验证切换主题后 HeroUI 组件颜色正确、无双重变量（见 `.trae/rules/heroui-rules.md`）。
 
 ### 7.2 HeroUI Provider 与主题
 - `layout.tsx` 包裹 `HeroUIProvider`（`@heroui/react`），配置 `theme` 与全局 `defaultProps`（按钮圆角等）。
@@ -368,20 +380,25 @@
 
 ## 8. API 层扩展
 
-新增 `lib/api/task.api.ts`（与 `voice.api.ts` 风格一致，复用 `request`）：
+新增 `lib/api/task.api.ts`（与 `voice.api.ts` 风格一致，复用 `request`）。**所有请求地址由 `API_BASE_URL`（`NEXT_PUBLIC_API_BASE_URL`）拼接绝对地址**，浏览器直连后端（ADR-0003）：
 
 | 函数 | 方法 | 路径 | 说明 |
 | --- | --- | --- | --- |
 | `createTask(formData)` | POST | `/api/v1/tasks` | 上传文件+配置，返回 `{ task_id, status, progress_url, result_url }` |
-| `getTask(taskId)` | GET | `/api/v1/tasks/{id}` | 任务状态快照（详情页断线重连/首屏回填用） |
-| `listTasks()` | GET | `/api/v1/tasks` | 任务列表 `{ tasks: [...] }` |
+| `getTask(taskId)` | GET | `/api/v1/tasks/{id}` | 单个任务状态快照（详情页首屏回填 / 断线重连用；含创建参数） |
+| `getTasksSnapshot(ids)` | GET | `/api/v1/tasks?ids=<id1,id2,...>` | **批量快照**，列表页首屏一次取回本地记录的所有任务（后端新增 `ids` 过滤参数，ADR-0003） |
 | `getResultDownloadUrl(taskId)` | — | `/api/v1/tasks/{id}/result` | 返回下载 URL（浏览器直接下载） |
 | `fetchHealth()` | GET | `/api/v1/health` | 健康检查 |
 
-SSE 进度：
-- 新增 `lib/api/progress.sse.ts`：封装 `EventSource` 订阅，导出 `subscribeProgress(taskId, handlers): () => void`。
-- 把 `data:` 行解析为 `ProgressEvent` 的逻辑抽成**纯函数** `parseProgressEvent(raw)`，可独立测试。
-- 处理心跳 `: keepalive`（忽略）；终态（COMPLETED/FAILED）触发 onEvent 后由调用方关闭。
+> 后端 `GET /api/v1/tasks`（无 `ids`）返回全部任务，前端**不使用**（无用户隔离，见 ADR-0002）；仅用带 `ids` 的批量快照。
+
+SSE 进度（浏览器直连后端，`EventSource` URL 用 `API_BASE_URL` 拼绝对地址，避免被 Next.js 缓冲，ADR-0003）：
+- 新增 `lib/api/progress.sse.ts`：
+  - `subscribeProgress(taskId, handlers): () => void` —— 单任务流 `GET /api/v1/tasks/{task_id}/progress`（详情页用）。
+  - `subscribeTasksProgress(ids, handlers): () => void` —— **多任务流** `GET /api/v1/tasks/progress?ids=<id1,id2,...>`（列表页用，后端新增端点）。`ids` 变化时由调用方重订阅。
+- 把 `data:` 行解析为 `ProgressEvent` 的逻辑抽成**纯函数** `parseProgressEvent(raw)`，可独立测试（单任务与多任务流共用）。
+- 处理心跳 `: keepalive`（忽略）；终态（COMPLETED/FAILED）触发 onEvent 后由调用方关闭对应订阅。
+- 后端需开启 CORS 允许前端来源跨域访问（含 `text/event-stream`）。
 
 ### 类型扩展 `lib/types/task.ts`
 ```ts
@@ -400,8 +417,15 @@ export interface ProgressEvent {
 export interface CreateTaskResponse {
   task_id: string; status: TaskStatus; progress_url: string; result_url: string;
 }
-export interface TaskSnapshot extends ProgressEvent {} // 快照字段同 ProgressEvent
-export interface ListTasksResponse { tasks: TaskSnapshot[]; }
+// 任务快照：在 ProgressEvent 基础上补创建参数（后端返回，供「重试/再做一份」精确回填，ADR-0003）
+export interface TaskSnapshot extends ProgressEvent {
+  voice_name: string;
+  speech_rate: string;
+  auto_advance: boolean;
+  auto_advance_delay: number;
+  original_filename: string;
+}
+export interface GetTasksSnapshotResponse { tasks: TaskSnapshot[]; } // GET /api/v1/tasks?ids=
 export interface HealthResponse { status: "ok" | "degraded"; redis: boolean; version: string; }
 ```
 
@@ -414,7 +438,7 @@ export interface HealthResponse { status: "ok" | "degraded"; redis: boolean; ver
 | --- | --- | --- |
 | `useTaskProgress(taskId)` | 订阅 SSE，维护 `event`/`status`/`logs`/`connected`，暴露 `reconnect` | 任务详情页 |
 | `useCreateTask()` | 提交任务，维护 `submitting`/`error` | 创建任务页 |
-| `useTasksList({ polling })` | 拉取 + 刷新任务列表，支持轮询与页面隐藏暂停 | 任务列表页 |
+| `useTasksList()` | 首屏批量快照 `getTasksSnapshot(ids)` + 订阅多任务 SSE `subscribeTasksProgress` 增量更新；`ids` 变化时重订阅；暴露 `refresh`/`remove` | 任务列表页 |
 | `useTaskResult(taskId)` | 下载结果，处理 409/404/410 错误提示 | 任务详情页完成态 |
 | `useRecentVoices()` | localStorage 读写最近 5 个语音 ShortName | 创建任务页 |
 | `useCreateFormDraft()` | 持久化/回填创建页配置（语音/语速/翻页） | 创建任务页 |
@@ -425,7 +449,7 @@ export interface HealthResponse { status: "ok" | "degraded"; redis: boolean; ver
 ### 9.2 客户端状态组织
 - 每个页面是一个顶层 Client Component（`"use client"`）聚合本页状态；页面间通过 URL 传参（task_id）传递，不引入全局状态库。
 - 持久化：`localStorage` 存 `ppt_speech_recent_voices`、`ppt_speech_theme`、`ppt_speech_create_draft`（创建页配置）、`ppt_speech_my_task_ids`（本浏览器创建过的 task_id，即「我的历史」）。**不存 current_task**——任务身份由 URL 承担。
-- **无用户体系**：不做登录/鉴权；任务列表页的数据来源是 `ppt_speech_my_task_ids` 本地记录（逐条调 `getTask` 取快照），而非后端 `GET /api/v1/tasks`（该接口返回全部任务、无用户隔离，不适合作为「我的历史」展示，见 ADR-0002）。
+- **无用户体系**：不做登录/鉴权；任务列表页的数据来源是 `ppt_speech_my_task_ids` 本地记录（批量快照 `getTasksSnapshot(ids)` + 多任务 SSE），而非后端 `GET /api/v1/tasks` 无 `ids` 的全量列表（无用户隔离，不适合作为「我的历史」展示，见 ADR-0002 / ADR-0003）。
 - 保持轻量：React state + hooks 足够。
 
 ---
@@ -501,18 +525,19 @@ components/
 ## 12. 测试策略（遵循 `testing-rules`）
 
 1. **单测（Vitest + RTL）**：
-   - `task.api.test.ts`：mock fetch 覆盖 createTask/listTasks/getTask/health。
+   - `task.api.test.ts`：mock fetch 覆盖 createTask / getTask / getTasksSnapshot / fetchHealth / getResultDownloadUrl。
    - `progress.sse.test.ts`：纯函数 `parseProgressEvent` 解析测试（正常/心跳/终态/异常 JSON）。
    - `stageLabel.test.ts`：阶段映射纯函数。
-   - hooks 测试：`useTaskProgress`（fake EventSource mock）、`useTasksList`（轮询 + visibility 暂停）、`useRecentVoices`/`useCreateFormDraft`（localStorage mock）。
+   - hooks 测试：`useTaskProgress`（fake EventSource mock）、`useTasksList`（批量快照 + 多任务 SSE 订阅 / 重订阅 / 卸载关闭，mock EventSource 与 fetch）、`useRecentVoices`/`useCreateFormDraft`（localStorage mock）。
    - 组件交互：`FileUpload`（选择/拖拽/校验）、`StatusBadge`、`MiniProgress`。
 2. **集成测试**：创建页提交成功 → 跳转详情页 → SSE 进度 → 下载（mock API + mock SSE）。
-3. **e2e（Playwright）**：扩展 `e2e/smoke.spec.ts`，覆盖默认跳 `/tasks`、空态引导、创建页表单校验、（mock 后端）提交→详情进度→下载、列表→详情跳转、语言切换、主题切换。
+3. **e2e（Playwright）**：扩展 `e2e/smoke.spec.ts`，覆盖默认跳 `/tasks`、空态引导、创建页表单校验、提交→详情进度→下载、列表→详情跳转、语言切换、主题切换。
+   - **后端依赖落地（定死一种）**：`playwright.config.ts` 配置 `webServer` 数组，e2e 前同时启动**真实前端**（`pnpm build` 后 `pnpm start`，端口 3000）与**真实后端**（`uv run uvicorn ppt_speech.server.main:app --port 8000`，需本地 redis 可用，参考根 `Makefile` / `dev-containers` 启动依赖）；前端通过 `.env` 注入 `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`。无 redis 的环境 e2e 可标记跳过，但本地开发必须跑通真实闭环（ADR-0003 验证 SSE 直连与多任务流）。
 4. 不改坏既有测试（`useVoiceSource`、`useVoicesList`、`voiceFilter`、`api`、`voice.api` 现有用例保持绿）。
 
 ### 12.1 测试覆盖度要求
 
-- **覆盖率工具**：在 `vitest.config.mts` 启用 `coverage`（`@vitest/coverage-v8` provider），新增脚本 `test:coverage`（`vitest run --coverage`）；报告输出到 `coverage/`（确认已在 `.gitignore`）。
+- **覆盖率工具与配置**：`pnpm add -D @vitest/coverage-v8`；在 `package.json` 加脚本 `"test:coverage": "vitest run --coverage"`；在 `vitest.config.mts` 的 `test` 块新增 `coverage` 配置——`provider: 'v8'`、`reporter: ['text','html']`、`exclude` 排除 `**/.next/**`、`**/e2e/**`、`**/*.config.*`、`coverage/**`，并按下方阈值写 `thresholds`（这样 `pnpm test:coverage` 不达标会直接失败，而非仅出报告）；报告输出到 `coverage/`（确认已在 `.gitignore`）。
 - **阈值**（lines / statements / branches / functions，按目录分级，`pnpm test:coverage` 必须全部通过）：
   - `lib/api/**`、`lib/utils/**`、`lib/types/**`：**≥ 90%**（纯逻辑与请求封装，必须高覆盖）。
   - `lib/hooks/**`：**≥ 80%**（状态与副作用，mock 依赖后覆盖主路径与异常路径）。
@@ -533,11 +558,14 @@ components/
 **目标**：建立设计 Token、明暗主题、HeroUI Provider，为后续页面提供基座。
 **动作**：
 1. 安装依赖：`pnpm add lucide-react`；`pnpm add -D @vitest/coverage-v8`；在 `package.json` 的 `scripts` 增加 `"test:coverage": "vitest run --coverage"`。
-2. 编辑 `app/globals.css`（按 §3.3 Token 表与 §7.1）：新增 `:root`（亮）与 `[data-theme="dark"]`（暗）语义变量；用 `@theme inline` 映射语义色到 Tailwind；补全局基础样式与工具类（`.glass` / `.card-hover` / `.text-gradient` / `.animate-fade-in` / `.animate-pulse-ring`）。
-3. 新建 `lib/hooks/useTheme.ts`（读写 `ppt_speech_theme`，向 `<html>` 应用 `data-theme`，暴露 `toggle`）。
-4. 新建 `components/providers/ThemeScript.tsx`（防 hydration 闪烁的内联脚本）。
-5. 编辑 `app/[locale]/layout.tsx`：包裹 `<HeroUIProvider>` + 渲染 `<ThemeScript/>`，`<body>` 带主题 className（§7.2、§7.3）。
-**验证**：`pnpm lint` 绿 → `pnpm test:run` 绿（既有用例不破坏）→ `pnpm dev` 起服务，明暗切换无闪烁、无 hydration 警告；确认 `coverage/` 已在 `.gitignore`。
+2. **后端连接配置（P0，ADR-0003）**：新建 `ppt-speech-nextjs/.env.example`（含 `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`，提交）；本地建 `.env.local`（已 gitignore）覆盖；确认 `lib/api/api.ts` 的 `baseUrl` 从该环境变量取（缺省回退 `http://127.0.0.1:8000`），所有请求与 SSE 拼绝对地址直连后端。
+3. **后端开启 CORS**：在 `ppt-speech-python` 后端允许前端来源（默认 `http://localhost:3000`）跨域访问，含 `text/event-stream`；同步后端与 `api.md`（§2.9）。
+4. **coverage 配置落地**：在 `vitest.config.mts` 的 `test` 块新增 `coverage`（provider v8 + thresholds 按 §12.1 + exclude `.next`/`e2e`/`*.config.*`），使 `pnpm test:coverage` 不达标即失败。
+5. 编辑 `app/globals.css`（按 §3.3 Token 表与 §7.1）：新增 `:root`（亮）与 `[data-theme="dark"]`（暗）语义变量；用 `@theme inline` 映射语义色到 Tailwind（与 HeroUI v3 变量不重复定义，§7.1）；补全局基础样式与工具类（`.glass` / `.card-hover` / `.text-gradient` / `.animate-fade-in` / `.animate-pulse-ring`）；加 `@media (prefers-reduced-motion: reduce)` 降级动效。
+6. 新建 `lib/hooks/useTheme.ts`（读写 `ppt_speech_theme`，向 `<html>` 应用 `data-theme`，暴露 `toggle`）。
+7. 新建 `components/providers/ThemeScript.tsx`（防 hydration 闪烁的内联脚本）。
+8. 编辑 `app/[locale]/layout.tsx`：包裹 `<HeroUIProvider>` + 渲染 `<ThemeScript/>`，`<body>` 带主题 className（§7.2、§7.3）。
+**验证**：`pnpm lint` 绿 → `pnpm test:run` 绿（既有用例不破坏）→ `pnpm dev` 起服务，明暗切换无闪烁、无 hydration 警告；切换主题后 HeroUI 组件颜色正确、无双重变量；确认 `coverage/` 已在 `.gitignore`、`.env.local` 已 gitignore。
 
 ### 阶段 1：布局框架 + 路由骨架
 **目标**：搭起侧边栏 + 顶部工具条 + 三页路由骨架，页面可切换。
@@ -551,16 +579,21 @@ components/
 7. 新建三个占位页：`app/[locale]/new/page.tsx`、`app/[locale]/tasks/page.tsx`、`app/[locale]/tasks/[id]/page.tsx`（先渲染简单标题）。
 **验证**：`pnpm build` 绿 → 浏览器访问三页可切换、侧边栏当前项高亮、移动端抽屉可用、语言切换保持当前路由。
 
-### 阶段 2：API 层 + 类型 + Hooks
-**目标**：补齐任务相关的数据访问与状态层，并配单测。
-**动作**：
-1. 新建 `lib/types/task.ts`（类型定义见 §8）。
-2. 新建 `lib/api/task.api.ts`：`createTask` / `getTask` / `listTasks` / `getResultDownloadUrl` / `fetchHealth`，复用 `lib/api/api.ts` 的 `request`。
-3. 新建 `lib/api/progress.sse.ts`：`subscribeProgress(taskId, handlers)`；解析逻辑抽纯函数 `parseProgressEvent(raw)`。
-4. 新建 `lib/utils/stageLabel.ts`（stage → 多语言 key 的纯映射）。
-5. 新建 hooks（§9.1）：`useTaskProgress` / `useCreateTask` / `useTasksList` / `useTaskResult` / `useRecentVoices` / `useCreateFormDraft` / `useHealth` / `useMyTaskIds`（`useTheme` 阶段 0 已建）。
-6. 补单测：`task.api.test.ts`、`progress.sse.test.ts`、`stageLabel.test.ts` 及各 hooks 测试（mock fetch / EventSource / localStorage）。
-**验证**：`pnpm test:run` 绿 → `pnpm test:coverage` 达 §12.1 阈值 → `pnpm lint` 绿。
+### 阶段 2：后端新端点 + 前端 API 层 + 类型 + Hooks
+**目标**：先实现后端新能力（ADR-0003），再补齐前端数据访问与状态层，并配单测。
+**动作（后端，`ppt-speech-python`，必须同步 `api.md` + 后端测试）**：
+1. `GET /api/v1/tasks` 增加 `ids` 查询参数（逗号分隔），返回这些 id 的任务快照（过滤掉不存在的 id，不 404 整体）。
+2. 新增 `GET /api/v1/tasks/progress?ids=<...>`：多任务 SSE 流，按 `ids` 推送各任务的 `ProgressEvent`（带 `task_id`）；复用现有单任务进度的事件源逻辑。
+3. 任务快照（`GET /api/v1/tasks/{id}` 与批量列表项）补充创建参数字段：`voice_name` / `speech_rate` / `auto_advance` / `auto_advance_delay` / `original_filename`。
+4. 开启 CORS（阶段 0 已要求，此处确认覆盖所有 `/api/v1/*` 含 SSE）。
+**动作（前端）**：
+5. 新建 `lib/types/task.ts`（类型定义见 §8，含 `TaskSnapshot` 创建参数与 `GetTasksSnapshotResponse`）。
+6. 新建 `lib/api/task.api.ts`：`createTask` / `getTask` / `getTasksSnapshot(ids)` / `getResultDownloadUrl` / `fetchHealth`，复用 `lib/api/api.ts` 的 `request`，地址用 `API_BASE_URL` 拼绝对路径。
+7. 新建 `lib/api/progress.sse.ts`：`subscribeProgress(taskId, handlers)` 与 `subscribeTasksProgress(ids, handlers)`（URL 均用 `API_BASE_URL` 拼绝对地址直连）；解析逻辑抽纯函数 `parseProgressEvent(raw)`。
+8. 新建 `lib/utils/stageLabel.ts`（stage → 多语言 key 的纯映射）。
+9. 新建 hooks（§9.1）：`useTaskProgress` / `useCreateTask` / `useTasksList`（批量快照 + 多任务 SSE，ids 变化重订阅）/ `useTaskResult` / `useRecentVoices` / `useCreateFormDraft` / `useHealth` / `useMyTaskIds`（`useTheme` 阶段 0 已建）。
+10. 补单测：`task.api.test.ts`（含 `getTasksSnapshot`）、`progress.sse.test.ts`（`parseProgressEvent` + 单/多任务订阅 mock）、`stageLabel.test.ts` 及各 hooks 测试（mock fetch / EventSource / localStorage）。
+**验证**：后端新增端点手测可用（curl / 浏览器）→ 前端 `pnpm test:run` 绿 → `pnpm test:coverage` 达 §12.1 阈值 → `pnpm lint` 绿。
 
 ### 阶段 3：创建任务页 `/new`
 **目标**：完成上传 → 选音 → 选项 → 提交 → 跳转详情页的表单页。
@@ -576,31 +609,32 @@ components/
 **目标**：多任务总览，轻量概览，点击进详情。
 **动作**：
 1. 新建 `components/TasksListPage/{index,TasksTable,TaskRow,TaskCard}.tsx`（§10）。
-2. 数据源：`useMyTaskIds` 取本地记录 → 逐条 `getTask` 取快照渲染；**不**调用 `listTasks`（ADR-0002）。
-3. 实现：状态 Chip、迷你进度条（`MiniProgress`）、阶段、页数、时间；「查看」跳详情、「下载」仅完成态可用。
-4. 低频轮询（约 10s 逐条刷新），`visibilitychange` 页面隐藏时暂停；本地 id 后端 404 时标记「已失效」可移除。
-5. 空态引导跳 `/new`；响应式：PC 表格 / `<md` 卡片（`TaskCard`）。
-6. 新建 `components/ui/{StatusBadge,MiniProgress,EmptyState}.tsx`；补 `messages` 的 `task` 文案。
-**验证**：`pnpm build` / `pnpm lint` / `pnpm test:run` 绿 → 浏览器：空态、多条总览、轮询微动、点击进详情、失效 id 处理。
+2. 数据源：`useMyTaskIds` 取本地记录 ids → `getTasksSnapshot(ids)` **批量快照**首屏渲染；**不**调用无 `ids` 的 `listTasks`（ADR-0002）。
+3. **实时更新（多任务 SSE，不轮询）**：`useTasksList` 首屏后订阅 `subscribeTasksProgress(ids)`，事件按 `task_id` 增量覆盖行；ids 变化（新建/移除）重订阅；卸载关闭。
+4. 实现：状态 Chip、迷你进度条（`MiniProgress`）、阶段、页数、时间；「查看」跳详情、「下载」仅完成态可用；「刷新」= 重拉快照 + 重订阅。
+5. 批量快照中缺失的 id（后端已清理）标记「已失效」可移除（同时从订阅 ids 剔除）；不阻断其他任务。
+6. 空态引导跳 `/new`；响应式：PC 表格 / `<md` 卡片（`TaskCard`）。
+7. 新建 `components/ui/{StatusBadge,MiniProgress,EmptyState}.tsx`；补 `messages` 的 `task` 文案。
+**验证**：`pnpm build` / `pnpm lint` / `pnpm test:run` 绿 → 浏览器（起后端）：空态、多条总览随 SSE 实时微动（非轮询）、点击进详情、失效 id 处理；DevTools Network 确认列表页只有 1 条 SSE 连接 + 1 次批量快照，无逐条轮询请求。
 
 ### 阶段 5：任务详情页 `/tasks/[id]`
 **目标**：单个任务 SSE 实时进度 + 结果下载。
 **动作**：
 1. 新建 `components/TaskDetailPage/{index,ProgressOverview,StageSteps,ProgressLog,ResultCard,ErrorCard}.tsx`（§10）。
-2. `index.tsx`：`useParams()` 取 `task_id` → 首屏 `getTask` 快照回填 → `useTaskProgress(taskId)` 订阅 SSE。
-3. 状态视图：连接中骨架 / 进行中（阶段 Steps + 进度条 + ETA + 日志流自动滚底）/ 完成（`ResultCard` 下载）/ 失败（`ErrorCard` 重试）。
-4. 断线重连：非终态断开显示「重新连接」按钮；`useTaskResult` 下载并捕获 409 / 410 / 404。
-5. 任务不存在（快照 404）：显示提示 + 返回列表。
+2. `index.tsx`：`useParams()` 取 `task_id` → 首屏 `getTask` 快照回填 → `useTaskProgress(taskId)` 订阅 SSE（直连后端，URL 用 `API_BASE_URL`）。
+3. **Next.js 原生约定文件**（§5.3）：路由段内新建 `app/[locale]/tasks/[id]/loading.tsx`（连接中骨架）、`error.tsx`（页面错误兜底 + reset）、`not-found.tsx`（任务不存在）。快照 404 时调 `notFound()` 走 `not-found.tsx`，不手写 404 视图；`/tasks`、`/new` 也按需补 `loading.tsx` / `error.tsx`。
+4. 状态视图：进行中（阶段 Steps + 进度条 + ETA + 日志流自动滚底）/ 完成（`ResultCard` 下载）/ 失败（`ErrorCard` 重试——跳 `/new` 并用快照创建参数预填，§5.3）。
+5. 断线重连：非终态断开显示「重新连接」按钮；`useTaskResult` 下载并捕获 409 / 410 / 404。
 6. 补 `messages` 的 `detail` / `result` / `error` 文案。
-**验证**：`pnpm build` / `pnpm lint` / `pnpm test:run` 绿 → 浏览器（后端或 mock SSE）：进度实时更新、完成下载、断线重连、失败重试、404。
+**验证**：`pnpm build` / `pnpm lint` / `pnpm test:run` 绿 → 浏览器（起后端）：进度逐条实时更新（DevTools Network 确认 SSE 事件逐条到达、非一次性吐出）、完成下载、断线重连、失败重试预填正确、404 走 not-found 页。
 
 ### 阶段 6：打磨 + 测试收口
 **目标**：响应式、动效、无障碍、测试覆盖全绿。
 **动作**：
-1. 三档断点细调（PC / 平板 / 手机）、动效统一（缓动与时长按 §3.2）、a11y（aria-label / 键盘焦点 / 对比度）。
-2. 补全 e2e：扩展 `e2e/smoke.spec.ts`，覆盖 §12 第 3 条场景（mock 后端或起本地后端）。
+1. 三档断点细调（PC / 平板 / 手机）、动效统一（缓动与时长按 §3.2）、a11y（aria-label / 键盘焦点 / 对比度 / `prefers-reduced-motion`）。
+2. 补全 e2e：按 §12 第 3 条扩展 `e2e/smoke.spec.ts`，`playwright.config.ts` 配 `webServer` 同时起真实前端 + 真实后端（含 redis 依赖），跑通提交→进度→下载真实闭环（验证 ADR-0003 的 SSE 直连与多任务流）。
 3. 跑 `pnpm test:coverage`，补测试至达 §12.1 阈值且整体不回退。
-**验证**：`pnpm build` / `pnpm lint` / `pnpm test:run` / `pnpm test:coverage` 全绿；后端可用时 `pnpm test:e2e` 通过。
+**验证**：`pnpm build` / `pnpm lint` / `pnpm test:run` / `pnpm test:coverage` 全绿；`pnpm test:e2e`（后端 + redis 可用）通过。
 
 ### 阶段 7：浏览器验证 + 文档收口
 **目标**：用 Trae 内置浏览器完成最终验证，同步文档与 ADR。
@@ -618,7 +652,7 @@ components/
 1. **视觉**：侧边栏 + 顶部条 + 卡片化主内容达到现代 SaaS 质感；明暗双主题可用且无闪烁。
 2. **布局与导航**：侧边栏功能导航、当前项高亮、移动端抽屉、语言/主题/GitHub 均正常；三页路由切换流畅。
 3. **主流程闭环**：`/new` 上传 .pptx → 选音/配置 → 提交 → 自动跳 `/tasks/[id]` → 看到 SSE 实时进度（阶段/百分比/页/日志）→ 完成后下载结果文件，全程无阻断。
-4. **多任务总览**：`/tasks` 展示所有任务，迷你进度随轮询微动；点击任意行进入详情；支持查看/下载操作。
+4. **多任务总览**：`/tasks` 展示本地记录的任务，迷你进度随**多任务 SSE 实时更新**（非轮询）；点击任意行进入详情；支持查看/下载操作。
 5. **异常处理**：非 pptx、超大文件、提交失败、SSE 断线（可重连）、结果未就绪/过期/失败、任务不存在，均有明确提示与可操作路径。
 6. **国际化**：四语言切换后所有可见文案正确切换，且保持当前路由。
 7. **响应式**：PC / 平板 / 手机三档布局正常，无溢出/拥挤。
@@ -626,7 +660,12 @@ components/
 9. **代码质量**：组件/Hooks/Utils 分层清晰，单文件不臃肿，纯逻辑可测（符合 §18 工程规范）。
 10. **测试覆盖度**：`pnpm test:coverage` 通过 §12.1 分级阈值；新增 API/纯函数/Hook 均有对应单测，整体覆盖率不回退。
 11. **浏览器验证**：已用 Trae 内置浏览器完成 §16 清单验证，主流程/异常路径/响应式均通过，无控制台报错与 hydration 警告。
-12. **文档与 ADR**：`docs/adr/` 已建立并记录本次信息架构决策；README 与相关规则文档已同步更新（§17）。
+12. **文档与 ADR**：`docs/adr/` 已建立并记录决策（含 0001 信息架构、0002 无鉴权、0003 数据获取策略）；README 与相关规则文档已同步更新（§17）。
+13. **后端连接可用**：前端通过 `NEXT_PUBLIC_API_BASE_URL` 直连后端；`.env.example` 已提交、本地 `.env.local` 已配置；后端已开 CORS；`/api/v1/*` 不再 404（ADR-0003）。
+14. **数据获取策略**：列表页用批量快照 + 多任务 SSE（无逐条轮询）；详情页 SSE 事件逐条实时到达（未被缓冲）；后端新端点（`ids` 过滤、多任务 SSE、快照创建参数）已实现并同步 `api.md`（ADR-0003）。
+15. **Next.js 原生约定**：`/tasks/[id]` 路由段含 `loading.tsx` / `error.tsx` / `not-found.tsx`；任务不存在走 `notFound()`，不手写 404 视图。
+16. **覆盖率可执行**：`vitest.config.mts` 已配 `coverage`（provider/exclude/thresholds），`pnpm test:coverage` 不达标即失败。
+17. **无障碍**：动效尊重 `prefers-reduced-motion`；焦点/aria/对比度达标（§7.1、§3.4）。
 
 ---
 
@@ -634,13 +673,15 @@ components/
 
 1. **HeroUI v3 API 差异**：v3 为复合组件模式（如 `Select.Trigger`），与 v2 差异大；新增组件前先查 `@heroui/react` 导出与用法，避免误用属性（参考 `.trae/rules/heroui-rules.md`）。
 2. **SSE**：`EventSource` 仅支持 GET、无自定义 header；当前进度接口为 GET 无鉴权，可直接用。需处理服务端关闭、网络断开的重连；终态后停止订阅避免泄漏。
-3. **列表轮询**：`useTasksList` 轮询要在页面隐藏（`visibilitychange`）与组件卸载时清理，避免无谓请求；与详情页 SSE 互不干扰。
-4. **语音列表性能**：Edge TTS 语音数百条，列表务必分页/虚拟/加载更多，避免首屏卡顿。
-5. **下载文件**：结果接口返回二进制，用 `<a href download>`；错误码（409/410/404）需先判断或捕获，避免把错误 JSON 当文件下载。
-6. **i18n 路由**：所有内部链接用 `@/i18n/navigation` 的 `Link`，语言切换后保持当前路由（已有封装）。
-7. **后端可按需修改（非禁区）**：前端复用既有 `request`/`fetchVoices`/`useVoiceSource`/`useVoicesList`/`voiceFilter`，不无故破坏其签名与测试；但若实现前端功能确需后端配合（如新增字段、调整返回结构、扩展 SSE 事件），**允许修改后端代码与契约**——前提是同步更新 `api.md`、补后端测试、并在 ADR 记录变更（见 §17）。禁止「只改前端绕后端」导致长期不一致。
-8. **任务身份靠 URL**：详情页 task_id 来自 `useParams`，不要依赖 localStorage 存当前任务，确保刷新/分享链接可恢复。
-9. **无登录的隐私与持久性取舍**：不做鉴权意味着 `GET /api/v1/tasks` 返回全部任务、任何拿到 task_id 的人都可查看/下载该任务结果；「我的历史」仅靠浏览器 localStorage 记忆，清缓存 / 换设备 / 隐私模式即丢失。这是当前阶段明确接受的取舍（见 ADR-0002），前端列表只展示本地记录的任务，不主动拉取全部任务。
+3. **多任务 SSE 生命周期**：`useTasksList` 订阅多任务 SSE 时，`ids` 变化须正确关闭旧连接再重订阅，组件卸载时关闭避免泄漏；与详情页单任务 SSE 互不干扰（ADR-0003）。
+4. **SSE 直连不被缓冲**：前端用 `API_BASE_URL` 拼绝对地址让浏览器直连后端 SSE，不走 Next rewrite 代理（避免缓冲）；后端须开 CORS 允许 `text/event-stream`。若误走代理会导致进度一次性吐出而非逐条实时（ADR-0003）。
+5. **环境变量缺失**：未配 `NEXT_PUBLIC_API_BASE_URL` 时请求回退默认 `http://127.0.0.1:8000`；部署时必须显式设置该变量指向后端，否则生产环境连不上后端。
+6. **语音列表性能**：Edge TTS 语音数百条，列表务必分页/虚拟/加载更多，避免首屏卡顿。
+7. **下载文件**：结果接口返回二进制，用 `<a href download>`；错误码（409/410/404）需先判断或捕获，避免把错误 JSON 当文件下载。
+8. **i18n 路由**：所有内部链接用 `@/i18n/navigation` 的 `Link`，语言切换后保持当前路由（已有封装）。
+9. **后端可按需修改（非禁区）**：前端复用既有 `request`/`fetchVoices`/`useVoiceSource`/`useVoicesList`/`voiceFilter`，不无故破坏其签名与测试；但若实现前端功能确需后端配合（如新增字段、调整返回结构、扩展 SSE 事件），**允许修改后端代码与契约**——前提是同步更新 `api.md`、补后端测试、并在 ADR 记录变更（见 §17）。禁止「只改前端绕后端」导致长期不一致。
+10. **任务身份靠 URL**：详情页 task_id 来自 `useParams`，不要依赖 localStorage 存当前任务，确保刷新/分享链接可恢复。
+11. **无登录的隐私与持久性取舍**：不做鉴权意味着 `GET /api/v1/tasks` 返回全部任务、任何拿到 task_id 的人都可查看/下载该任务结果；「我的历史」仅靠浏览器 localStorage 记忆，清缓存 / 换设备 / 隐私模式即丢失。这是当前阶段明确接受的取舍（见 ADR-0002），前端列表只展示本地记录的任务，不主动拉取全部任务。
 
 ---
 
@@ -649,15 +690,15 @@ components/
 代码编写完成后，**必须启动 Trae 内置浏览器进行调试与验证**，不能只依赖单元测试。
 
 ### 16.1 启动方式
-- `pnpm dev` 起前端本地服务（默认 3000），用 Trae 内置浏览器打开 `http://localhost:3000`。
-- 后端服务需同时可用（或对 `/api/v1/*` 做 mock），以便跑通提交 → 进度 → 下载闭环。
+- `pnpm dev` 起前端本地服务（默认 3000），用 Trae 内置浏览器打开 `http://localhost:3000`；本地 `.env.local` 配好 `NEXT_PUBLIC_API_BASE_URL`（默认 `http://127.0.0.1:8000`）。
+- 后端服务 + redis 需同时可用（参考根 `Makefile` / `dev-containers`），以便跑通提交 → 进度 → 下载真实闭环，并验证 ADR-0003 的 SSE 直连与多任务流。仅前端静态走查时可临时 mock `/api/v1/*`，但阶段 7 验收必须用真实后端。
 
 ### 16.2 验证清单（逐项通过并截图/记录留存）
 1. 默认进入 `/tasks`，空态引导「去创建一个」正确。
 2. 侧边栏导航当前项高亮；主题切换无闪烁；语言切换保持当前路由。
 3. 创建页 `/new`：拖拽/点击上传 `.pptx`；非 pptx / 超大 / 空文件的校验提示；语音筛选与选中；高级选项折叠。
 4. 主流程闭环：提交成功 → 自动跳转 `/tasks/[id]` → SSE 进度实时更新（阶段 / 百分比 / 页数 / 日志滚动 / ETA）→ 完成后下载结果文件。
-5. 列表页 `/tasks`：多任务总览、迷你进度随轮询微动、点击行进详情、下载按钮按状态启用/禁用。
+5. 列表页 `/tasks`：多任务总览、迷你进度随**多任务 SSE 实时**微动（非轮询）、点击行进详情、下载按钮按状态启用/禁用。
 6. 异常路径：SSE 断线 → 重连提示与按钮；结果未就绪(409)/过期(410)/失败(404)；任务不存在(404)。
 7. 响应式：PC / 平板 / 手机三档（内置浏览器切换视口尺寸），移动端侧边栏抽屉可用。
 8. 无控制台报错、无 React hydration 警告、无未捕获异常；Network 面板确认 API 与 SSE 请求正常。
@@ -679,8 +720,12 @@ components/
 - 命名：`NNNN-短标题.md`（四位递增编号），并维护 `docs/adr/README.md` 索引。
 - 每条 ADR 包含：标题、状态、日期、背景、决策、备选方案与取舍、后果。
 
-### 17.2 首条 ADR（本次立即创建）
-`docs/adr/0001-frontend-information-architecture.md`：记录前端信息架构决策——从「单页工作台 + 独立 /tasks」演进为「左侧边栏 + 创建页 `/new` + 任务列表页 `/tasks` + 任务详情页 `/tasks/[id]`」，含背景、备选方案、决策理由、后果。
+### 17.2 已创建的 ADR（本次方案阶段已落地）
+- `docs/adr/0001-frontend-information-architecture.md`：前端信息架构——从「单页工作台 + 独立 /tasks」演进为「侧边栏 + 创建页 `/new` + 列表页 `/tasks` + 详情页 `/tasks/[id]`」。
+- `docs/adr/0002-no-auth-browser-history.md`：暂不做登录鉴权，历史记录靠浏览器 localStorage。
+- `docs/adr/0003-frontend-data-strategy.md`：前端数据获取——直连后端（env var + CORS）+ 多任务 SSE + 批量快照（方案 A）。
+
+> 实施过程中若产生新的架构决策（如改了后端契约、调整数据获取策略、换组件拆分粒度），按 §17.3 新增 ADR 并更新 `docs/adr/README.md` 索引。
 
 ### 17.3 后续 ADR 触发条件
 新增/调整路由结构、引入新状态管理方案、更换 UI 库、改变 SSE/轮询策略、任务身份承载方式变更、组件拆分粒度规则变更等，均需补一条 ADR，**先记录决策再落地实现**。
@@ -763,7 +808,7 @@ components/
 - [ ] **视觉**：侧边栏 + 顶部条 + 卡片化主内容达现代 SaaS 质感；明暗双主题无闪烁。
 - [ ] **导航**：侧边栏当前项高亮、移动端抽屉、语言/主题/GitHub 正常；三页路由切换流畅。
 - [ ] **主流程闭环**：`/new` 上传 → 选音/配置 → 提交 → 自动跳 `/tasks/[id]` → SSE 实时进度 → 下载。
-- [ ] **多任务总览**：`/tasks` 展示本地记录任务、迷你进度轮询微动、点击进详情、查看/下载操作正确。
+- [ ] **多任务总览**：`/tasks` 展示本地记录任务、迷你进度随**多任务 SSE 实时**更新（无轮询）、点击进详情、查看/下载操作正确。
 - [ ] **异常处理**：非 pptx / 超大 / 空文件、提交失败、SSE 断线重连、结果 409/410/404、任务不存在 404 均有提示。
 - [ ] **国际化**：四语言切换文案正确且保持当前路由。
 - [ ] **响应式**：PC / 平板 / 手机三档无溢出 / 拥挤。
@@ -772,5 +817,11 @@ components/
 - [ ] **浏览器验证**：Trae 内置浏览器按 §16 全过，无控制台报错与 hydration 警告。
 - [ ] **文档与 ADR**：README / 规则已同步；`docs/adr/` 决策记录完整（含实施中新决策）。
 - [ ] **包管理**：仅用 pnpm，`pnpm-lock.yaml` 已提交，无 npm/yarn 产物。
+- [ ] **后端连接**：`.env.example` 已提交、`.env.local` 已配 `NEXT_PUBLIC_API_BASE_URL`；后端已开 CORS；`/api/v1/*` 不再 404。
+- [ ] **数据获取策略**：列表页用批量快照 + 多任务 SSE（DevTools 确认无逐条轮询、SSE 事件逐条到达）；后端新端点已实现并同步 `api.md`。
+- [ ] **Next.js 约定**：`/tasks/[id]` 含 `loading.tsx`/`error.tsx`/`not-found.tsx`；任务不存在走 `notFound()`；重试用快照创建参数预填。
+- [ ] **覆盖率可执行**：`vitest.config.mts` 已配 coverage 阈值，`pnpm test:coverage` 不达标即失败。
+- [ ] **无障碍**：动效尊重 `prefers-reduced-motion`；焦点/aria/对比度达标；HeroUI 主题切换无双重变量。
+- [ ] **后端同步**：本次对后端的改动（多任务 SSE、`ids` 过滤、快照创建参数、CORS）已补后端测试并更新 `api.md`。
 
 > 全部勾选 = 实施完成，可交付。
