@@ -80,8 +80,14 @@ REDIS_DB     ?= 0
 FRONTEND_PORT ?= 3000
 API_BASE_URL  ?= http://127.0.0.1:$(BACKEND_PORT)
 
-UV   ?= uv
-PNPM ?= pnpm
+# UV 直接携带后端工作目录，所有 uv 调用都在 BACKEND_DIR 下执行。
+# 与其他变量一致用 ?=，可被环境变量或命令行覆盖，但覆盖时要带上
+# --directory，例如 make UV='/path/to/uv --directory ppt-speech' dev。
+UV ?= uv --directory $(BACKEND_DIR)
+# PNPM 直接携带前端工作目录，所有 pnpm 调用都在 FRONTEND_DIR 下执行。
+# 与其他变量一致用 ?=，可被环境变量或命令行覆盖，但覆盖时要带上
+# --dir，例如 make PNPM='/path/to/pnpm --dir ppt-speech-nextjs' dev。
+PNPM ?= pnpm --dir $(FRONTEND_DIR)
 JOBS ?= 2
 
 # 通过环境变量注入，Windows（pwsh）与 bash 下行为一致
@@ -151,15 +157,15 @@ install: install-backend install-frontend
 
 install-backend:
 	@echo '==> install backend deps (uv sync)'
-	$(UV) --directory $(BACKEND_DIR) sync
+	$(UV) sync
 
 install-frontend:
 	@echo '==> install frontend deps (pnpm install)'
-	$(PNPM) --dir $(FRONTEND_DIR) install
+	$(PNPM) install
 
 install-test:
 	@echo '==> install backend test deps (uv sync --extra test)'
-	$(UV) --directory $(BACKEND_DIR) sync --extra test
+	$(UV) sync --extra test
 
 ## ----------------------------------------------------------------------------
 ## Develop
@@ -169,10 +175,10 @@ dev:
 	@$(MAKE) --no-print-directory -j$(JOBS) dev-backend dev-frontend
 
 dev-backend:
-	$(UV) --directory $(BACKEND_DIR) run ppt-speech-server
+	$(UV) run ppt-speech-server
 
 dev-frontend:
-	$(PNPM) --dir $(FRONTEND_DIR) dev --port $(FRONTEND_PORT)
+	$(PNPM) dev --port $(FRONTEND_PORT)
 
 ## ----------------------------------------------------------------------------
 ## Build and production start
@@ -181,21 +187,21 @@ build: build-backend build-frontend
 
 build-backend:
 	@echo '==> build backend (uv build)'
-	$(UV) --directory $(BACKEND_DIR) build
+	$(UV) build
 
 build-frontend:
 	@echo '==> build frontend (next build, API_BASE_URL=$(API_BASE_URL))'
-	$(PNPM) --dir $(FRONTEND_DIR) build
+	$(PNPM) build
 
 start:
 	@echo '==> start backend and frontend production servers (Ctrl+C to stop)'
 	@$(MAKE) --no-print-directory -j$(JOBS) start-backend start-frontend
 
 start-backend:
-	$(UV) --directory $(BACKEND_DIR) run ppt-speech-server
+	$(UV) run ppt-speech-server
 
 start-frontend:
-	$(PNPM) --dir $(FRONTEND_DIR) start --port $(FRONTEND_PORT)
+	$(PNPM) start --port $(FRONTEND_PORT)
 
 ## ----------------------------------------------------------------------------
 ## Test and check
@@ -204,27 +210,27 @@ test: test-backend test-frontend
 
 test-backend:
 	@echo '==> backend tests (unittest + coverage)'
-	$(UV) --directory $(BACKEND_DIR) run --extra test coverage run -m unittest discover -s tests -v
+	$(UV) run --extra test coverage run -m unittest discover -s tests -v
 
 test-frontend:
 	@echo '==> frontend unit tests'
-	$(PNPM) --dir $(FRONTEND_DIR) test:unit
+	$(PNPM) test:unit
 
 test-frontend-watch:
-	$(PNPM) --dir $(FRONTEND_DIR) test
+	$(PNPM) test
 
 test-frontend-integration:
 	@echo '==> frontend integration tests (backend must be running at $(API_BASE_URL))'
-	$(PNPM) --dir $(FRONTEND_DIR) test:integration
+	$(PNPM) test:integration
 
 lint:
 	@echo '==> frontend ESLint'
-	$(PNPM) --dir $(FRONTEND_DIR) lint
+	$(PNPM) lint
 
 verify: lint test
 
 check-redis:
-	@$(UV) --directory $(BACKEND_DIR) run python -c 'import socket, sys; s = socket.socket(); s.settimeout(3); rc = s.connect_ex(("$(REDIS_HOST)", $(REDIS_PORT))); print("Redis reachable: $(REDIS_HOST):$(REDIS_PORT)" if rc == 0 else "Redis unreachable: $(REDIS_HOST):$(REDIS_PORT)"); sys.exit(rc)'
+	@$(UV) run python -c 'import socket, sys; s = socket.socket(); s.settimeout(3); rc = s.connect_ex(("$(REDIS_HOST)", $(REDIS_PORT))); print("Redis reachable: $(REDIS_HOST):$(REDIS_PORT)" if rc == 0 else "Redis unreachable: $(REDIS_HOST):$(REDIS_PORT)"); sys.exit(rc)'
 
 ## ----------------------------------------------------------------------------
 ## Clean
