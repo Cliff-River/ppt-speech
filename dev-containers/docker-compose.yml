@@ -1,0 +1,31 @@
+# 开发环境依赖容器：Redis
+#
+# 用法（在本目录下执行）：
+#   docker compose up -d        启动
+#   docker compose ps           查看状态
+#   docker compose logs -f      查看日志
+#   docker compose down         停止并移除容器（保留数据卷）
+#
+# 端口可通过环境变量覆盖，与根目录 Makefile 的 REDIS_PORT 保持一致：
+#   REDIS_PORT=6380 docker compose up -d
+
+name: ppt-speech-dev
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: ppt-speech-redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  redis-data:
