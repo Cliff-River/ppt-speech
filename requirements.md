@@ -1,0 +1,523 @@
+# PPT配音平台 — 前端完整页面实现方案
+
+> 子项目：`ppt-speech-nextjs`（Next.js 16 + TypeScript + Tailwind CSS v4 + HeroUI v3 + next-intl）
+> 目标：在已有导航栏与语音列表基础设施之上，完成完整、现代、美观、易用的前端页面。
+
+---
+
+## 1. 背景与现状分析
+
+### 1.1 已实现的能力（保留复用）
+
+| 模块 | 位置 | 说明 |
+| --- | --- | --- |
+| 国际化 | `i18n/` + `messages/{zh,en,fr,ja}.json` | 已支持 zh/en/fr/ja 四语言，`next-intl` 中间件路由已就绪 |
+| 导航栏 | `components/NavigationBar/` | Logo + 语言选择器 + GitHub 链接，含移动端 Drawer（将重构为侧边栏） |
+| 语音 API | `lib/api/voice.api.ts` + `lib/api/api.ts` | 已封装 `fetchVoices`（`GET /api/v1/voices`）与统一 `request` 错误处理 |
+| 语音 Hooks | `lib/hooks/useVoiceSource.ts`、`useVoicesList.ts` | 拉取 + 多条件筛选（关键字/性别/语言/地区/分类/风格） |
+| 筛选纯函数 | `lib/utils/voiceFilter.ts` | 可测试、与 React 解耦 |
+| 类型定义 | `lib/types/voice.ts` | Voice / VoiceFilters / ApiError |
+| 后端契约 | `ppt-speech-python/docs/api.md` | 完整 REST + SSE 接口文档 |
+
+### 1.2 缺失与问题
+
+1. **页面空白**：`app/[locale]/page.tsx` 仅渲染标题文本，无任何业务界面。
+2. **核心流程缺失**：上传 PPTX → 选音/配置 → 提交任务 → 实时进度 → 下载结果，整条链路未实现。
+3. **任务管理缺失**：无任务列表总览（`GET /api/v1/tasks`）、无任务详情/重连进度；不支持多任务并行查看。
+4. **导航不美观且扩展性差**：顶部白底细边导航视觉普通；单页内塞所有内容不利于未来扩展功能。
+5. **无设计系统**：`globals.css` 仅最基础变量，无统一 Token、无明暗主题、无字体/间距/圆角规范，HeroUI 未做主题定制。
+6. **无 HeroUI Provider**：`layout.tsx` 未包裹 `HeroUIProvider`（v3 主题/SSR 需要），需补齐。
+7. **i18n 文案不完整**：`messages` 已有 voice/upload/task/progress 的 key 雏形，但缺页面级标题、说明、按钮、错误提示等完整文案。
+
+---
+
+## 2. 设计目标与原则
+
+1. **现代美观**：对标 Linear / Vercel / Stripe 一类现代 SaaS 生产力工具，简洁克制、信息清晰、过渡丝滑；**不受原有导航栏风格约束**，整体重构视觉语言。
+2. **职责清晰、可扩展**：采用「左侧边栏 + 顶部工具条 + 主内容区」的工作台布局，每个页面只做一件事；未来新增功能只需往侧边栏加一项。
+3. **符合用户习惯、操作简便**：关键操作（上传、提交、下载）视觉突出；创建任务后自动跳转详情页看进度；任务列表支持多任务并行总览，点击进入详情。
+4. **HeroUI + Tailwind 优先**：布局、表单、反馈组件优先用 HeroUI v3；HeroUI 不满足的视觉细节用原生 HTML + Tailwind 补充（遵循 `frontend-global.md` 规则）。
+5. **响应式**：PC 侧边栏常驻，平板/移动端侧边栏折叠为抽屉，主内容单列堆叠；触控友好。
+6. **可维护**：组件、Hooks、Utils 分层拆分；单一文件不过长（遵循 `frontend-global.md`）。
+7. **可测试**：纯逻辑落 `lib/utils`、状态落 `lib/hooks`，均配 Vitest 单测；关键流配 Playwright e2e。
+
+---
+
+## 3. 视觉设计方向
+
+### 3.1 风格关键词
+`极简` `柔和` `高对比可读` `微动效` `侧边栏工作台` `卡片化`
+
+### 3.2 设计对标参考
+- 整体氛围：**Vercel / Linear**（深/浅双主题、克制的配色、精致的微交互）。
+- 布局范式：**Stripe Dashboard / Linear**（左侧固定功能导航 + 顶部全局工具 + 右侧主内容）。
+- 动效品质：**Apple 级丝滑**（缓动 `cubic-bezier(0.4, 0, 0.2, 1)`，时长 150~300ms）。
+
+### 3.3 配色方案（语义化 Token）
+基于 HeroUI v3 主题变量体系扩展，主色采用 **Indigo/Violet**（科技感、专业），辅以语义色：
+
+| Token | 亮色（Hex） | 暗色（Hex） | 用途 |
+| --- | --- | --- | --- |
+| `--color-primary` | `#6366f1` (indigo-500) | `#818cf8` (indigo-400) | 主按钮、选中态、链接、侧边栏当前项 |
+| `--color-primary-foreground` | `#ffffff` | `#0f172a` | 主按钮文字 |
+| `--color-accent` | `#8b5cf6` (violet-500) | `#a78bfa` | 渐变、高亮点缀 |
+| `--color-sidebar` | `#ffffff` | `#111113` | 侧边栏底色 |
+| `--color-background` | `#fafafa` | `#0a0a0b` | 主内容区底色 |
+| `--color-surface` | `#ffffff` | `#141416` | 卡片底色 |
+| `--color-foreground` | `#18181b` (zinc-900) | `#f4f4f5` (zinc-100) | 主文字 |
+| `--color-muted-foreground` | `#71717a` (zinc-500) | `#a1a1aa` | 次要文字 |
+| `--color-border` | `#e4e4e7` (zinc-200) | `#27272a` | 分隔线/卡片边 |
+| `--color-success` | `#10b981` | `#34d399` | 完成/成功 |
+| `--color-warning` | `#f59e0b` | `#fbbf24` | 处理中 |
+| `--color-danger` | `#ef4444` | `#f87171` | 失败/错误 |
+
+> 在 `globals.css` 中以 `@theme inline` 映射为 Tailwind 语义色板，并通过 `data-theme` 切换明暗；HeroUI `HeroUIProvider` 的 `theme` 同步对齐。
+
+### 3.4 字体
+- 主字体：保留 Next.js Geist（`--font-sans: var(--font-geist-sans)`），标题 `tracking-tight`、`font-semibold`。
+- 代码/数字（进度百分比、任务 ID）：`--font-mono: var(--font-geist-mono)`。
+
+### 3.5 间距与圆角
+- 卡片圆角：`rounded-2xl`（16px）；按钮/输入：`rounded-lg`（8px）~ `rounded-xl`。
+- 卡片无重阴影：亮色 `shadow-sm` + `border border-border/60`；暗色仅描边。
+- 主内容区容器：`max-w-6xl`，横向 `px-4 sm:px-6 lg:px-8`，垂直 `py-6 lg:py-8`。
+
+---
+
+## 4. 信息架构与路由
+
+### 4.1 路由表
+
+| 路径 | 页面 | 说明 |
+| --- | --- | --- |
+| `/` | — | 重定向到 `/tasks` |
+| `/new` | 创建任务页 | 填表上传 + 选音 + 选项，提交后自动跳转详情页 |
+| `/tasks` | 任务列表页 | **默认首页**，所有任务总览，支持多任务并行查看 |
+| `/tasks/[id]` | 任务详情页 | 单个任务的实时 SSE 进度 + 结果下载 |
+
+- 路由走 `app/[locale]/` 目录（与 next-intl 一致），新增目录：
+  - `app/[locale]/new/page.tsx`
+  - `app/[locale]/tasks/page.tsx`
+  - `app/[locale]/tasks/[id]/page.tsx`
+  - `app/[locale]/page.tsx` 改为 `redirect("/tasks")`
+
+### 4.2 整体布局
+
+```
+┌──────────────┬───────────────────────────────────────────────────┐
+│  侧边栏       │  顶部工具条（Logo 移动端 / 语言 / 主题 / GitHub）  │
+│  (功能导航)   ├───────────────────────────────────────────────────┤
+│              │                                                   │
+│  PPT 配音     │                                                   │
+│  ────────     │              主内容区（按路由渲染）               │
+│  + 创建任务   │                                                   │
+│  ☰ 任务列表   │                                                   │
+│              │                                                   │
+└──────────────┴───────────────────────────────────────────────────┘
+```
+
+- **侧边栏**：固定左侧，宽度 `w-64`，放品牌 Logo + 功能导航项（创建任务 / 任务列表）；当前路由项高亮。
+- **顶部工具条**：高度 `h-14`，玻璃拟态背景，放语言切换、主题切换、GitHub；移动端额外放一个汉堡按钮（切换侧边栏抽屉）。
+- **主内容区**：`/new`、`/tasks`、`/tasks/[id]` 三个页面在此渲染。
+- **移动端**：侧边栏隐藏，通过顶部汉堡按钮唤起抽屉（复用现有 Drawer 思路），抽屉内放同样的功能导航。
+
+### 4.3 核心流转
+
+```
+进入应用 → /tasks（列表，空态引导创建）
+        ↓ 点「创建任务」
+       /new（填表）
+        ↓ 提交成功（拿到 task_id）
+       /tasks/[id]（详情页，自动连 SSE 实时进度）
+        ↓ 完成 → 下载结果；或点「任务列表」回总览
+       /tasks
+```
+
+- 任务详情页用 **URL param 传 task_id**，刷新/重进都能恢复（比 localStorage 更可靠）。
+- 列表页点击任意行 → `router.push(/tasks/${id})`。
+
+---
+
+## 5. 页面详细设计
+
+### 5.1 创建任务页 `/new`
+
+**布局**：居中卡片式表单，最大宽度 `max-w-3xl`，自上而下分区。
+
+```
+┌───────────────────────────────────────────────┐
+│  H1 创建配音任务  +  副标题说明               │
+├───────────────────────────────────────────────┤
+│  ① 上传 PPTX  （拖拽区）                      │
+├───────────────────────────────────────────────┤
+│  ② 语音选择    （筛选条 + 语音列表 + 最近使用）│
+├───────────────────────────────────────────────┤
+│  ③ 高级选项    （语速 / 自动翻页 / 延迟）      │
+├───────────────────────────────────────────────┤
+│  [     提交任务（主按钮，全宽 lg）     ]       │
+└───────────────────────────────────────────────┘
+```
+
+#### ① 上传 PPTX
+- 拖拽上传区：虚线边框、上传图标、「点击或拖拽 .pptx 文件至此」；hover 时边框变主色。
+- 限制提示：「仅支持 .pptx，最大 100MB」。
+- 选中文件后：显示文件名、大小（Chip）+ 移除按钮。
+- 实现：原生 `<input type="file" accept=".pptx">` 隐藏 + label 触发；Tailwind 自定义拖拽区（HeroUI 无 Dropzone，遵循规则用原生补充）。
+- 校验：非 .pptx / 超 100MB / 空文件 → 行内错误提示。
+
+#### ② 语音选择（复用已有 hooks：`useVoiceSource` + `useVoicesList`）
+- 筛选条：关键字搜索框（Input）、性别、语言、地区、风格（Select）；「重置」按钮。
+- 语音列表：可滚动，每项显示 FriendlyName + Locale + 性别图标 + 标签 Chip；**不做试听**（后端无试听接口，避免误导）。
+- 选中态：左侧主色竖条 + 浅主色背景。
+- 「最近使用」：从 localStorage 读最近 5 个 `ShortName`，横向 Chip 快速选中。
+- 默认选中 `zh-CN-XiaoxiaoNeural`（与后端默认一致）。
+- 性能：Edge TTS 语音数百条，列表用「显示前 N 条 + 加载更多」或轻量虚拟滚动，避免卡顿。
+
+#### ③ 高级选项（默认折叠，Accordion）
+- 语速 `speech_rate`：SegmentedControl 预设（`-20%`/`-10%`/`0%`/`+10%`/`+20%`）+ 数字输入兜底，默认 `+0%`。
+- 自动翻页 `auto_advance`：Switch，默认开。
+- 翻页延迟 `auto_advance_delay`：开启后启用 NumberInput，默认 `2.0` 秒。
+- 校验：语速正则 `[+-]?\d+%`；延迟 ≥ 0。
+
+#### 提交按钮与跳转
+- 主按钮 `size="lg"` 全宽：「提交任务」；禁用条件：未选文件 / 提交中 / 校验失败。
+- 提交中：Spinner + 「提交中…」。
+- 成功 → `router.push(/tasks/${task_id})` 自动跳转详情页。
+- 失败 → Toast 提示（i18n + 后端 `detail`），留在本页。
+- 表单配置（语音/语速/翻页）持久化到 localStorage，下次进入回填，提升复用体验。
+
+### 5.2 任务列表页 `/tasks`（默认首页）
+
+**定位**：多任务总览，一眼看全所有任务状态；每行只放**轻量概览**，不塞完整进度（完整详情去详情页）。
+
+**布局**：标题 + 操作条 + 列表（PC 表格 / 移动卡片）。
+
+```
+┌───────────────────────────────────────────────────────┐
+│  任务列表                          [刷新] [+ 创建任务] │
+├───────────────────────────────────────────────────────┤
+│  任务ID  文件名   状态    阶段   进度   页数  时间  操作│
+│  ─────────────────────────────────────────────────── │
+│  550e..  a.pptx  ●进行中  合成  ▓▓▓░░ 3/5  10:21 查看│
+│  a1b2..  b.pptx  ✓完成    完成  ▓▓▓▓▓ 12   10:05 下载│
+│  ...                                                  │
+└───────────────────────────────────────────────────────┘
+```
+
+**每行字段**：
+- 任务 ID（前 8 位，等宽字体）+ 文件名
+- 状态 Chip：PENDING（灰）/ PROCESSING（主色脉动）/ COMPLETED（绿）/ FAILED（红）
+- 当前阶段（中文，`stageLabel` 映射）
+- 迷你进度条 + 百分比（取 `percent` 快照）
+- 页数 `slide_idx/total_slides`
+- 创建时间
+- 操作：**查看**（跳详情页）、**下载**（仅完成态可点，否则禁用 + tooltip「结果未就绪」）
+
+**交互**：
+- 整行可点击 → `/tasks/[id]`。
+- 「刷新」手动拉取；默认开启**低频自动轮询**（约 10s 调 `GET /api/v1/tasks`），让多任务进度在总览微动；页面隐藏时暂停轮询（`visibilitychange`）。
+- 空态：插画图标 + 「还没有任务，去创建一个」+ 主按钮跳 `/new`。
+
+**响应式**：PC 用 HeroUI `Table`；`< md` 转卡片列表（每张卡折叠字段，主操作「查看详情」）。
+
+### 5.3 任务详情页 `/tasks/[id]`
+
+**定位**：单个任务的完整实时进度 + 结果下载，用 SSE 实时流。
+
+**布局**：顶部返回 + 标题 → 状态总览卡 → 阶段 Steps → 日志流 → 结果/错误卡。
+
+```
+┌───────────────────────────────────────────────────────┐
+│  ← 返回任务列表      任务详情                          │
+├───────────────────────────────────────────────────────┤
+│  状态总览卡                                            │
+│  ● PROCESSING   进度 45%   第 3/5 页   预计剩余 12s    │
+│  ─────────────────────────────────────────────────── │
+│  进度条 ▓▓▓▓▓▓░░░░░░░░                                │
+├───────────────────────────────────────────────────────┤
+│  阶段 Steps                                            │
+│  ✓校验  ✓读备注  ●合成  ○嵌入  ○翻页  ○保存  ○完成     │
+├───────────────────────────────────────────────────────┤
+│  日志消息流（等宽字体，自动滚到底）                     │
+│  10:21:03 【第3页】生成语音：...                       │
+│  ...                                                  │
+├───────────────────────────────────────────────────────┤
+│  （完成态）结果卡：文件信息 + [下载结果]  [再做一份]    │
+│  （失败态）错误卡：错误信息 + [重试]                    │
+└───────────────────────────────────────────────────────┘
+```
+
+**状态视图切换**（由 `status` 驱动）：
+- **加载/连接中**：骨架屏 + 「连接中…」。
+- **进行中**：阶段 Steps（当前高亮、已完成打勾）、进度条（`percent` + `slide_idx/total_slides` + ETA）、日志流逐条追加（新消息高亮淡出，自动滚底）。
+- **完成**：绿色成功卡 + 结果信息（文件名、任务 ID、完成时间）+ 主按钮「下载结果」+ 次按钮「再做一份」（跳 `/new`）。
+- **失败**：红色错误卡（`error` 字段）+ 「重试」按钮（跳回 `/new` 并预填原配置，或直接同参数重新提交）。
+
+**断线重连**：
+- SSE 断开且任务非终态 → 顶部提示条「连接已断开」+ 「重新连接」按钮；也可先调 `GET /api/v1/tasks/{id}` 取快照回填，再重连 SSE。
+- 页面刷新后：因 id 在 URL 中，详情页自动重连该任务 SSE。
+
+**下载**：`GET /api/v1/tasks/{id}/result`，用 `<a download>` 触发浏览器下载；捕获 409（未就绪）/410（过期）/404（失败）错误并提示。
+
+**任务不存在**：调快照返回 404 → 显示「任务不存在或已过期」+ 返回列表按钮。
+
+---
+
+## 6. 导航系统重构（侧边栏 + 顶部工具条）
+
+> 目标：替换原顶部导航为「侧边栏功能导航 + 顶部工具条」，美观现代且可扩展；不受旧风格约束。
+
+### 6.1 结构
+```
+侧边栏（左，w-64，固定）          顶部工具条（h-14，玻璃拟态）
+┌─────────────────┐             ┌──────────────────────────────┐
+│ [Logo] PPT 配音  │             │  [☰ 移动]   🌐语言  ☀/🌙  ⭐GH │
+│ ─────────────── │             └──────────────────────────────┘
+│ + 创建任务       │
+│ ☰ 任务列表       │
+│                 │
+└─────────────────┘
+```
+
+### 6.2 侧边栏
+- 背景 `bg-sidebar`，右侧 `border-r border-border/60`。
+- 顶部：Logo 图标（`rounded-xl bg-primary/10` 柔光底）+ 品牌渐变标题。
+- 导航项：图标 + 文案；当前路由项 `data-[active=true]` → 主色文字 + 主色浅底 + 左侧 3px 主色竖条；hover 微填充。
+- 底部可选：服务健康状态小点（绿/黄）+ 版本号。
+- 所有链接用 `@/i18n/navigation` 的 `Link`（语言切换保持路由）。
+
+### 6.3 顶部工具条
+- `bg-background/70 backdrop-blur-xl`，底部 `border-b border-border/50`。
+- 内容：移动端汉堡按钮（`lg:hidden`）+ 右侧语言选择器、主题切换、GitHub。
+- 复用并优化现有 `LanguageSelector`、`GitHubLink` 逻辑，样式与新 Token 对齐。
+
+### 6.4 移动端抽屉
+- 汉堡按钮唤起 Drawer，抽屉内容 = 侧边栏同款功能导航（创建任务 / 任务列表）。
+- 选中某项目后自动关闭抽屉并跳转。
+
+### 6.5 主题切换（新增）
+- 新增 `ThemeToggle`（Sun/Moon 图标按钮），明暗主题切换写入 `data-theme` + localStorage。
+- 防 hydration 闪烁：`layout` 内联极小脚本，水合前按 localStorage/`prefers-color-scheme` 设置 `data-theme`。
+
+### 6.6 重构动作
+- 新增 `components/layout/`：`AppShell.tsx`（整体布局）、`Sidebar.tsx`、`SidebarNav.tsx`、`TopBar.tsx`。
+- 现有 `components/NavigationBar/` 的子组件（Logo / LanguageSelector / GitHubLink）迁移或被 layout 复用；新增 `ThemeToggle.tsx`。
+- `app/[locale]/layout.tsx` 用 `AppShell` 包裹 `{children}`，并补 `HeroUIProvider`。
+
+---
+
+## 7. 设计系统与基础设施改造
+
+### 7.1 `globals.css` 扩展
+- 引入明暗双主题变量（`:root` 亮色 / `[data-theme="dark"]` 暗色）。
+- `@theme inline` 映射语义色（primary/accent/sidebar/background/surface/border/muted/success/warning/danger）。
+- 全局基础样式：`body` 字体/背景；平滑滚动；自定义细淡滚动条；选中文字主色背景。
+- 工具类：`.glass`、`.card-hover`、`.text-gradient`、`.animate-fade-in`、`.animate-pulse-ring`（进行中状态）、`.sidebar-active`。
+
+### 7.2 HeroUI Provider 与主题
+- `layout.tsx` 包裹 `HeroUIProvider`（`@heroui/react`），配置 `theme` 与全局 `defaultProps`（按钮圆角等）。
+- 确认 v3 Provider 用法与 `@heroui/styles` 导入顺序（先 `tailwindcss` 后 `@heroui/styles`，已有）。
+
+### 7.3 主题切换
+- `lib/hooks/useTheme.ts`：读 localStorage → 应用 `data-theme` 到 `<html>`；提供 `toggle`/`setTheme`。
+- 防闪烁脚本 `components/providers/ThemeScript.tsx`。
+
+---
+
+## 8. API 层扩展
+
+新增 `lib/api/task.api.ts`（与 `voice.api.ts` 风格一致，复用 `request`）：
+
+| 函数 | 方法 | 路径 | 说明 |
+| --- | --- | --- | --- |
+| `createTask(formData)` | POST | `/api/v1/tasks` | 上传文件+配置，返回 `{ task_id, status, progress_url, result_url }` |
+| `getTask(taskId)` | GET | `/api/v1/tasks/{id}` | 任务状态快照（详情页断线重连/首屏回填用） |
+| `listTasks()` | GET | `/api/v1/tasks` | 任务列表 `{ tasks: [...] }` |
+| `getResultDownloadUrl(taskId)` | — | `/api/v1/tasks/{id}/result` | 返回下载 URL（浏览器直接下载） |
+| `fetchHealth()` | GET | `/api/v1/health` | 健康检查 |
+
+SSE 进度：
+- 新增 `lib/api/progress.sse.ts`：封装 `EventSource` 订阅，导出 `subscribeProgress(taskId, handlers): () => void`。
+- 把 `data:` 行解析为 `ProgressEvent` 的逻辑抽成**纯函数** `parseProgressEvent(raw)`，可独立测试。
+- 处理心跳 `: keepalive`（忽略）；终态（COMPLETED/FAILED）触发 onEvent 后由调用方关闭。
+
+### 类型扩展 `lib/types/task.ts`
+```ts
+export type TaskStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
+export type TaskStage =
+  | "VALIDATING" | "READING_NOTES" | "SYNTHESIZING"
+  | "EMBEDDING" | "SETTING_TRANSITION" | "SAVING"
+  | "COMPLETED" | "FAILED";
+
+export interface ProgressEvent {
+  task_id: string; status: TaskStatus; stage: TaskStage;
+  slide_idx: number; total_slides: number; percent: number;
+  eta_seconds: number | null; message: string; timestamp: number;
+  error: string | null; result_ready: boolean;
+}
+export interface CreateTaskResponse {
+  task_id: string; status: TaskStatus; progress_url: string; result_url: string;
+}
+export interface TaskSnapshot extends ProgressEvent {} // 快照字段同 ProgressEvent
+export interface ListTasksResponse { tasks: TaskSnapshot[]; }
+export interface HealthResponse { status: "ok" | "degraded"; redis: boolean; version: string; }
+```
+
+---
+
+## 9. Hooks 与状态管理
+
+### 9.1 新增 Hooks
+| Hook | 职责 | 用在哪 |
+| --- | --- | --- |
+| `useTaskProgress(taskId)` | 订阅 SSE，维护 `event`/`status`/`logs`/`connected`，暴露 `reconnect` | 任务详情页 |
+| `useCreateTask()` | 提交任务，维护 `submitting`/`error` | 创建任务页 |
+| `useTasksList({ polling })` | 拉取 + 刷新任务列表，支持轮询与页面隐藏暂停 | 任务列表页 |
+| `useTaskResult(taskId)` | 下载结果，处理 409/404/410 错误提示 | 任务详情页完成态 |
+| `useRecentVoices()` | localStorage 读写最近 5 个语音 ShortName | 创建任务页 |
+| `useCreateFormDraft()` | 持久化/回填创建页配置（语音/语速/翻页） | 创建任务页 |
+| `useTheme()` | 主题切换 | 全局 |
+| `useHealth()` | 健康检查（侧边栏底部状态点） | 布局 |
+
+### 9.2 客户端状态组织
+- 每个页面是一个顶层 Client Component（`"use client"`）聚合本页状态；页面间通过 URL 传参（task_id）传递，不引入全局状态库。
+- 持久化：`localStorage` 存 `ppt_speech_recent_voices`、`ppt_speech_theme`、`ppt_speech_create_draft`（创建页配置）。**不再存 current_task**——任务身份由 URL 承担。
+- 保持轻量：React state + hooks 足够。
+
+---
+
+## 10. 组件拆分清单
+
+新增目录（遵循「单一文件不过长」规则）：
+
+```
+components/
+├── layout/
+│   ├── AppShell.tsx         # 侧边栏 + 顶部条 + 主内容布局
+│   ├── Sidebar.tsx
+│   ├── SidebarNav.tsx       # 功能导航项列表
+│   └── TopBar.tsx
+├── NavigationBar/           # 旧目录：子组件被 layout 复用/迁移
+│   ├── Logo.tsx             # 优化视觉
+│   ├── LanguageSelector.tsx # 保留
+│   ├── GitHubLink.tsx       # 优化
+│   └── ThemeToggle.tsx      # 新增
+├── CreateTaskPage/
+│   ├── index.tsx            # 容器 + 表单状态聚合
+│   ├── FileUpload.tsx       # 拖拽上传 + 校验
+│   ├── VoicePicker/
+│   │   ├── index.tsx
+│   │   ├── VoiceFilters.tsx
+│   │   ├── VoiceList.tsx
+│   │   └── RecentVoices.tsx
+│   └── AdvancedOptions.tsx
+├── TasksListPage/
+│   ├── index.tsx
+│   ├── TasksTable.tsx       # PC 表格
+│   ├── TaskRow.tsx          # 含迷你进度
+│   └── TaskCard.tsx         # 移动端卡片
+├── TaskDetailPage/
+│   ├── index.tsx            # 容器 + useTaskProgress
+│   ├── ProgressOverview.tsx # 状态 + 进度条 + ETA
+│   ├── StageSteps.tsx
+│   ├── ProgressLog.tsx
+│   ├── ResultCard.tsx       # 完成态
+│   └── ErrorCard.tsx        # 失败态
+├── ui/
+│   ├── StatusBadge.tsx      # 状态 Chip 映射
+│   ├── StageBadge.tsx
+│   ├── MiniProgress.tsx     # 列表行迷你进度条
+│   └── EmptyState.tsx
+└── providers/
+    └── ThemeScript.tsx      # 防闪烁内联脚本
+```
+
+> `lib/utils/` 新增 `stageLabel.ts`（stage → 多语言 label 的纯函数映射）。
+
+---
+
+## 11. i18n 文案补充
+
+在 `messages/{zh,en,fr,ja}.json` 中补全（以 zh 为基准，其余对应翻译）：
+
+- `app.subtitle`：产品价值句。
+- `nav`：`create`「创建任务」、`tasks`「任务列表」、`backToList`「返回任务列表」、`theme`「主题」。
+- `create`：页面标题/副标题、各区标题、提交按钮、提交中、跳转中。
+- `upload`：拖拽提示、大小限制、文件已选、移除、校验错误（非 pptx / 超大 / 空文件）。
+- `voice`：补充 `recent`（最近使用）、`loadMore`、`empty`、`selected`。
+- `options`：语速预设、自动翻页、延迟、单位。
+- `task`：列表表头、空态、操作（查看/下载/刷新）、下载禁用提示。
+- `detail`：标题、连接中、各阶段中文名（与 `stageLabel` 一致）、日志、ETA、完成/失败文案、下载结果、再做一份、重试、重新连接、任务不存在。
+- `result`：`download`、`downloading`、`notReady`、`expired`、`failed`。
+- `error`：网络错误、提交失败、下载失败、SSE 断开。
+- `theme`：`light`/`dark`。
+
+---
+
+## 12. 测试策略（遵循 `testing-rules`）
+
+1. **单测（Vitest + RTL）**：
+   - `task.api.test.ts`：mock fetch 覆盖 createTask/listTasks/getTask/health。
+   - `progress.sse.test.ts`：纯函数 `parseProgressEvent` 解析测试（正常/心跳/终态/异常 JSON）。
+   - `stageLabel.test.ts`：阶段映射纯函数。
+   - hooks 测试：`useTaskProgress`（fake EventSource mock）、`useTasksList`（轮询 + visibility 暂停）、`useRecentVoices`/`useCreateFormDraft`（localStorage mock）。
+   - 组件交互：`FileUpload`（选择/拖拽/校验）、`StatusBadge`、`MiniProgress`。
+2. **集成测试**：创建页提交成功 → 跳转详情页 → SSE 进度 → 下载（mock API + mock SSE）。
+3. **e2e（Playwright）**：扩展 `e2e/smoke.spec.ts`，覆盖默认跳 `/tasks`、空态引导、创建页表单校验、（mock 后端）提交→详情进度→下载、列表→详情跳转、语言切换、主题切换。
+4. 不改坏既有测试（`useVoiceSource`、`useVoicesList`、`voiceFilter`、`api`、`voice.api` 现有用例保持绿）。
+
+---
+
+## 13. 分阶段实施计划
+
+> 每阶段结束应保证 `pnpm build` / `pnpm lint` / `pnpm test:run` 通过。
+
+### 阶段 0：基础设施与设计系统
+- 补 `HeroUIProvider`；扩展 `globals.css` 语义 Token + 明暗主题；新增 `useTheme` + 防闪烁脚本。
+- 验证：主题切换无闪烁、无 hydration 警告、Token 类名可用。
+
+### 阶段 1：布局框架（侧边栏 + 顶部条 + 路由骨架）
+- 新增 `AppShell`/`Sidebar`/`TopBar`/`ThemeToggle`；`page.tsx` redirect 到 `/tasks`；新建 `/new`、`/tasks`、`/tasks/[id]` 三个占位页。
+- 验证：三页路由可切换、侧边栏当前项高亮、移动端抽屉可用。
+
+### 阶段 2：API 层与 Hooks
+- 新增 `lib/types/task.ts`、`task.api.ts`、`progress.sse.ts`（解析抽纯函数）；新增各 hooks；补单测。
+
+### 阶段 3：创建任务页 `/new`
+- 实现上传/选音/选项表单 + 提交；提交成功跳详情页；配置持久化回填；i18n 文案。
+
+### 阶段 4：任务列表页 `/tasks`
+- 实现表格/卡片列表 + 迷你进度 + 轮询 + 空态 + 跳转详情；操作按钮（查看/下载）。
+
+### 阶段 5：任务详情页 `/tasks/[id]`
+- 实现 SSE 进度各状态视图（连接中/进行中/完成/失败）+ 断线重连 + 下载；阶段 Steps + 日志流。
+
+### 阶段 6：打磨与测试收口
+- 响应式断点细调、动效统一、无障碍（aria/键盘焦点）；补全 e2e；跑通全部测试与构建。
+
+---
+
+## 14. 验收标准
+
+1. **视觉**：侧边栏 + 顶部条 + 卡片化主内容达到现代 SaaS 质感；明暗双主题可用且无闪烁。
+2. **布局与导航**：侧边栏功能导航、当前项高亮、移动端抽屉、语言/主题/GitHub 均正常；三页路由切换流畅。
+3. **主流程闭环**：`/new` 上传 .pptx → 选音/配置 → 提交 → 自动跳 `/tasks/[id]` → 看到 SSE 实时进度（阶段/百分比/页/日志）→ 完成后下载结果文件，全程无阻断。
+4. **多任务总览**：`/tasks` 展示所有任务，迷你进度随轮询微动；点击任意行进入详情；支持查看/下载操作。
+5. **异常处理**：非 pptx、超大文件、提交失败、SSE 断线（可重连）、结果未就绪/过期/失败、任务不存在，均有明确提示与可操作路径。
+6. **国际化**：四语言切换后所有可见文案正确切换，且保持当前路由。
+7. **响应式**：PC / 平板 / 手机三档布局正常，无溢出/拥挤。
+8. **工程**：`pnpm build`、`pnpm lint`、`pnpm test:run` 全绿；既有测试不被破坏。
+9. **代码质量**：组件/Hooks/Utils 分层清晰，单文件不臃肿，纯逻辑可测。
+
+---
+
+## 15. 风险与注意事项
+
+1. **HeroUI v3 API 差异**：v3 为复合组件模式（如 `Select.Trigger`），与 v2 差异大；新增组件前先查 `@heroui/react` 导出与用法，避免误用属性（参考 `.trae/rules/heroui-rules.md`）。
+2. **SSE**：`EventSource` 仅支持 GET、无自定义 header；当前进度接口为 GET 无鉴权，可直接用。需处理服务端关闭、网络断开的重连；终态后停止订阅避免泄漏。
+3. **列表轮询**：`useTasksList` 轮询要在页面隐藏（`visibilitychange`）与组件卸载时清理，避免无谓请求；与详情页 SSE 互不干扰。
+4. **语音列表性能**：Edge TTS 语音数百条，列表务必分页/虚拟/加载更多，避免首屏卡顿。
+5. **下载文件**：结果接口返回二进制，用 `<a href download>`；错误码（409/410/404）需先判断或捕获，避免把错误 JSON 当文件下载。
+6. **i18n 路由**：所有内部链接用 `@/i18n/navigation` 的 `Link`，语言切换后保持当前路由（已有封装）。
+7. **不随意改动既有契约**：复用 `request`/`fetchVoices`/`useVoiceSource`/`useVoicesList`/`voiceFilter`，不破坏其签名与现有测试。
+8. **任务身份靠 URL**：详情页 task_id 来自 `useParams`，不要依赖 localStorage 存当前任务，确保刷新/分享链接可恢复。

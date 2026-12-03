@@ -10,12 +10,12 @@ test.describe('首页', () => {
   test('中文首页可访问并渲染标题与导航栏', async ({ page }) => {
     await page.goto('/zh')
 
-    await expect(page).toHaveTitle('PPT 自动配音')
+    await expect(page).toHaveTitle('PPT配音平台')
     await expect(
       page.getByRole('navigation', { name: 'Main navigation' }),
     ).toBeVisible()
     await expect(
-      page.getByRole('link', { name: 'PPT 自动配音' }),
+      page.getByRole('link', { name: 'PPT配音平台' }),
     ).toBeVisible()
   })
 

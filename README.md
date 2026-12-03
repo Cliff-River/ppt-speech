@@ -1,6 +1,6 @@
 # ppt-speech
 
-前后端分离的 PowerPoint 自动配音平台：
+前后端分离的 PowerPoint 配音平台：
 
 - 后端 `ppt-speech-python/`：FastAPI + Redis + SSE，负责将 PPT 备注合成语音、嵌入音频并输出结果文件
 - 前端 `ppt-speech-nextjs/`：Next.js + HeroUI + Tailwind，负责语音选择、上传任务、实时进度与下载

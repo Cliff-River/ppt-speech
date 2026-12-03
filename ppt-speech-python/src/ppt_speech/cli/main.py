@@ -79,7 +79,7 @@ def build_parser() -> argparse.ArgumentParser:
     """
     parser = argparse.ArgumentParser(
         prog="ppt-speech",
-        description="PowerPoint 自动配音工具：读取 PPT 备注生成语音并嵌入幻灯片。",
+        description="PowerPoint 配音工具：读取 PPT 备注生成语音并嵌入幻灯片。",
         epilog=(
             "子命令：\n"
             "  create  读取 PPT，TTS 配音，嵌入音频，输出新 PPT\n"
