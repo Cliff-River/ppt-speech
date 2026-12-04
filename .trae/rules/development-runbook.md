@@ -67,7 +67,29 @@ useEffect(() => {
 - 后台常驻服务用工具的 `run_in_background: true`，不要用 shell `&`（会随 shell 退出被杀）。
 - Trae 注入 `CI=true`；跑 E2E 复用现有服务器时必须 `CI= pnpm test:e2e`（详见 `nextjs-e2e-config` skill）。
 
-## 7. 关联 Skills
+## 7. React 19：禁止在组件树里渲染 `<script>`，水合前脚本用 `useServerInsertedHTML`
+
+- **不要**在 React 组件（含 `next/script` 的 `beforeInteractive`）里渲染 `<script>` 标签。
+  React 19 在客户端导航时会重渲染组件树，遇到 `<script>` 即报错
+  `Encountered a script tag while rendering React component`（左下角 Next 调试浮层出现
+  "N Issue"），且该脚本在客户端不会执行——这是 React 设计行为（react#34008），
+  **不是** Next bug，`suppressHydrationWarning` 也压不住。
+- **正确做法**：水合前需执行的内联脚本（如主题初始化、防 FOUC）用
+  `useServerInsertedHTML`（`next/navigation`）注入——脚本进入 SSR 输出流但在
+  React 组件树**之外**，客户端渲染时 React 看不到它，无警告且仍在水合前执行：
+  ```tsx
+  "use client";
+  import { useServerInsertedHTML } from "next/navigation";
+  export default function ThemeScript() {
+    useServerInsertedHTML(() => (
+      <script id="x" dangerouslySetInnerHTML={{ __html: JS }} />
+    ));
+    return null;   // 组件自身不渲染任何 script
+  }
+  ```
+- 参考实现：`components/providers/ThemeScript.tsx`。
+
+## 8. 关联 Skills
 
 - `.trae/skills/frontend-gate-runbook` — 交付验证门
 - `.trae/skills/nextjs-hydration-safe` — hydration 安全渲染
