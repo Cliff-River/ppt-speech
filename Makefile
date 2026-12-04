@@ -88,6 +88,10 @@ UV ?= uv --directory $(BACKEND_DIR)
 # 与其他变量一致用 ?=，可被环境变量或命令行覆盖，但覆盖时要带上
 # --dir，例如 make PNPM='/path/to/pnpm --dir ppt-speech-nextjs' dev。
 PNPM ?= pnpm --dir $(FRONTEND_DIR)
+# 开发依赖容器：dev-containers/docker-compose.yml 定义 Redis。
+# REDIS_PORT 已 export，compose 会读取同名环境变量决定宿主机映射端口。
+COMPOSE ?= docker compose
+COMPOSE_FILE ?= dev-containers/docker-compose.yml
 JOBS ?= 2
 
 # 通过环境变量注入，Windows（pwsh）与 bash 下行为一致
@@ -100,7 +104,7 @@ export NEXT_PUBLIC_API_BASE_URL := $(API_BASE_URL)
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install install-backend install-frontend install-test dev dev-backend dev-frontend \
+.PHONY: help install install-backend install-frontend install-test dev dev-containers dev-backend dev-frontend \
         build build-backend build-frontend start start-backend start-frontend \
         test test-backend test-frontend test-frontend-watch test-frontend-integration \
         lint verify check-redis clean distclean
@@ -118,7 +122,8 @@ help:
 	@echo '  make install-test               backend test deps (uv sync --extra test)'
 	@echo ''
 	@echo 'Develop:'
-	@echo '  make dev                        start backend and frontend together'
+	@echo '  make dev                        start backend and frontend together (starts Redis container first)'
+	@echo '  make dev-containers             start dev dependency containers (docker compose up -d)'
 	@echo '  make dev-backend                backend only (http://localhost:$(BACKEND_PORT))'
 	@echo '  make dev-frontend               frontend only (http://localhost:$(FRONTEND_PORT))'
 	@echo ''
@@ -174,7 +179,11 @@ dev:
 	@echo '==> start backend :$(BACKEND_PORT) and frontend :$(FRONTEND_PORT) (Ctrl+C to stop)'
 	@$(MAKE) --no-print-directory -j$(JOBS) dev-backend dev-frontend
 
-dev-backend:
+dev-containers:
+	@echo '==> start dev containers ($(COMPOSE_FILE))'
+	$(COMPOSE) -f $(COMPOSE_FILE) up -d
+
+dev-backend: dev-containers
 	$(UV) run ppt-speech-server
 
 dev-frontend:
