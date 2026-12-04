@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { Button, Spinner, toast } from "@heroui/react";
+import { Button, Spinner, toast, useIsHydrated } from "@heroui/react";
 import FileUpload from "./FileUpload";
 import VoicePicker from "./VoicePicker";
 import AdvancedOptions from "./AdvancedOptions";
@@ -31,6 +31,7 @@ const DEFAULT_VOICE = "zh-CN-XiaoxiaoNeural";
 export default function CreateTaskPage() {
   const t = useTranslations();
   const router = useRouter();
+  const isHydrated = useIsHydrated();
 
   const { draft, save: saveDraft, clear: clearDraft } = useCreateFormDraft();
 
@@ -158,6 +159,10 @@ export default function CreateTaskPage() {
     }
   };
 
+  // 草稿与「最近使用语音」都来自 localStorage，服务端渲染时为空、客户端首次渲染时有值，
+  // 直接渲染必然 hydration 不匹配。用 useIsHydrated 门控：服务端与首次客户端渲染同一壳。
+  if (!isHydrated) return <LoadingState />;
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <section className="rounded-2xl border border-default-200 bg-content1 p-5">
@@ -213,6 +218,17 @@ export default function CreateTaskPage() {
           )
         }
       </Button>
+    </div>
+  );
+}
+
+/** 水合前占位：与 TasksListPage 一致，避免 localStorage 派生内容造成 SSR/CSR 分歧。 */
+function LoadingState() {
+  const t = useTranslations("voice");
+  return (
+    <div className="flex flex-col items-center justify-center gap-3 py-16 text-default-500">
+      <Spinner />
+      <p className="text-sm">{t("loading")}</p>
     </div>
   );
 }
