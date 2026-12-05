@@ -34,6 +34,9 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  /* 大标题展示字体：Noto Sans SC（中文）回退到 Geist/系统字体 */
+  --font-display: var(--font-noto-sc), var(--font-geist-sans), "PingFang SC",
+    "Microsoft YaHei", system-ui, sans-serif;
 
   /* 项目独有色板（HeroUI 未提供） */
   --color-primary: var(--app-primary);

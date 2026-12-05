@@ -43,7 +43,7 @@ export default function HomePage() {
   return (
     <div className="relative space-y-12">
       {/* 装饰背景：光斑 + 细网格 */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[28rem] overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-112 overflow-hidden">
         <div className="home-blob home-blob--primary" />
         <div className="home-blob home-blob--accent" />
         <div className="home-grid" />
@@ -54,7 +54,7 @@ export default function HomePage() {
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
           {t("badge")}
         </span>
-        <h2 className="mt-5 text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
+        <h2 className="font-display mt-5 text-4xl font-extrabold tracking-tight text-foreground sm:text-6xl">
           {t.rich("hero.title", {
             em: (chunks) => <span className="text-gradient">{chunks}</span>,
           })}

@@ -152,31 +152,18 @@ export default function VoiceFilters({
           isSelected={filters.multilingualOnly}
           onChange={(isSelected) => onChange({ multilingualOnly: isSelected })}
           className={cn(
-            "col-span-2 w-full justify-start gap-3 rounded-xl border px-3 py-2.5 transition-colors",
+            "col-span-2 w-full rounded-xl border transition-colors",
             filters.multilingualOnly
               ? "border-primary bg-primary/10"
               : "border-default-200 bg-content1 hover:border-default-300 hover:bg-default-50",
           )}
         >
-          <Checkbox.Control
-            className={cn(
-              "size-4 rounded-md border-2 transition-colors",
-              filters.multilingualOnly
-                ? "border-primary bg-primary"
-                : "border-default-300 bg-content1",
-            )}
-          >
-            <Checkbox.Indicator className="text-primary-foreground" />
-          </Checkbox.Control>
-          <Checkbox.Content>
-            <span
-              className={cn(
-                "text-sm font-medium",
-                filters.multilingualOnly ? "text-foreground" : "text-default-600",
-              )}
-            >
-              {t("multilingual")}
-            </span>
+          {/* Content 是唯一的可点击 label：Control 必须放在其内部，才能整卡点击且与文字同行 */}
+          <Checkbox.Content className="w-full gap-2.5 px-3 py-2.5">
+            <Checkbox.Control>
+              <Checkbox.Indicator />
+            </Checkbox.Control>
+            <span>{t("multilingual")}</span>
           </Checkbox.Content>
         </Checkbox>
       </div>
