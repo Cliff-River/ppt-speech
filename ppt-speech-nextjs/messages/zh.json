@@ -126,7 +126,8 @@
     "all": "全部",
     "search": "搜索",
     "filterTrigger": "{label}：{value}",
-    "unlimited": "不限"
+    "unlimited": "不限",
+    "loading": "加载中…"
   },
   "error": {
     "generic": "请求失败，请稍后重试",
@@ -221,7 +222,8 @@
       "voicesHint": "Edge TTS 音色",
       "multilingualHint": "可跨语种"
     },
-    "empty": "还没有任务？上传一份 PPTX 即可生成第一个配音版本"
+    "empty": "还没有任务？上传一份 PPTX 即可生成第一个配音版本",
+    "badge": "上传 PPTX · 实时进度 · 一键下载"
   },
   "about": {
     "hero": {

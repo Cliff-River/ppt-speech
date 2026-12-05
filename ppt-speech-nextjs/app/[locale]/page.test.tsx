@@ -166,11 +166,11 @@ describe("HomePage", () => {
     expect(screen.queryByText("—")).not.toBeInTheDocument();
   });
 
-  it("水合前任务指标为骨架（不渲染 localStorage 派生值）", () => {
+  it("水合前任务指标为加载占位（不渲染 localStorage 派生值）", () => {
     mocks.hydrated = false;
     mocks.ids = ["a"];
     const { container } = renderWithProviders(<HomePage />);
-    expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThanOrEqual(2);
+    expect(container.querySelectorAll(".loading-dots").length).toBeGreaterThanOrEqual(2);
   });
 
   it("页面不含「概览」文案，且不渲染 h1（h1 由顶栏提供）", () => {

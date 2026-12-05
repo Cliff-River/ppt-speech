@@ -126,7 +126,8 @@
     "all": "All",
     "search": "Search",
     "filterTrigger": "{label}: {value}",
-    "unlimited": "Any"
+    "unlimited": "Any",
+    "loading": "Loading…"
   },
   "error": {
     "generic": "Request failed. Please try again later.",
@@ -221,7 +222,8 @@
       "voicesHint": "Edge TTS voices",
       "multilingualHint": "Cross-language"
     },
-    "empty": "No tasks yet? Upload a PPTX to create your first voiceover"
+    "empty": "No tasks yet? Upload a PPTX to create your first voiceover",
+    "badge": "Upload PPTX · Live progress · One-click download"
   },
   "about": {
     "hero": {

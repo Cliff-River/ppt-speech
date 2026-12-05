@@ -126,7 +126,8 @@
     "all": "すべて",
     "search": "検索",
     "filterTrigger": "{label}：{value}",
-    "unlimited": "指定なし"
+    "unlimited": "指定なし",
+    "loading": "読み込み中…"
   },
   "error": {
     "generic": "リクエストに失敗しました。しばらくしてから再試行してください。",
@@ -221,7 +222,8 @@
       "voicesHint": "Edge TTS 音声",
       "multilingualHint": "言語をまたぐ"
     },
-    "empty": "タスクがまだありません。PPTX をアップロードして最初のナレーションを作成しましょう"
+    "empty": "タスクがまだありません。PPTX をアップロードして最初のナレーションを作成しましょう",
+    "badge": "PPTXをアップロード · リアルタイム進捗 · ワンクリックDL"
   },
   "about": {
     "hero": {

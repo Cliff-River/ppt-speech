@@ -11,12 +11,18 @@ import { isTerminalStatus } from "@/lib/types/task";
 import { isMultilingualVoice } from "@/lib/utils/voiceFilter";
 import StatCard from "./_components/StatCard";
 
-const PRIMARY_LINK =
-  "inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
-const SECONDARY_LINK =
-  "inline-flex h-11 items-center justify-center rounded-full border border-default-200 bg-content1 px-6 text-sm font-semibold text-foreground transition-colors hover:bg-default-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
+/** 三点跳动加载占位（替代静态骨架，首屏 hydration 安全）。 */
+function LoadingDots({ label }: { label: string }) {
+  return (
+    <span className="loading-dots" aria-label={label} role="status">
+      <span />
+      <span />
+      <span />
+    </span>
+  );
+}
 
-/** 首页（默认落地页）：项目简介 + 关键指标 + 空态引导；不做任务操作。 */
+/** 首页（默认落地页）：Hero + 关键指标 + 空态引导；不做任务操作。 */
 export default function HomePage() {
   const t = useTranslations("home");
   const tCommon = useTranslations("common");
@@ -28,67 +34,79 @@ export default function HomePage() {
   const activeCount = tasks.filter((task) => !isTerminalStatus(task.status)).length;
   const multilingualCount = voices.filter(isMultilingualVoice).length;
 
-  // localStorage 与网络数据在首屏不可用：统一渲染骨架，避免 hydration 不匹配。
-  const skeleton = (
-    <span className="inline-block h-7 w-12 animate-pulse rounded-md bg-default-200" />
-  );
+  // localStorage 与网络数据在首屏不可用：统一渲染加载占位，避免 hydration 不匹配。
+  const dots = <LoadingDots label={tCommon("loading")} />;
 
-  const voiceValue = voicesLoading
-    ? skeleton
-    : voicesError
-      ? "—"
-      : voices.length;
-  const multilingualValue = voicesLoading
-    ? skeleton
-    : voicesError
-      ? "—"
-      : multilingualCount;
+  const voiceValue = voicesLoading ? dots : voicesError ? "—" : voices.length;
+  const multilingualValue = voicesLoading ? dots : voicesError ? "—" : multilingualCount;
 
   return (
-    <div className="space-y-8">
-      <section className="mx-auto max-w-3xl text-center">
-        <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
+    <div className="relative space-y-12">
+      {/* 装饰背景：光斑 + 细网格 */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[28rem] overflow-hidden">
+        <div className="home-blob home-blob--primary" />
+        <div className="home-blob home-blob--accent" />
+        <div className="home-grid" />
+      </div>
+
+      <section className="animate-fade-in-up mx-auto max-w-3xl pt-6 text-center sm:pt-10">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
+          {t("badge")}
+        </span>
+        <h2 className="mt-5 text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
           {t.rich("hero.title", {
             em: (chunks) => <span className="text-gradient">{chunks}</span>,
           })}
         </h2>
-        <p className="mx-auto mt-4 max-w-2xl text-default-600">{t("hero.description")}</p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/new" className={PRIMARY_LINK}>
+        <p className="mx-auto mt-5 max-w-2xl text-base text-default-600 sm:text-lg">
+          {t("hero.description")}
+        </p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link href="/new" className="btn-primary">
             {t("cta.start")}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
-          <Link href="/about" className={SECONDARY_LINK}>
+          <Link href="/about" className="btn-ghost">
             {t("cta.learn")}
           </Link>
         </div>
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          icon={ListTodo}
-          label={t("stats.total")}
-          hint={t("stats.totalHint")}
-          href="/tasks"
-          value={isHydrated ? ids.length : skeleton}
-        />
-        <StatCard
-          icon={Loader}
-          label={t("stats.active")}
-          hint={t("stats.activeHint")}
-          value={isHydrated ? activeCount : skeleton}
-        />
-        <StatCard
-          icon={Mic}
-          label={t("stats.voices")}
-          hint={t("stats.voicesHint")}
-          value={voiceValue}
-        />
-        <StatCard
-          icon={Languages}
-          label={t("stats.multilingual")}
-          hint={t("stats.multilingualHint")}
-          value={multilingualValue}
-        />
+        <div className="animate-fade-in-up" style={{ animationDelay: "80ms" }}>
+          <StatCard
+            icon={ListTodo}
+            label={t("stats.total")}
+            hint={t("stats.totalHint")}
+            href="/tasks"
+            value={isHydrated ? ids.length : dots}
+          />
+        </div>
+        <div className="animate-fade-in-up" style={{ animationDelay: "140ms" }}>
+          <StatCard
+            icon={Loader}
+            label={t("stats.active")}
+            hint={t("stats.activeHint")}
+            value={isHydrated ? activeCount : dots}
+          />
+        </div>
+        <div className="animate-fade-in-up" style={{ animationDelay: "200ms" }}>
+          <StatCard
+            icon={Mic}
+            label={t("stats.voices")}
+            hint={t("stats.voicesHint")}
+            value={voiceValue}
+          />
+        </div>
+        <div className="animate-fade-in-up" style={{ animationDelay: "260ms" }}>
+          <StatCard
+            icon={Languages}
+            label={t("stats.multilingual")}
+            hint={t("stats.multilingualHint")}
+            value={multilingualValue}
+          />
+        </div>
       </section>
 
       {voicesError ? (
@@ -106,7 +124,8 @@ export default function HomePage() {
       {isHydrated && ids.length === 0 ? (
         <Link
           href="/new"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-default-200 bg-content1 px-5 py-4 text-sm font-medium text-foreground transition-colors hover:bg-default-50"
+          className="stat-card flex animate-fade-in-up items-center justify-between gap-3 text-sm font-medium text-foreground"
+          style={{ animationDelay: "320ms" }}
         >
           <span>{t("empty")}</span>
           <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />

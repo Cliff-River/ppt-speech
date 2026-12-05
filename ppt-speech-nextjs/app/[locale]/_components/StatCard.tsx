@@ -14,25 +14,31 @@ interface StatCardProps {
   href?: string;
 }
 
-/** 首页指标卡：图标 + 数值 + 说明；可用骨架占位。 */
+/** 首页指标卡：渐变图标芯片 + 数值 + 说明；玻璃质感 + 悬浮上浮。 */
 export default function StatCard({ icon: Icon, label, hint, value, href }: StatCardProps) {
   const content = (
     <>
-      <div className="flex items-center gap-2 text-default-500">
-        <Icon className="h-4 w-4" aria-hidden="true" />
-        <span className="text-sm">{label}</span>
+      <div className="relative z-10 flex items-center gap-2.5">
+        <span className="icon-chip">
+          <Icon className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <span className="text-sm font-medium text-default-500">{label}</span>
       </div>
-      <div className="mt-2 text-2xl font-semibold text-foreground">{value}</div>
-      <p className="mt-1 text-xs text-default-500">{hint}</p>
+      <div className="relative z-10 mt-3 text-3xl font-bold tabular-nums text-foreground">
+        {value}
+      </div>
+      <p className="relative z-10 mt-1 text-xs text-default-500">{hint}</p>
     </>
   );
 
-  const className =
-    "block rounded-2xl border border-default-200 bg-content1 p-4 transition-colors";
+  const className = "stat-card block";
 
   if (href) {
     return (
-      <Link href={href} className={`${className} card-hover hover:bg-default-50`}>
+      <Link
+        href={href}
+        className={`${className} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+      >
         {content}
       </Link>
     );

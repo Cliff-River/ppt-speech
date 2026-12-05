@@ -126,7 +126,8 @@
     "all": "Tous",
     "search": "Rechercher",
     "filterTrigger": "{label} : {value}",
-    "unlimited": "Tous"
+    "unlimited": "Tous",
+    "loading": "Chargement…"
   },
   "error": {
     "generic": "Échec de la requête. Veuillez réessayer plus tard.",
@@ -221,7 +222,8 @@
       "voicesHint": "Voix Edge TTS",
       "multilingualHint": "Multi-langues"
     },
-    "empty": "Aucune tâche ? Importez un PPTX pour créer votre première voix off"
+    "empty": "Aucune tâche ? Importez un PPTX pour créer votre première voix off",
+    "badge": "Téléversez un PPTX · Progression en direct · Téléchargement en un clic"
   },
   "about": {
     "hero": {
