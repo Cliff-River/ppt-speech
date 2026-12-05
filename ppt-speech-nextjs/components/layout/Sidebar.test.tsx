@@ -34,10 +34,20 @@ describe("Sidebar", () => {
     mocks.pathname = "/tasks";
   });
 
-  it("渲染主导航两项", () => {
+  it("渲染主导航三项（首页 / 新建任务 / 任务列表）", () => {
     renderWithProviders(<Sidebar />);
+    expect(screen.getByRole("link", { name: "首页" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "新建任务" })).toHaveAttribute("href", "/new");
     expect(screen.getByRole("link", { name: "任务列表" })).toHaveAttribute("href", "/tasks");
+    expect(screen.queryByRole("link", { name: "关于" })).not.toBeInTheDocument();
+  });
+
+  it("当前路由为 / 时首页高亮", () => {
+    mocks.pathname = "/";
+    renderWithProviders(<Sidebar />);
+    expect(screen.getByRole("link", { name: "首页" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "新建任务" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "任务列表" })).not.toHaveAttribute("aria-current");
   });
 
   it("当前路由为 /tasks 时任务列表项高亮", () => {

@@ -65,6 +65,28 @@ describe("AppShell", () => {
     expect(screen.getByRole("heading", { name: "新建任务" })).toBeInTheDocument();
   });
 
+  it("/ 渲染首页标题且不渲染副标题", () => {
+    mocks.pathname = "/";
+    renderWithProviders(<AppShell>children</AppShell>);
+    expect(screen.getByRole("heading", { name: "首页" })).toBeInTheDocument();
+    expect(screen.queryByText("上传 PPTX 并配置配音参数")).not.toBeInTheDocument();
+  });
+
+  it("/about 渲染关于标题，顶栏「关于」为当前项", () => {
+    mocks.pathname = "/about";
+    renderWithProviders(<AppShell>children</AppShell>);
+    expect(screen.getByRole("heading", { name: "关于本项目" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "关于" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("非关于页时顶栏「关于」不带 aria-current", () => {
+    renderWithProviders(<AppShell>children</AppShell>);
+    expect(screen.getByRole("link", { name: "关于" })).not.toHaveAttribute("aria-current");
+  });
+
   it("渲染移动端菜单触发器", () => {
     renderWithProviders(<AppShell>children</AppShell>);
     expect(screen.getByRole("button", { name: "打开导航菜单" })).toBeInTheDocument();

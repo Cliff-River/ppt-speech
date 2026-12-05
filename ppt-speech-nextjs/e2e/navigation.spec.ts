@@ -1,15 +1,29 @@
 /**
- * 导航与列表行为 E2E：根路径重定向、空态 CTA、语言切换、列表→详情。
+ * 导航与列表行为 E2E：根路径首页、空态 CTA、语言切换、列表→详情、关于页。
  */
 import { expect, test } from '@playwright/test'
 
 const FIXTURE = 'e2e/fixtures/sample.pptx'
 
-test('根路径重定向到任务列表（语言由 next-intl 检测，可能为任意受支持 locale）', async ({
-  page,
-}) => {
+test('根路径渲染首页（不再重定向到任务列表）', async ({ page }) => {
   await page.goto('/')
-  await expect(page).toHaveURL(/\/(zh|en|fr|ja)\/tasks$/)
+  await expect(page).toHaveURL(/\/(zh|en|fr|ja)\/$/)
+  await expect(
+    page.getByRole('link', { name: /快速开始|Get started|Commencer|はじめる/ }),
+  ).toBeVisible()
+})
+
+test('首页「了解更多」进入关于页，且侧边栏无「关于」入口', async ({ page }) => {
+  await page.goto('/zh/')
+  await expect(page.getByRole('heading', { name: '开源免费的 PPT 配音平台' })).toBeVisible()
+
+  await page.getByRole('link', { name: '了解更多' }).click()
+  await expect(page).toHaveURL(/\/zh\/about$/)
+  await expect(page.getByRole('heading', { name: '它解决什么问题' })).toBeVisible()
+
+  const sidebar = page.getByRole('navigation', { name: '主导航' })
+  await expect(sidebar.getByRole('link')).toHaveCount(3)
+  await expect(sidebar.getByRole('link', { name: '关于' })).toHaveCount(0)
 })
 
 test('空态 CTA 跳转到新建任务页', async ({ page }) => {

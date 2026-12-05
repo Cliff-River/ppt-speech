@@ -11,14 +11,17 @@ import {
   DrawerBody,
   ToastProvider,
 } from "@heroui/react";
-import { Menu } from "lucide-react";
-import { usePathname } from "@/i18n/navigation";
+import { Menu, Info } from "lucide-react";
+import { Link, usePathname } from "@/i18n/navigation";
+import { cn } from "@/lib/utils/cn";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
 
-type TitleKey = "new" | "tasks" | "taskDetail";
+type TitleKey = "home" | "new" | "tasks" | "taskDetail" | "about";
 
 function deriveTitleKey(pathname: string): TitleKey {
+  if (pathname === "/") return "home";
+  if (pathname === "/about") return "about";
   if (pathname.startsWith("/tasks/")) return "taskDetail";
   if (pathname === "/tasks") return "tasks";
   return "new";
@@ -53,6 +56,21 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <TopBar
         title={title}
         subtitle={subtitle}
+        actions={
+          <Link
+            href="/about"
+            aria-current={pathname === "/about" ? "page" : undefined}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
+              pathname === "/about"
+                ? "bg-primary/10 text-primary"
+                : "text-default-600 hover:bg-default-100 hover:text-foreground",
+            )}
+          >
+            <Info className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">{tNav("about")}</span>
+          </Link>
+        }
         menu={
           <Drawer key={pathname}>
             <DrawerTrigger

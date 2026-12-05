@@ -1,8 +1,6 @@
-import { redirect } from "@/i18n/navigation";
-import { getLocale } from "next-intl/server";
+import Home from "./_components/Home";
 
-// 根路径重定向到任务列表（默认页）
-export default async function HomePage() {
-  const locale = await getLocale();
-  redirect({ href: "/tasks", locale });
+// 首页作为默认落地页（不再重定向到任务列表）。
+export default function HomePage() {
+  return <Home />;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { FilePlus2, ListTodo } from "lucide-react";
+import { FilePlus2, LayoutDashboard, ListTodo } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import Logo from "@/components/NavigationBar/Logo";
@@ -11,11 +11,12 @@ import GitHubLink from "@/components/NavigationBar/GitHubLink";
 
 interface NavItem {
   href: string;
-  labelKey: "new" | "tasks";
+  labelKey: "home" | "new" | "tasks";
   icon: typeof FilePlus2;
 }
 
 const NAV_ITEMS: NavItem[] = [
+  { href: "/", labelKey: "home", icon: LayoutDashboard },
   { href: "/new", labelKey: "new", icon: FilePlus2 },
   { href: "/tasks", labelKey: "tasks", icon: ListTodo },
 ];
