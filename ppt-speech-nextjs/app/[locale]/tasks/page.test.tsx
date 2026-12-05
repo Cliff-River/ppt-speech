@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { screen, fireEvent } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
-import TasksListPage from "./index";
+import TasksPage from "./page";
 import type { TaskSnapshot } from "@/lib/types/task";
 
 const mocks = vi.hoisted(() => ({
@@ -62,7 +62,7 @@ function makeTask(over: Partial<TaskSnapshot> = {}): TaskSnapshot {
   };
 }
 
-describe("TasksListPage", () => {
+describe("TasksPage", () => {
   beforeEach(() => {
     mocks.router.push.mockReset();
     mocks.myIds.ids = [];
@@ -77,7 +77,7 @@ describe("TasksListPage", () => {
 
   it("空态：渲染 EmptyState，点击创建任务导航", () => {
     mocks.myIds.ids = [];
-    renderWithProviders(<TasksListPage />);
+    renderWithProviders(<TasksPage />);
     expect(screen.getByText("还没有任务")).toBeInTheDocument();
     expect(screen.getByText("创建任务")).toBeInTheDocument();
     fireEvent.click(screen.getByText("创建任务"));
@@ -88,14 +88,14 @@ describe("TasksListPage", () => {
     mocks.myIds.ids = ["t-1"];
     mocks.tasksList.loading = true;
     mocks.tasksList.tasks = [];
-    renderWithProviders(<TasksListPage />);
+    renderWithProviders(<TasksPage />);
     expect(screen.getByText("加载任务中…")).toBeInTheDocument();
   });
 
   it("error：渲染错误态与重试按钮", () => {
     mocks.myIds.ids = ["t-1"];
     mocks.tasksList.error = "boom";
-    renderWithProviders(<TasksListPage />);
+    renderWithProviders(<TasksPage />);
     expect(screen.getByText("加载失败")).toBeInTheDocument();
     expect(screen.getByText("boom")).toBeInTheDocument();
     fireEvent.click(screen.getByText("重试"));
@@ -108,7 +108,7 @@ describe("TasksListPage", () => {
       makeTask({ task_id: "t-1", original_filename: "a.pptx", status: "COMPLETED", result_ready: true, percent: 100 }),
       makeTask({ task_id: "t-2", original_filename: "b.pptx", status: "FAILED", stage: "FAILED" }),
     ];
-    renderWithProviders(<TasksListPage />);
+    renderWithProviders(<TasksPage />);
     expect(screen.getByText("2 项")).toBeInTheDocument();
     expect(screen.getByText("a.pptx")).toBeInTheDocument();
     expect(screen.getByText("b.pptx")).toBeInTheDocument();
@@ -118,7 +118,7 @@ describe("TasksListPage", () => {
   it("stale：渲染失效卡片，点击移除", () => {
     mocks.myIds.ids = ["t-x"];
     mocks.tasksList.staleIds = ["t-x"];
-    renderWithProviders(<TasksListPage />);
+    renderWithProviders(<TasksPage />);
     expect(screen.getByText("任务不存在")).toBeInTheDocument();
     expect(screen.getByText("移除")).toBeInTheDocument();
     fireEvent.click(screen.getByText("移除"));
@@ -130,7 +130,7 @@ describe("TasksListPage", () => {
     mocks.tasksList.tasks = [
       makeTask({ task_id: "t-2", status: "FAILED", stage: "FAILED", original_filename: "b.pptx" }),
     ];
-    renderWithProviders(<TasksListPage />);
+    renderWithProviders(<TasksPage />);
     fireEvent.click(screen.getByText("重新提交"));
     expect(mocks.draft.save).toHaveBeenCalled();
     expect(mocks.router.push).toHaveBeenCalledWith("/new");
@@ -140,7 +140,7 @@ describe("TasksListPage", () => {
     mocks.myIds.ids = ["t-1"];
     mocks.tasksList.loading = true;
     mocks.tasksList.tasks = [makeTask()];
-    renderWithProviders(<TasksListPage />);
+    renderWithProviders(<TasksPage />);
     // 有任务且 loading 时不进入 showLoading（tasks.length !== 0），渲染列表
     expect(screen.getByText("demo.pptx")).toBeInTheDocument();
   });

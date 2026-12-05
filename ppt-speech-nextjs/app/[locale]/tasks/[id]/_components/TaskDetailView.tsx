@@ -15,7 +15,7 @@ import TaskStatusBadge from "@/components/ui/TaskStatusBadge";
 import StageSteps from "./StageSteps";
 import LogStream from "./LogStream";
 
-interface TaskDetailPageProps {
+interface TaskDetailViewProps {
   taskId: string;
   initialEvent: TaskSnapshot;
 }
@@ -33,8 +33,8 @@ function downloadErrorText(code: string, detail: string, t: (k: string) => strin
   return detail || t("error.generic");
 }
 
-/** 任务详情页：服务端快照首屏回填 + 单任务 SSE 实时进度 + 日志流 + 终态操作。 */
-export default function TaskDetailPage({ taskId, initialEvent }: TaskDetailPageProps) {
+/** 任务详情客户端视图：服务端快照首屏回填 + 单任务 SSE 实时进度 + 日志流 + 终态操作。 */
+export default function TaskDetailView({ taskId, initialEvent }: TaskDetailViewProps) {
   const t = useTranslations();
   const router = useRouter();
   const isHydrated = useIsHydrated();

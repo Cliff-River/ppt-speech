@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { screen, fireEvent } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
-import TaskDetailPage from "./index";
+import TaskDetailView from "./TaskDetailView";
 import type { ProgressEvent, TaskSnapshot } from "@/lib/types/task";
 
 const mocks = vi.hoisted(() => ({
@@ -65,7 +65,7 @@ function makeInitial(over: Partial<TaskSnapshot> = {}): TaskSnapshot {
   };
 }
 
-describe("TaskDetailPage", () => {
+describe("TaskDetailView", () => {
   beforeEach(() => {
     mocks.router.push.mockReset();
     mocks.progress.event = null;
@@ -81,7 +81,7 @@ describe("TaskDetailPage", () => {
   it("completed：渲染下载卡片，点击下载调用 download", async () => {
     mocks.result.download.mockResolvedValue(true);
     renderWithProviders(
-      <TaskDetailPage
+      <TaskDetailView
         taskId="t-1"
         initialEvent={makeInitial({ status: "COMPLETED", stage: "COMPLETED", percent: 100, result_ready: true })}
       />,
@@ -103,7 +103,7 @@ describe("TaskDetailPage", () => {
     for (const c of cases) {
       mocks.result.error = { code: c.code, detail: c.detail };
       const { unmount } = renderWithProviders(
-        <TaskDetailPage
+        <TaskDetailView
           taskId="t-1"
           initialEvent={makeInitial({ status: "COMPLETED", result_ready: true })}
         />,
@@ -115,7 +115,7 @@ describe("TaskDetailPage", () => {
 
   it("failed：渲染失败卡片，点击重试保存草稿并导航", () => {
     renderWithProviders(
-      <TaskDetailPage
+      <TaskDetailView
         taskId="t-1"
         initialEvent={makeInitial({ status: "FAILED", stage: "FAILED", error: "出错了" })}
       />,
@@ -129,7 +129,7 @@ describe("TaskDetailPage", () => {
 
   it("pending：渲染排队提示卡片", () => {
     renderWithProviders(
-      <TaskDetailPage
+      <TaskDetailView
         taskId="t-1"
         initialEvent={makeInitial({ status: "PENDING", stage: "VALIDATING", percent: 0 })}
       />,
@@ -141,7 +141,7 @@ describe("TaskDetailPage", () => {
   it("processing 且断开连接：渲染进度、阶段、日志与重连横幅", () => {
     mocks.progress.connected = false;
     mocks.progress.logs = ["log line 1"];
-    renderWithProviders(<TaskDetailPage taskId="t-1" initialEvent={makeInitial()} />);
+    renderWithProviders(<TaskDetailView taskId="t-1" initialEvent={makeInitial()} />);
     expect(screen.getByText("进度")).toBeInTheDocument();
     expect(screen.getByText("42%")).toBeInTheDocument();
     expect(screen.getAllByText("合成语音").length).toBeGreaterThan(0);
@@ -152,7 +152,7 @@ describe("TaskDetailPage", () => {
   });
 
   it("返回列表链接存在", () => {
-    renderWithProviders(<TaskDetailPage taskId="t-1" initialEvent={makeInitial()} />);
+    renderWithProviders(<TaskDetailView taskId="t-1" initialEvent={makeInitial()} />);
     expect(screen.getByText("返回列表")).toBeInTheDocument();
   });
 
@@ -170,7 +170,7 @@ describe("TaskDetailPage", () => {
       error: null,
       result_ready: false,
     };
-    renderWithProviders(<TaskDetailPage taskId="t-1" initialEvent={makeInitial()} />);
+    renderWithProviders(<TaskDetailView taskId="t-1" initialEvent={makeInitial()} />);
     expect(screen.getByText("幻灯片: 5/10")).toBeInTheDocument();
     expect(screen.getByText("60%")).toBeInTheDocument();
   });

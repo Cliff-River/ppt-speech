@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { screen, fireEvent, waitFor } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
-import CreateTaskPage from "./index";
+import NewTaskPage from "./page";
 import { toast } from "@heroui/react";
 import type { Voice, ApiError, VoiceFilters } from "@/lib/types/voice";
 import type { VoiceFilterOptions } from "@/lib/utils/voiceFilter";
@@ -98,7 +98,7 @@ function selectFile(file: File) {
   fireEvent.change(input, { target: { files: [file] } });
 }
 
-describe("CreateTaskPage", () => {
+describe("NewTaskPage", () => {
   beforeEach(() => {
     mocks.router.push.mockReset();
     mocks.source.voices = [VOICE];
@@ -120,7 +120,7 @@ describe("CreateTaskPage", () => {
   });
 
   it("初始态渲染上传区、语音选择与提交按钮", () => {
-    renderWithProviders(<CreateTaskPage />);
+    renderWithProviders(<NewTaskPage />);
     expect(screen.getByText("拖拽文件到此处，或点击选择")).toBeInTheDocument();
     expect(screen.getByText("语音选择")).toBeInTheDocument();
     expect(screen.getByText("提交任务")).toBeInTheDocument();
@@ -130,13 +130,13 @@ describe("CreateTaskPage", () => {
   it("语音加载中时列表显示加载中", () => {
     mocks.source.loading = true;
     mocks.source.voices = [];
-    renderWithProviders(<CreateTaskPage />);
+    renderWithProviders(<NewTaskPage />);
     expect(screen.getByText("加载中…")).toBeInTheDocument();
   });
 
   it("选择合法 pptx 文件后提交按钮可用", async () => {
     mocks.draft.draft = { voice_name: VOICE.ShortName };
-    renderWithProviders(<CreateTaskPage />);
+    renderWithProviders(<NewTaskPage />);
     selectFile(pptxFile);
     await waitFor(() => {
       expect(screen.getByText("demo.pptx")).toBeInTheDocument();
@@ -146,7 +146,7 @@ describe("CreateTaskPage", () => {
 
   it("选择非 pptx 文件显示错误提示", () => {
     const bad = new File(["x"], "notes.txt", { type: "text/plain" });
-    renderWithProviders(<CreateTaskPage />);
+    renderWithProviders(<NewTaskPage />);
     selectFile(bad);
     expect(screen.getByRole("alert")).toHaveTextContent("仅支持 .pptx 格式的文件");
   });
@@ -154,7 +154,7 @@ describe("CreateTaskPage", () => {
   it("提交中按钮显示提交中文案", () => {
     mocks.draft.draft = { voice_name: VOICE.ShortName };
     mocks.create.submitting = true;
-    renderWithProviders(<CreateTaskPage />);
+    renderWithProviders(<NewTaskPage />);
     selectFile(pptxFile);
     expect(screen.getByText("提交中…")).toBeInTheDocument();
   });
@@ -168,7 +168,7 @@ describe("CreateTaskPage", () => {
       result_url: "/result",
     };
     mocks.create.submit.mockResolvedValue(res);
-    renderWithProviders(<CreateTaskPage />);
+    renderWithProviders(<NewTaskPage />);
     selectFile(pptxFile);
     fireEvent.click(screen.getByText("提交任务"));
     await waitFor(() => {
@@ -184,7 +184,7 @@ describe("CreateTaskPage", () => {
     mocks.create.submit.mockResolvedValue(null);
     mocks.create.error = "后端错误";
     const toastSpy = vi.spyOn(toast, "danger").mockImplementation(() => "");
-    renderWithProviders(<CreateTaskPage />);
+    renderWithProviders(<NewTaskPage />);
     selectFile(pptxFile);
     fireEvent.click(screen.getByText("提交任务"));
     await waitFor(() => {
@@ -200,7 +200,7 @@ describe("CreateTaskPage", () => {
     mocks.create.submit.mockResolvedValue(null);
     mocks.create.error = null;
     const toastSpy = vi.spyOn(toast, "danger").mockImplementation(() => "");
-    renderWithProviders(<CreateTaskPage />);
+    renderWithProviders(<NewTaskPage />);
     selectFile(pptxFile);
     fireEvent.click(screen.getByText("提交任务"));
     await waitFor(() => {

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { screen } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
-import Home from "./Home";
+import HomePage from "./page";
 import type { Voice } from "@/lib/types/voice";
 import type { TaskSnapshot } from "@/lib/types/task";
 
@@ -93,7 +93,7 @@ function makeTask(id: string, status: TaskSnapshot["status"]): TaskSnapshot {
   };
 }
 
-describe("Home", () => {
+describe("HomePage", () => {
   beforeEach(() => {
     mocks.ids = [];
     mocks.tasks = [];
@@ -104,7 +104,7 @@ describe("Home", () => {
   });
 
   it("渲染 Hero 标题、简介与两个入口", () => {
-    renderWithProviders(<Home />);
+    renderWithProviders(<HomePage />);
     expect(
       screen.getByRole("heading", { level: 2, name: "开源免费的 PPT 配音平台" }),
     ).toBeInTheDocument();
@@ -127,7 +127,7 @@ describe("Home", () => {
       makeVoice("en-US-AvaMultilingualNeural", true),
     ];
 
-    renderWithProviders(<Home />);
+    renderWithProviders(<HomePage />);
 
     expect(screen.getByText("历史任务")).toBeInTheDocument();
     expect(screen.getByText("进行中")).toBeInTheDocument();
@@ -140,14 +140,14 @@ describe("Home", () => {
   });
 
   it("任务数为 0 时显示空态引导，有任务时不显示", () => {
-    const { unmount } = renderWithProviders(<Home />);
+    const { unmount } = renderWithProviders(<HomePage />);
     expect(
       screen.getByText("还没有任务？上传一份 PPTX 即可生成第一个配音版本"),
     ).toBeInTheDocument();
     unmount();
 
     mocks.ids = ["a"];
-    renderWithProviders(<Home />);
+    renderWithProviders(<HomePage />);
     expect(
       screen.queryByText("还没有任务？上传一份 PPTX 即可生成第一个配音版本"),
     ).not.toBeInTheDocument();
@@ -155,26 +155,26 @@ describe("Home", () => {
 
   it("语音加载失败时显示「—」与重试", () => {
     mocks.error = { code: "voices_failed", detail: "boom" };
-    renderWithProviders(<Home />);
+    renderWithProviders(<HomePage />);
     expect(screen.getAllByText("—")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "重试" })).toBeInTheDocument();
   });
 
   it("语音加载中显示骨架占位", () => {
     mocks.loading = true;
-    renderWithProviders(<Home />);
+    renderWithProviders(<HomePage />);
     expect(screen.queryByText("—")).not.toBeInTheDocument();
   });
 
   it("水合前任务指标为骨架（不渲染 localStorage 派生值）", () => {
     mocks.hydrated = false;
     mocks.ids = ["a"];
-    const { container } = renderWithProviders(<Home />);
+    const { container } = renderWithProviders(<HomePage />);
     expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThanOrEqual(2);
   });
 
   it("页面不含「概览」文案，且不渲染 h1（h1 由顶栏提供）", () => {
-    const { container } = renderWithProviders(<Home />);
+    const { container } = renderWithProviders(<HomePage />);
     expect(screen.queryByText(/概览/)).not.toBeInTheDocument();
     expect(container.querySelectorAll("h1")).toHaveLength(0);
     expect(container.querySelector("h2")).not.toBeNull();
