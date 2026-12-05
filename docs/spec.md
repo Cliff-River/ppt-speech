@@ -158,8 +158,8 @@ ppt-speech/
 │   │   └── *.py                # 兼容层（re-export）
 │   └── tests/                  # unittest
 ├── ppt-speech-nextjs/          # 前端
-│   ├── app/[locale]/           # 路由
-│   ├── components/             # 页面容器 + 展示组件
+│   ├── app/[locale]/           # 路由；页面专用组件在同段 _components/
+│   ├── components/             # 跨页面共用组件（layout / NavigationBar / providers / ui）
 │   ├── lib/                    # api / hooks / utils / types / constants
 │   ├── i18n/                   # routing / request / navigation
 │   ├── messages/               # zh / en / fr / ja
@@ -431,18 +431,24 @@ SSE 实现要点：
 ### 5.7 组件清单
 
 ```
-components/
-├── layout/            AppShell / Sidebar / TopBar
-├── NavigationBar/     Logo / LanguageSelector / GitHubLink / ThemeToggle
-├── CreateTaskPage/    index / FileUpload / AdvancedOptions
-│   └── VoicePicker/   index / VoiceFilters / VoiceList / RecentVoices
-├── TasksListPage/     index / TaskCard / TaskStatusBadge
-├── TaskDetailPage/    index / StageSteps / LogStream
-└── providers/         ThemeScript
+app/[locale]/
+├── new/_components/          # 创建页专用：index / FileUpload / AdvancedOptions / VoicePicker
+├── tasks/_components/        # 列表页专用：index / TaskCard
+└── tasks/[id]/_components/   # 详情页专用：index / StageSteps / LogStream
+
+components/                   # 跨页面共用
+├── layout/                   # AppShell / Sidebar / TopBar
+├── NavigationBar/            # Logo / LanguageSelector / GitHubLink / ThemeToggle
+├── providers/                # ThemeScript
+└── ui/                       # 通用展示组件（TaskStatusBadge）
 ```
 
-约定：容器组件（`index.tsx`）只做组合与状态聚合；展示子组件不直接访问网络；
-跨页面复用的状态/进度/空态抽到 `components/ui` 或就近复用。
+约定：
+
+- 页面专用组件放在该路由段的 `_components/` 下（下划线前缀 = 私有目录，不参与路由）。
+- 仅被多个页面或全局布局使用的组件才放 `components/`（如 `TaskStatusBadge` 同时被列表页与详情页使用）。
+- 容器组件（`index.tsx`）只做组合与状态聚合；展示子组件不直接访问网络；
+  页面专用组件内部用相对导入，跨目录共用组件用 `@/components/*`。
 
 ### 5.8 API 层与类型
 

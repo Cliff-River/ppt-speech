@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
-import TaskStatusBadge from "@/components/TasksListPage/TaskStatusBadge";
+import TaskStatusBadge from "./TaskStatusBadge";
 import type { TaskStatus } from "@/lib/types/task";
 
 const CASES: { status: TaskStatus; label: string }[] = [

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { screen, fireEvent } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
-import TaskCard from "@/components/TasksListPage/TaskCard";
+import TaskCard from "./TaskCard";
 import type { TaskSnapshot } from "@/lib/types/task";
 
 const navMocks = vi.hoisted(() => ({

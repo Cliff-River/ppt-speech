@@ -56,13 +56,14 @@ make dev
 
 ```
 app/[locale]/          # 路由：/tasks 列表、/new 创建、/tasks/[id] 详情（含 loading/error/not-found）
-components/            # 容器组件 + 展示子组件（按页面分目录，index.tsx 桶导出）
+  new/_components/     #   创建页专用组件（上传 / 语音选择 / 高级选项）
+  tasks/_components/   #   列表页专用组件（卡片 / 迷你进度）
+  tasks/[id]/_components/ # 详情页专用组件（阶段 / 日志）
+components/            # 跨页面共用组件
   layout/              #   AppShell / Sidebar / TopBar
   NavigationBar/       #   顶栏：语言 / 主题 / GitHub
-  TasksListPage/       #   任务列表（多任务 SSE 迷你进度）
-  TaskDetailPage/      #   任务详情（单任务 SSE：阶段 / 百分比 / 日志 / ETA）
-  CreateTaskPage/      #   创建任务（上传 / 语音选择 / 高级选项）
   providers/           #   ThemeScript（无闪烁主题注入）
+  ui/                  #   通用展示组件（TaskStatusBadge）
 lib/
   api/                 # 资源域封装：task.api / voice.api / progress.sse / api（fetch 封装）
   hooks/               # 副作用与状态：useTasksList / useTaskProgress / useVoiceSource ...

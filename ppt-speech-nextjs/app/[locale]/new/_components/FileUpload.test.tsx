@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { screen, fireEvent } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
-import FileUpload from "@/components/CreateTaskPage/FileUpload";
+import FileUpload from "./FileUpload";
 
 const pptxFile = new File(["content"], "demo.pptx", {
   type: "application/vnd.openxmlformats-officedocument.presentationml.presentation",

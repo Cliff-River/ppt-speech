@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { screen, fireEvent, waitFor } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
-import CreateTaskPage from "@/components/CreateTaskPage/index";
+import CreateTaskPage from "./index";
 import { toast } from "@heroui/react";
 import type { Voice, ApiError, VoiceFilters } from "@/lib/types/voice";
 import type { VoiceFilterOptions } from "@/lib/utils/voiceFilter";

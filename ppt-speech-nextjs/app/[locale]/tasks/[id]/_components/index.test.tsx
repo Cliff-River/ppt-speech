@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { screen, fireEvent } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
-import TaskDetailPage from "@/components/TaskDetailPage/index";
+import TaskDetailPage from "./index";
 import type { ProgressEvent, TaskSnapshot } from "@/lib/types/task";
 
 const mocks = vi.hoisted(() => ({

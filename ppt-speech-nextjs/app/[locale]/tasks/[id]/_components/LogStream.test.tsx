@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
-import LogStream from "@/components/TaskDetailPage/LogStream";
+import LogStream from "./LogStream";
 
 describe("LogStream", () => {
   it("无日志时显示空态文案", () => {

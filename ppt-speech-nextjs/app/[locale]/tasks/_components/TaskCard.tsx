@@ -11,7 +11,7 @@ import {
   formatDateTime,
   formatEta,
 } from "@/lib/utils/taskMeta";
-import TaskStatusBadge from "./TaskStatusBadge";
+import TaskStatusBadge from "@/components/ui/TaskStatusBadge";
 
 interface TaskCardProps {
   task: TaskSnapshot;

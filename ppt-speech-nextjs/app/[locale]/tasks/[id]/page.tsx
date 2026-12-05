@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTask } from "@/lib/api/task.api";
-import TaskDetailPage from "@/components/TaskDetailPage";
+import TaskDetailPage from "./_components";
 
 /**
  * 任务详情路由（服务端）：首屏拉取快照回填客户端视图。

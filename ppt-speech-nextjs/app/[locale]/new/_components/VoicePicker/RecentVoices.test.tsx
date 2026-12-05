@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { screen, fireEvent } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
-import RecentVoices from "@/components/CreateTaskPage/VoicePicker/RecentVoices";
-import type { RecentVoiceItem } from "@/components/CreateTaskPage/VoicePicker/RecentVoices";
+import RecentVoices from "./RecentVoices";
+import type { RecentVoiceItem } from "./RecentVoices";
 
 const items: RecentVoiceItem[] = [
   { shortName: "zh-CN-XiaoxiaoNeural", label: "晓晓" },

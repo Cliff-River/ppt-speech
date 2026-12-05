@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { screen, fireEvent } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
-import AdvancedOptions from "@/components/CreateTaskPage/AdvancedOptions";
+import AdvancedOptions from "./AdvancedOptions";
 
 function renderAdvanced(props: Partial<React.ComponentProps<typeof AdvancedOptions>> = {}) {
   return renderWithProviders(

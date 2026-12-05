@@ -11,7 +11,7 @@ import type { CreateFormDraft } from "@/lib/hooks/useCreateFormDraft";
 import { isTerminalStatus } from "@/lib/types/task";
 import type { TaskSnapshot } from "@/lib/types/task";
 import { STAGE_LABEL_KEY, formatDateTime, formatEta } from "@/lib/utils/taskMeta";
-import TaskStatusBadge from "@/components/TasksListPage/TaskStatusBadge";
+import TaskStatusBadge from "@/components/ui/TaskStatusBadge";
 import StageSteps from "./StageSteps";
 import LogStream from "./LogStream";
 

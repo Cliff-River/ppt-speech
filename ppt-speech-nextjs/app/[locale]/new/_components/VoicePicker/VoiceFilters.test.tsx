@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { screen, fireEvent } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
-import VoiceFilters from "@/components/CreateTaskPage/VoicePicker/VoiceFilters";
+import VoiceFilters from "./VoiceFilters";
 import type { VoiceFilters as VoiceFiltersType } from "@/lib/types/voice";
 import type { VoiceFilterOptions } from "@/lib/utils/voiceFilter";
 import { DEFAULT_VOICE_FILTERS } from "@/lib/utils/voiceFilter";

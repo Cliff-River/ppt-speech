@@ -13,7 +13,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
       reportsDirectory: './coverage',
-      include: ['lib/**', 'components/**'],
+      include: ['lib/**', 'components/**', 'app/**/_components/**'],
       exclude: [
         '**/node_modules/**',
         '**/.next/**',
@@ -30,6 +30,7 @@ export default defineConfig({
         'lib/types/**': { lines: 90, statements: 90, branches: 90, functions: 90 },
         'lib/hooks/**': { lines: 80, statements: 80, branches: 80, functions: 80 },
         'components/**': { lines: 70, statements: 70, branches: 70, functions: 70 },
+        'app/**/_components/**': { lines: 70, statements: 70, branches: 70, functions: 70 },
       },
     },
   },

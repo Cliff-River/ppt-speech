@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
-import StageSteps from "@/components/TaskDetailPage/StageSteps";
+import StageSteps from "./StageSteps";
 
 const STAGE_LABELS = [
   "验证中",

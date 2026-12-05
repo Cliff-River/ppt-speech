@@ -1,4 +1,4 @@
-import TasksListPage from "@/components/TasksListPage";
+import TasksListPage from "./_components";
 
 export default function TasksPage() {
   return <TasksListPage />;

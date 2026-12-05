@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { screen, fireEvent } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
-import VoiceList from "@/components/CreateTaskPage/VoicePicker/VoiceList";
+import VoiceList from "./VoiceList";
 import type { Voice } from "@/lib/types/voice";
 
 function makeVoice(over: Partial<Voice> = {}): Voice {
