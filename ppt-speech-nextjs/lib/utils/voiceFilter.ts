@@ -154,3 +154,32 @@ export function getVoiceFilterOptions(voices: Voice[]): VoiceFilterOptions {
     personalities: toSortedUnique(personalities),
   };
 }
+
+/** 五个可级联的维度键。`multilingualOnly` 对所有维度始终生效，不参与「自我豁免」。 */
+type CascadeDimension = "gender" | "language" | "region" | "category" | "personality";
+
+/**
+ * 级联筛选项：每个维度的可选值 = 「应用了其它所有维度筛选（含关键字与多语言）后」
+ * 从剩余语音中派生。这样选了 language=zh 后，性别/地区/风格下拉只列出仍有语音命中的选项，
+ * 避免弹出一堆选了即「无结果」的空选项。
+ *
+ * - 维度自身被豁免：选了 zh 后「语言」下拉仍列出全部语种，方便切换。
+ * - 当前已选值若因级联不再出现在选项里，触发器仍保留显示（受控 value 优先），符合常见级联行为。
+ */
+export function getDependentFilterOptions(
+  voices: Voice[],
+  filters: VoiceFilters,
+): VoiceFilterOptions {
+  const optionsFor = (dimension: CascadeDimension): VoiceFilterOptions => {
+    const cleared: VoiceFilters = { ...filters, [dimension]: null };
+    return getVoiceFilterOptions(filterVoices(voices, cleared));
+  };
+
+  return {
+    genders: optionsFor("gender").genders,
+    languages: optionsFor("language").languages,
+    regions: optionsFor("region").regions,
+    categories: optionsFor("category").categories,
+    personalities: optionsFor("personality").personalities,
+  };
+}

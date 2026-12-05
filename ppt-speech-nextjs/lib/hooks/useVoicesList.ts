@@ -6,7 +6,7 @@ import type { Voice, VoiceFilters } from "@/lib/types/voice";
 import {
   DEFAULT_VOICE_FILTERS,
   filterVoices,
-  getVoiceFilterOptions,
+  getDependentFilterOptions,
   type VoiceFilterOptions,
 } from "@/lib/utils/voiceFilter";
 
@@ -20,7 +20,10 @@ export interface UseVoicesListResult {
   filteredVoices: Voice[];
   /** 当前筛选条件 */
   filters: VoiceFilters;
-  /** 从原始声音列表派生的可选筛选项，供 UI 生成下拉选项 */
+  /**
+   * 级联派生的可选筛选项：每个维度 = 应用其它所有筛选后剩余语音的取值，
+   * 供 UI 生成下拉选项（选了 zh 后，性别/地区/风格只列仍有语音的项）。
+   */
   availableOptions: VoiceFilterOptions;
   /** 浅合并更新部分筛选条件 */
   setFilters: (patch: Partial<VoiceFilters>) => void;
@@ -64,7 +67,10 @@ export const useVoicesList = (
     [voices, filters],
   );
 
-  const availableOptions = useMemo(() => getVoiceFilterOptions(voices), [voices]);
+  const availableOptions = useMemo(
+    () => getDependentFilterOptions(voices, filters),
+    [voices, filters],
+  );
 
   return { filteredVoices, filters, availableOptions, setFilters, resetFilters };
 };

@@ -4,6 +4,7 @@ import type { Voice, VoiceFilters } from "@/lib/types/voice";
 import {
   DEFAULT_VOICE_FILTERS,
   filterVoices,
+  getDependentFilterOptions,
   getVoiceFilterOptions,
   isMultilingualVoice,
   splitLocale,
@@ -437,5 +438,69 @@ describe("getVoiceFilterOptions", () => {
     ];
 
     expect(getVoiceFilterOptions(voices).regions).toEqual(["CA", "CN"]);
+  });
+});
+
+describe("getDependentFilterOptions", () => {
+  const filters = (patch: Partial<VoiceFilters>): VoiceFilters => ({
+    ...DEFAULT_VOICE_FILTERS,
+    ...patch,
+  });
+
+  it("无筛选时与全量选项一致", () => {
+    expect(getDependentFilterOptions(mockVoices, DEFAULT_VOICE_FILTERS)).toEqual(
+      getVoiceFilterOptions(mockVoices),
+    );
+  });
+
+  it("选 language=zh 后，其它维度只从 zh 语音派生（自身仍列出全部语种）", () => {
+    const opts = getDependentFilterOptions(mockVoices, filters({ language: "zh" }));
+
+    // 自身豁免：语言仍列出 zh / en
+    expect(opts.languages).toEqual(["zh", "en"]);
+    // zh 语音（Xiaoxiao/云溪/HiuMaan）的地区 = CN, HK；性别 = Female, Male
+    expect(opts.regions).toEqual(["CN", "HK"]);
+    expect(opts.genders).toEqual(["Female", "Male"]);
+    // zh 的风格不含 en 独有的 Conversational / Professional / Reliable
+    expect(opts.personalities).toEqual(["Casual", "Cute", "Friendly", "Positive", "Sunshine"]);
+  });
+
+  it("选 region=HK 后，地区自身仍全量，语言/性别只剩 HK 语音的取值", () => {
+    const opts = getDependentFilterOptions(mockVoices, filters({ region: "HK" }));
+
+    // 地区自身豁免：仍列出全部地区
+    expect(opts.regions).toEqual(["CN", "HK", "US"]);
+    // HK 只有 HiuMaan（zh / Female）
+    expect(opts.languages).toEqual(["zh"]);
+    expect(opts.genders).toEqual(["Female"]);
+    expect(opts.personalities).toEqual(["Casual"]);
+  });
+
+  it("多语言开关对所有维度级联生效", () => {
+    const voices: Voice[] = [
+      { ...mockVoices[0], Multilingual: false },
+      { ...mockVoices[3], ShortName: "en-US-AvaMultilingualNeural", Multilingual: true },
+    ];
+    const opts = getDependentFilterOptions(voices, filters({ multilingualOnly: true }));
+
+    // 只剩 en-US-Ava：语言 en、地区 US、性别 Female
+    expect(opts.languages).toEqual(["en"]);
+    expect(opts.regions).toEqual(["US"]);
+    expect(opts.genders).toEqual(["Female"]);
+  });
+
+  it("关键字也参与级联收窄（关键字不自我豁免）", () => {
+    const opts = getDependentFilterOptions(mockVoices, filters({ keyword: "Jenny" }));
+
+    // 只剩 en-US-Jenny：性别 Female、地区 US、语言 en
+    expect(opts.genders).toEqual(["Female"]);
+    expect(opts.regions).toEqual(["US"]);
+    expect(opts.languages).toEqual(["en"]);
+  });
+
+  it("某维度无匹配时返回空数组而非报错", () => {
+    const opts = getDependentFilterOptions(mockVoices, filters({ keyword: "nonexistent" }));
+    expect(opts.genders).toEqual([]);
+    expect(opts.regions).toEqual([]);
   });
 });

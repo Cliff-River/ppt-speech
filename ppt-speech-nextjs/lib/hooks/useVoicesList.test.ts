@@ -186,6 +186,22 @@ describe("useVoicesList", () => {
     });
   });
 
+  describe("cascade options", () => {
+    it("availableOptions 随筛选级联：选 language=zh 后地区/性别收窄，语言自身仍全量", () => {
+      const { result } = renderHook(() => useVoicesList(mockVoices));
+
+      act(() => {
+        result.current.setFilters({ language: "zh" });
+      });
+
+      // 语言自身豁免：仍可切换到 en
+      expect(result.current.availableOptions.languages).toEqual(["zh", "en"]);
+      // mock 中 zh 只有 zh-CN-Xiaoxiao（Female / CN）
+      expect(result.current.availableOptions.regions).toEqual(["CN"]);
+      expect(result.current.availableOptions.genders).toEqual(["Female"]);
+    });
+  });
+
   describe("resetFilters", () => {
     it("should clear all conditions back to defaults", () => {
       const { result } = renderHook(() => useVoicesList(mockVoices));

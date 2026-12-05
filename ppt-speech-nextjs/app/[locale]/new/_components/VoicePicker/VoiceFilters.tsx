@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Button, Checkbox, Input, ListBox, Select } from "@heroui/react";
 import { RotateCcw } from "lucide-react";
 import { LANGUAGE_DISPLAY_NAMES } from "@/lib/constants/voiceFilters";
+import { cn } from "@/lib/utils/cn";
 import type { VoiceFilters } from "@/lib/types/voice";
 import type { VoiceFilterOptions } from "@/lib/utils/voiceFilter";
 
@@ -45,11 +46,16 @@ function FilterSelect({
       onChange={(v) => onChange(v ? String(v) : null)}
       className="min-w-0"
     >
-      <Select.Trigger className="h-10 min-w-0">
-        <Select.Value>
-          <span className="text-default-400">{label}</span>
-          <span className="text-default-400">{separator}</span>
-          <span className={value ? "truncate text-foreground" : "truncate text-default-500"}>
+      <Select.Trigger className="h-10 min-w-0 overflow-hidden whitespace-nowrap">
+        <Select.Value className="flex min-w-0 items-center gap-0.5">
+          <span className="shrink-0 text-default-400">{label}</span>
+          <span className="shrink-0 text-default-400">{separator}</span>
+          <span
+            className={cn(
+              "min-w-0 truncate",
+              value ? "text-foreground" : "text-default-500",
+            )}
+          >
             {displayValue}
           </span>
         </Select.Value>
@@ -143,15 +149,34 @@ export default function VoiceFilters({
         />
 
         <Checkbox
-          className="col-span-2"
           isSelected={filters.multilingualOnly}
           onChange={(isSelected) => onChange({ multilingualOnly: isSelected })}
+          className={cn(
+            "col-span-2 w-full justify-start gap-3 rounded-xl border px-3 py-2.5 transition-colors",
+            filters.multilingualOnly
+              ? "border-primary bg-primary/10"
+              : "border-default-200 bg-content1 hover:border-default-300 hover:bg-default-50",
+          )}
         >
-          <Checkbox.Control>
-            <Checkbox.Indicator />
+          <Checkbox.Control
+            className={cn(
+              "size-4 rounded-md border-2 transition-colors",
+              filters.multilingualOnly
+                ? "border-primary bg-primary"
+                : "border-default-300 bg-content1",
+            )}
+          >
+            <Checkbox.Indicator className="text-primary-foreground" />
           </Checkbox.Control>
           <Checkbox.Content>
-            <span className="text-sm text-default-600">{t("multilingual")}</span>
+            <span
+              className={cn(
+                "text-sm font-medium",
+                filters.multilingualOnly ? "text-foreground" : "text-default-600",
+              )}
+            >
+              {t("multilingual")}
+            </span>
           </Checkbox.Content>
         </Checkbox>
       </div>
