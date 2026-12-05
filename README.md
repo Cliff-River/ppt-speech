@@ -21,7 +21,7 @@ uv run python -m ppt_speech.server
 - `GET /api/v1/tasks/{id}/progress`：SSE 进度
 - `GET /api/v1/tasks/{id}/result`：下载结果
 
-更多接口详见 [api.md](file:///e:/Documents/Projects/ppt-speech/ppt-speech-python/docs/api.md)。
+更多接口详见 [api.md](ppt-speech-python/docs/api.md)。
 
 ### 2) 启动前端
 
@@ -31,11 +31,11 @@ pnpm install
 pnpm dev
 ```
 
-前端通过 Next.js rewrites 将 `/api/v1/*` 代理到后端，可用环境变量配置后端地址：
+前端通过 `NEXT_PUBLIC_API_BASE_URL`（默认 `http://127.0.0.1:8000`）**直连后端**（含 SSE），
+不使用 Next rewrite 代理——避免 `text/event-stream` 被缓冲。后端已开启 CORS，默认允许
+`http://localhost:3000` 与 `http://127.0.0.1:3000`。
 
-```bash
-BACKEND_ORIGIN=http://127.0.0.1:8000
-```
+> 推荐从仓库根执行 `make dev`：自动注入环境变量并同时启动 Redis 容器、后端与前端。
 
 打开：
 
@@ -44,7 +44,13 @@ BACKEND_ORIGIN=http://127.0.0.1:8000
 - http://localhost:3000/fr
 - http://localhost:3000/ja
 
+## 文档
+
+- 设计与规范：[docs/spec.md](docs/spec.md)
+- 架构决策：[docs/adr/](docs/adr/README.md)
+- 后端 API：[ppt-speech-python/docs/api.md](ppt-speech-python/docs/api.md)
+
 ## 许可证
 
-本项目采用 MIT License，详见 [LICENSE](file:///e:/Documents/Projects/ppt-speech/LICENSE)。
+本项目采用 MIT License，详见 [LICENSE](LICENSE)。
 

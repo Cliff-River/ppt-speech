@@ -96,7 +96,7 @@ pnpm test:e2e         # Playwright E2E（真实后端闭环），需前后端已
 
 ## 浏览器验证
 
-按 `requirements.md` §16，用 Trae 内置浏览器走查：
+按 [`../docs/spec.md`](../docs/spec.md) §9.6，用 Trae 内置浏览器走查：
 
 1. `/` → 重定向到 `/<locale>/tasks`，空态引导「去创建一个」。
 2. 侧边栏当前项高亮；主题切换无闪烁；语言切换保持当前路由（zh/en/fr/ja）。
@@ -110,6 +110,6 @@ E2E 套件（`e2e/`）对上述主流程与导航做了自动化回归。
 
 ## 相关文档
 
-- 需求与实现方案：[`../requirements.md`](../requirements.md)
+- 设计与规范：[`../docs/spec.md`](../docs/spec.md)
 - 架构决策：[`../docs/adr/`](../docs/adr/)（0001 信息架构 / 0002 无鉴权 / 0003 数据获取策略）
 - 后端 API：[`../ppt-speech-python/docs/api.md`](../ppt-speech-python/docs/api.md)

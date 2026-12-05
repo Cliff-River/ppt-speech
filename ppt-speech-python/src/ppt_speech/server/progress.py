@@ -105,7 +105,7 @@ def serialize_task_snapshot(
     """将 Redis Hash 任务快照转换为对外暴露的 ``TaskSnapshot`` JSON。
 
     Hash 中所有值都是字符串，这里统一归一化为前端契约
-    （``requirements.md`` §8）要求的类型：数字、布尔、``null``，并补齐
+    （``docs/spec.md`` §4.3 / ``docs/api.md``）要求的类型：数字、布尔、``null``，并补齐
     展示字段 ``original_filename`` / ``timestamp`` 以及创建参数
     （``voice_name`` / ``speech_rate`` / ``auto_advance`` /
     ``auto_advance_delay``）。

@@ -3,7 +3,7 @@
 ## 环境要求
 
 - Python ≥ 3.13
-- Redis（默认 `192.168.79.160:6379`，无密码）
+- Redis（默认 `127.0.0.1:6379`，无密码；生产建议配置密码与内网访问）
 - uv 包管理器
 
 ## 安装
@@ -27,7 +27,7 @@ uv pip install -e ".[server,client,test]"
 
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
-| `REDIS_HOST` | `192.168.79.160` | Redis 地址 |
+| `REDIS_HOST` | `localhost` | Redis 地址 |
 | `REDIS_PORT` | `6379` | Redis 端口 |
 | `REDIS_DB` | `0` | Redis 数据库 |
 | `HOST` | `0.0.0.0` | 服务监听地址 |
@@ -37,6 +37,7 @@ uv pip install -e ".[server,client,test]"
 | `RESULT_TTL_SECONDS` | `3600` | 终态任务保留时长（秒） |
 | `SSE_HEARTBEAT_SECONDS` | `15` | SSE 心跳间隔 |
 | `CLEANUP_INTERVAL_SECONDS` | `300` | 磁盘清理扫描间隔 |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | 允许的前端来源（逗号分隔，含 SSE 跨域） |
 
 ## 启动服务
 
@@ -57,7 +58,7 @@ uv run ppt-speech-server
 
 ## Redis 部署
 
-确保 `192.168.79.160:6379` 可达且无密码（或通过环境变量调整）。连通性验证：
+确保 `127.0.0.1:6379` 可达且无密码（或通过环境变量调整）。连通性验证：
 
 ```powershell
 Test-NetConnection -ComputerName 192.168.79.160 -Port 6379
@@ -105,7 +106,7 @@ After=network.target
 [Service]
 Type=simple
 WorkingDirectory=/opt/ppt-speech-python
-Environment="REDIS_HOST=192.168.79.160"
+Environment="REDIS_HOST=127.0.0.1"
 Environment="PORT=8000"
 ExecStart=/opt/ppt-speech-python/.venv/bin/ppt-speech-server
 Restart=on-failure

@@ -2,7 +2,7 @@
  * 任务相关类型定义。
  *
  * 与后端 `GET /api/v1/tasks*` 与 SSE 进度流的返回结构保持一致
- * （见 `ppt-speech-python/docs/api.md` 与 requirements.md §8）。
+ * （见 `ppt-speech-python/docs/api.md` 与 `docs/spec.md` §4.3）。
  */
 
 export type TaskStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
