@@ -37,7 +37,7 @@ export default function StatCard({ icon: Icon, label, hint, value, href }: StatC
     return (
       <Link
         href={href}
-        className={`${className} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+        className={`${className} focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-primary`}
       >
         {content}
       </Link>

@@ -12,7 +12,7 @@ interface TopBarProps {
 /** 顶部工具条：玻璃拟态，含移动端菜单入口 + 页面标题 + 右侧操作。 */
 export default function TopBar({ title, subtitle, menu, actions }: TopBarProps) {
   return (
-    <header className="glass fixed inset-x-0 top-0 z-50 h-16 border-b border-default-200/60 lg:left-[260px]">
+    <header className="glass fixed inset-x-0 top-0 z-50 h-16 border-b border-default-200/60 lg:left-65">
       <div className="mx-auto flex h-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
         {menu}
         {(title || subtitle) && (
