@@ -50,7 +50,7 @@ export default function FileUpload({
       />
 
       {file ? (
-        <div className="flex items-center gap-3 rounded-xl border border-primary/25 bg-primary/[0.04] p-4">
+        <div className="flex items-center gap-3 rounded-xl border border-primary/25 bg-primary/4 p-4">
           <div className="upload-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white">
             <FileText className="h-5 w-5" aria-hidden="true" />
           </div>

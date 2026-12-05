@@ -48,7 +48,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       {/* 桌面端侧边栏（lg 及以上可见） */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[260px] flex-col border-r border-default-200 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-65 flex-col border-r border-default-200 lg:flex">
         <Sidebar />
       </aside>
 
@@ -82,7 +82,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <DrawerBackdrop>
               <DrawerContent
                 placement="left"
-                className="m-0 h-[100dvh] w-[260px] max-w-[85vw] rounded-none"
+                className="m-0 h-dvh w-65 max-w-[85vw] rounded-none"
               >
                 <DrawerDialog>
                   <DrawerBody className="h-full p-0">
@@ -96,10 +96,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
       />
 
       {/* 顶栏占位，避免内容被固定顶栏遮挡 */}
-      <div className="h-16 lg:pl-[260px]" aria-hidden="true" />
+      <div className="h-16 lg:pl-65" aria-hidden="true" />
 
       {/* 主内容区 */}
-      <main className="lg:pl-[260px]">
+      <main className="lg:pl-65">
         <div className="mx-auto max-w-7xl animate-fade-in px-4 pb-16 pt-6 sm:px-6 lg:px-8">
           {children}
         </div>

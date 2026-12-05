@@ -70,7 +70,7 @@ export default function VoiceList({
   const shown = voices.slice(0, visible);
 
   return (
-    <div className="max-h-[420px] space-y-1 overflow-y-auto rounded-xl border border-default-200 p-1 md:max-h-[calc(100vh-16rem)]">
+    <div className="max-h-105 space-y-1 overflow-y-auto rounded-xl border border-default-200 p-1 md:max-h-[calc(100vh-16rem)]">
       {shown.map((voice) => {
         const active = selectedVoice === voice.ShortName;
         const isDefault = !!defaultVoice && voice.ShortName === defaultVoice;
