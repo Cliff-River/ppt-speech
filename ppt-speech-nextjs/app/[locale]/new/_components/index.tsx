@@ -164,7 +164,7 @@ export default function CreateTaskPage() {
   if (!isHydrated) return <LoadingState />;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <section className="rounded-2xl border border-default-200 bg-content1 p-5">
         <FileUpload
           file={file}

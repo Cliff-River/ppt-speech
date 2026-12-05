@@ -44,8 +44,21 @@ describe("VoicePicker", () => {
   it("渲染筛选区与语音列表", () => {
     renderWithProviders(<VoicePicker {...baseProps} />);
     expect(screen.getByLabelText("搜索")).toBeInTheDocument();
-    expect(screen.getByText("重置筛选")).toBeInTheDocument();
+    expect(screen.getByLabelText("重置筛选")).toBeInTheDocument();
     expect(screen.getByText("晓晓")).toBeInTheDocument();
+  });
+
+  it("筛选区位于列表区之前（左右分栏容器）", () => {
+    renderWithProviders(<VoicePicker {...baseProps} />);
+    const layout = screen.getByTestId("voice-split-layout");
+    const search = screen.getByLabelText("搜索");
+    const listItem = screen.getByText("晓晓");
+    expect(
+      layout.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_CONTAINED_BY,
+    ).toBeTruthy();
+    expect(
+      search.compareDocumentPosition(listItem) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("有最近使用项时渲染最近使用区", () => {

@@ -50,8 +50,8 @@ export default function FileUpload({
       />
 
       {file ? (
-        <div className="flex items-center gap-3 rounded-xl border border-default-200 bg-content1 p-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <div className="flex items-center gap-3 rounded-xl border border-primary/25 bg-primary/[0.04] p-4">
+          <div className="upload-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white">
             <FileText className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
@@ -77,6 +77,8 @@ export default function FileUpload({
           type="button"
           onClick={pick}
           disabled={disabled}
+          data-dragging={dragging}
+          data-disabled={disabled ? "true" : undefined}
           onDragOver={(e) => {
             e.preventDefault();
             setDragging(true);
@@ -87,15 +89,18 @@ export default function FileUpload({
             setDragging(false);
             handleFiles(e.dataTransfer.files);
           }}
-          className={`flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
-            dragging
-              ? "border-primary bg-primary/5"
-              : "border-default-300 hover:border-primary hover:bg-default-50"
-          } ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+          className={`upload-zone flex w-full flex-col items-center justify-center gap-3 rounded-2xl px-6 py-10 text-center ${
+            disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"
+          }`}
         >
-          <UploadCloud className="h-8 w-8 text-default-400" aria-hidden="true" />
+          <span className="upload-icon flex h-14 w-14 items-center justify-center rounded-2xl text-white">
+            <UploadCloud className="h-7 w-7" aria-hidden="true" />
+          </span>
           <p className="font-medium text-foreground">{t("dropzone")}</p>
-          <p className="text-sm text-default-500">{t("dropHint")}</p>
+          <p className="text-xs text-default-500">{t("dropHint")}</p>
+          <span className="rounded-full border border-default-200 bg-content1/70 px-2 py-0.5 text-[10px] font-medium text-default-500">
+            .pptx
+          </span>
         </button>
       )}
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { fetchVoices } from "./voice.api";
+import { clearVoicesCache, fetchVoices } from "./voice.api";
 import type { Voice, ApiError } from "@/lib/types/voice";
 
 // 模拟 request 函数
@@ -44,6 +44,7 @@ const mockVoices: Voice[] = [
 describe("voice.api.ts", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clearVoicesCache();
   });
 
   describe("fetchVoices()", () => {
@@ -207,6 +208,71 @@ describe("voice.api.ts", () => {
         expect(result.data).toEqual([]);
         expect(result.data).toHaveLength(0);
       }
+    });
+
+    it("should reuse the cached result within the TTL", async () => {
+      const requestMock = vi.mocked(request);
+      requestMock.mockResolvedValue({
+        ok: true,
+        data: { voices: mockVoices },
+      });
+
+      await fetchVoices();
+      const second = await fetchVoices();
+
+      expect(requestMock).toHaveBeenCalledTimes(1);
+      expect(second).toEqual({ ok: true, data: mockVoices });
+    });
+
+    it("should bypass the cache when force is true", async () => {
+      const requestMock = vi.mocked(request);
+      requestMock.mockResolvedValue({
+        ok: true,
+        data: { voices: mockVoices },
+      });
+
+      await fetchVoices();
+      await fetchVoices({ force: true });
+
+      expect(requestMock).toHaveBeenCalledTimes(2);
+      // force 是自定义字段，不应透传给底层 request
+      expect(requestMock).toHaveBeenLastCalledWith("/api/v1/voices", {
+        method: "GET",
+        headers: { Accept: "application/json" },
+      });
+    });
+
+    it("should not cache failures", async () => {
+      const requestMock = vi.mocked(request);
+      requestMock.mockResolvedValue({
+        ok: false,
+        error: { code: "voices_failed", detail: "boom" },
+      });
+
+      await fetchVoices();
+      await fetchVoices();
+
+      expect(requestMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("should dedupe concurrent in-flight requests", async () => {
+      const requestMock = vi.mocked(request);
+      let resolveRequest!: (value: Awaited<ReturnType<typeof request>>) => void;
+      requestMock.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            resolveRequest = resolve;
+          }),
+      );
+
+      const first = fetchVoices();
+      const second = fetchVoices();
+
+      expect(requestMock).toHaveBeenCalledTimes(1);
+
+      resolveRequest({ ok: true, data: { voices: mockVoices } });
+      await expect(first).resolves.toEqual({ ok: true, data: mockVoices });
+      await expect(second).resolves.toEqual({ ok: true, data: mockVoices });
     });
   });
 });

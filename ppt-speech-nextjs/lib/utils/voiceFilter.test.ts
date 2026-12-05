@@ -5,6 +5,8 @@ import {
   DEFAULT_VOICE_FILTERS,
   filterVoices,
   getVoiceFilterOptions,
+  isMultilingualVoice,
+  splitLocale,
 } from "./voiceFilter";
 
 /** 结构参考后端 voices.json，其中特意保留 " Novel" 带前导空格的脏数据。 */
@@ -92,10 +94,54 @@ describe("DEFAULT_VOICE_FILTERS", () => {
       keyword: "",
       gender: null,
       language: null,
-      locale: null,
+      region: null,
       category: null,
       personality: null,
+      multilingualOnly: false,
     });
+  });
+});
+
+describe("splitLocale", () => {
+  it("should split a plain locale into language and region", () => {
+    expect(splitLocale("zh-CN")).toEqual({ language: "zh", region: "CN" });
+  });
+
+  it("should pick the region code from a dialect locale", () => {
+    expect(splitLocale("zh-CN-liaoning")).toEqual({ language: "zh", region: "CN" });
+  });
+
+  it("should skip the script segment and still find the region", () => {
+    expect(splitLocale("iu-Latn-CA")).toEqual({ language: "iu", region: "CA" });
+  });
+
+  it("should return an empty region when no region code exists", () => {
+    expect(splitLocale("zh")).toEqual({ language: "zh", region: "" });
+  });
+
+  it("should support numeric region codes", () => {
+    expect(splitLocale("es-419")).toEqual({ language: "es", region: "419" });
+  });
+});
+
+describe("isMultilingualVoice", () => {
+  it("should trust the Multilingual field when present", () => {
+    expect(
+      isMultilingualVoice({ ...mockVoices[0], Multilingual: true }),
+    ).toBe(true);
+    expect(
+      isMultilingualVoice({ ...mockVoices[0], Multilingual: false }),
+    ).toBe(false);
+  });
+
+  it("should fall back to ShortName matching when the field is missing", () => {
+    expect(
+      isMultilingualVoice({
+        ...mockVoices[0],
+        ShortName: "en-US-AvaMultilingualNeural",
+      }),
+    ).toBe(true);
+    expect(isMultilingualVoice(mockVoices[0])).toBe(false);
   });
 });
 
@@ -172,7 +218,7 @@ describe("filterVoices", () => {
     });
   });
 
-  describe("gender / language / locale", () => {
+  describe("gender / language / region", () => {
     it("should filter by gender", () => {
       const result = filterVoices(mockVoices, {
         ...DEFAULT_VOICE_FILTERS,
@@ -196,15 +242,65 @@ describe("filterVoices", () => {
       ]);
     });
 
-    it("should filter by locale", () => {
+    it("should filter by region code", () => {
       const result = filterVoices(mockVoices, {
         ...DEFAULT_VOICE_FILTERS,
-        locale: "en-US",
+        region: "US",
       });
       expect(shortNames(result)).toEqual([
         "en-US-JennyNeural",
         "en-US-GuyNeural",
       ]);
+    });
+
+    it("should match every locale sharing the same region code", () => {
+      const voices: Voice[] = [
+        ...mockVoices,
+        { ...mockVoices[0], ShortName: "zh-CN-liaoning-XiaobeiNeural", Locale: "zh-CN-liaoning" },
+      ];
+      const result = filterVoices(voices, {
+        ...DEFAULT_VOICE_FILTERS,
+        region: "CN",
+      });
+      expect(shortNames(result)).toEqual([
+        "zh-CN-XiaoxiaoNeural",
+        "zh-CN-YunxiNeural",
+        "zh-CN-liaoning-XiaobeiNeural",
+      ]);
+    });
+  });
+
+  describe("multilingualOnly", () => {
+    const voices: Voice[] = [
+      { ...mockVoices[0], Multilingual: false },
+      {
+        ...mockVoices[3],
+        ShortName: "en-US-AvaMultilingualNeural",
+        Multilingual: true,
+      },
+    ];
+
+    it("should keep only multilingual voices when enabled", () => {
+      const result = filterVoices(voices, {
+        ...DEFAULT_VOICE_FILTERS,
+        multilingualOnly: true,
+      });
+      expect(shortNames(result)).toEqual(["en-US-AvaMultilingualNeural"]);
+    });
+
+    it("should combine with other conditions using AND", () => {
+      const result = filterVoices(voices, {
+        ...DEFAULT_VOICE_FILTERS,
+        multilingualOnly: true,
+        language: "zh",
+      });
+      expect(result).toEqual([]);
+    });
+
+    it("should not restrict anything when disabled", () => {
+      expect(
+        filterVoices(voices, { ...DEFAULT_VOICE_FILTERS, multilingualOnly: false }),
+      ).toEqual(voices);
     });
   });
 
@@ -246,9 +342,10 @@ describe("filterVoices", () => {
         keyword: "",
         gender: "Female",
         language: "zh",
-        locale: "zh-CN",
+        region: "CN",
         category: "News",
         personality: "Friendly",
+        multilingualOnly: false,
       };
       expect(shortNames(filterVoices(mockVoices, filters))).toEqual([
         "zh-CN-XiaoxiaoNeural",
@@ -280,8 +377,9 @@ describe("getVoiceFilterOptions", () => {
   it("should derive deduplicated and sorted options from voices", () => {
     expect(getVoiceFilterOptions(mockVoices)).toEqual({
       genders: ["Female", "Male"],
-      languages: ["en", "zh"],
-      locales: ["en-US", "zh-CN", "zh-HK"],
+      // 置顶语种优先：zh 在 en 之前
+      languages: ["zh", "en"],
+      regions: ["CN", "HK", "US"],
       // " Novel" 与（若存在）"Novel" 归一为同一个 "Novel"
       categories: ["Dialect", "General", "News", "Novel"],
       personalities: [
@@ -301,9 +399,43 @@ describe("getVoiceFilterOptions", () => {
     expect(getVoiceFilterOptions([])).toEqual({
       genders: [],
       languages: [],
-      locales: [],
+      regions: [],
       categories: [],
       personalities: [],
     });
+  });
+
+  it("should put pinned languages first, then sort the rest alphabetically", () => {
+    const voices: Voice[] = ["de", "ja", "en", "fr", "zh", "ar"].map((lang, i) => ({
+      ...mockVoices[0],
+      ShortName: `voice-${i}`,
+      Language: lang,
+      Locale: `${lang}-XX`,
+    }));
+
+    expect(getVoiceFilterOptions(voices).languages).toEqual([
+      "zh",
+      "en",
+      "fr",
+      "ja",
+      "ar",
+      "de",
+    ]);
+  });
+
+  it("should skip pinned languages that are absent from the data", () => {
+    const voices: Voice[] = [mockVoices[0], mockVoices[3]];
+
+    expect(getVoiceFilterOptions(voices).languages).toEqual(["zh", "en"]);
+  });
+
+  it("should derive unique regions from locale variants", () => {
+    const voices: Voice[] = [
+      { ...mockVoices[0], ShortName: "a", Locale: "zh-CN-liaoning" },
+      { ...mockVoices[0], ShortName: "b", Locale: "zh-CN-shaanxi" },
+      { ...mockVoices[0], ShortName: "c", Locale: "iu-Latn-CA" },
+    ];
+
+    expect(getVoiceFilterOptions(voices).regions).toEqual(["CA", "CN"]);
   });
 });

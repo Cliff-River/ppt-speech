@@ -17,7 +17,8 @@
                 "Positive"
             ]
         },
-        "Language": "af"
+        "Language": "af",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (af-ZA, WillemNeural)",
@@ -37,7 +38,8 @@
                 "Positive"
             ]
         },
-        "Language": "af"
+        "Language": "af",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (sq-AL, AnilaNeural)",
@@ -57,7 +59,8 @@
                 "Positive"
             ]
         },
-        "Language": "sq"
+        "Language": "sq",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (sq-AL, IlirNeural)",
@@ -77,7 +80,8 @@
                 "Positive"
             ]
         },
-        "Language": "sq"
+        "Language": "sq",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (am-ET, AmehaNeural)",
@@ -97,7 +101,8 @@
                 "Positive"
             ]
         },
-        "Language": "am"
+        "Language": "am",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (am-ET, MekdesNeural)",
@@ -117,7 +122,8 @@
                 "Positive"
             ]
         },
-        "Language": "am"
+        "Language": "am",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-DZ, AminaNeural)",
@@ -137,7 +143,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-DZ, IsmaelNeural)",
@@ -157,7 +164,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-BH, AliNeural)",
@@ -177,7 +185,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-BH, LailaNeural)",
@@ -197,7 +206,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-EG, SalmaNeural)",
@@ -217,7 +227,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-EG, ShakirNeural)",
@@ -237,7 +248,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-IQ, BasselNeural)",
@@ -257,7 +269,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-IQ, RanaNeural)",
@@ -277,7 +290,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-JO, SanaNeural)",
@@ -297,7 +311,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-JO, TaimNeural)",
@@ -317,7 +332,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-KW, FahedNeural)",
@@ -337,7 +353,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-KW, NouraNeural)",
@@ -357,7 +374,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-LB, LaylaNeural)",
@@ -377,7 +395,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-LB, RamiNeural)",
@@ -397,7 +416,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-LY, ImanNeural)",
@@ -417,7 +437,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-LY, OmarNeural)",
@@ -437,7 +458,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-MA, JamalNeural)",
@@ -457,7 +479,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-MA, MounaNeural)",
@@ -477,7 +500,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-OM, AbdullahNeural)",
@@ -497,7 +521,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-OM, AyshaNeural)",
@@ -517,7 +542,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-QA, AmalNeural)",
@@ -537,7 +563,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-QA, MoazNeural)",
@@ -557,7 +584,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-SA, HamedNeural)",
@@ -577,7 +605,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-SA, ZariyahNeural)",
@@ -597,7 +626,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-SY, AmanyNeural)",
@@ -617,7 +647,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-SY, LaithNeural)",
@@ -637,7 +668,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-TN, HediNeural)",
@@ -657,7 +689,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-TN, ReemNeural)",
@@ -677,7 +710,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-AE, FatimaNeural)",
@@ -697,7 +731,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-AE, HamdanNeural)",
@@ -717,7 +752,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-YE, MaryamNeural)",
@@ -737,7 +773,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ar-YE, SalehNeural)",
@@ -757,7 +794,8 @@
                 "Positive"
             ]
         },
-        "Language": "ar"
+        "Language": "ar",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (az-AZ, BabekNeural)",
@@ -777,7 +815,8 @@
                 "Positive"
             ]
         },
-        "Language": "az"
+        "Language": "az",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (az-AZ, BanuNeural)",
@@ -797,7 +836,8 @@
                 "Positive"
             ]
         },
-        "Language": "az"
+        "Language": "az",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (bn-BD, NabanitaNeural)",
@@ -817,7 +857,8 @@
                 "Positive"
             ]
         },
-        "Language": "bn"
+        "Language": "bn",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (bn-BD, PradeepNeural)",
@@ -837,7 +878,8 @@
                 "Positive"
             ]
         },
-        "Language": "bn"
+        "Language": "bn",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (bn-IN, BashkarNeural)",
@@ -857,7 +899,8 @@
                 "Positive"
             ]
         },
-        "Language": "bn"
+        "Language": "bn",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (bn-IN, TanishaaNeural)",
@@ -877,7 +920,8 @@
                 "Positive"
             ]
         },
-        "Language": "bn"
+        "Language": "bn",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (bs-BA, VesnaNeural)",
@@ -897,7 +941,8 @@
                 "Positive"
             ]
         },
-        "Language": "bs"
+        "Language": "bs",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (bs-BA, GoranNeural)",
@@ -917,7 +962,8 @@
                 "Positive"
             ]
         },
-        "Language": "bs"
+        "Language": "bs",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (bg-BG, BorislavNeural)",
@@ -937,7 +983,8 @@
                 "Positive"
             ]
         },
-        "Language": "bg"
+        "Language": "bg",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (bg-BG, KalinaNeural)",
@@ -957,7 +1004,8 @@
                 "Positive"
             ]
         },
-        "Language": "bg"
+        "Language": "bg",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (my-MM, NilarNeural)",
@@ -977,7 +1025,8 @@
                 "Positive"
             ]
         },
-        "Language": "my"
+        "Language": "my",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (my-MM, ThihaNeural)",
@@ -997,7 +1046,8 @@
                 "Positive"
             ]
         },
-        "Language": "my"
+        "Language": "my",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ca-ES, EnricNeural)",
@@ -1017,7 +1067,8 @@
                 "Positive"
             ]
         },
-        "Language": "ca"
+        "Language": "ca",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ca-ES, JoanaNeural)",
@@ -1037,7 +1088,8 @@
                 "Positive"
             ]
         },
-        "Language": "ca"
+        "Language": "ca",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zh-HK, HiuGaaiNeural)",
@@ -1057,7 +1109,8 @@
                 "Positive"
             ]
         },
-        "Language": "zh"
+        "Language": "zh",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zh-HK, HiuMaanNeural)",
@@ -1077,7 +1130,8 @@
                 "Positive"
             ]
         },
-        "Language": "zh"
+        "Language": "zh",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zh-HK, WanLungNeural)",
@@ -1097,7 +1151,8 @@
                 "Positive"
             ]
         },
-        "Language": "zh"
+        "Language": "zh",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaoxiaoNeural)",
@@ -1117,7 +1172,8 @@
                 "Warm"
             ]
         },
-        "Language": "zh"
+        "Language": "zh",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaoyiNeural)",
@@ -1137,7 +1193,8 @@
                 "Lively"
             ]
         },
-        "Language": "zh"
+        "Language": "zh",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zh-CN, YunjianNeural)",
@@ -1157,7 +1214,8 @@
                 "Passion"
             ]
         },
-        "Language": "zh"
+        "Language": "zh",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zh-CN, YunxiNeural)",
@@ -1177,7 +1235,8 @@
                 "Sunshine"
             ]
         },
-        "Language": "zh"
+        "Language": "zh",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zh-CN, YunxiaNeural)",
@@ -1197,7 +1256,8 @@
                 "Cute"
             ]
         },
-        "Language": "zh"
+        "Language": "zh",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zh-CN, YunyangNeural)",
@@ -1217,7 +1277,8 @@
                 "Reliable"
             ]
         },
-        "Language": "zh"
+        "Language": "zh",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zh-CN-liaoning, XiaobeiNeural)",
@@ -1236,7 +1297,8 @@
                 "Humorous"
             ]
         },
-        "Language": "zh"
+        "Language": "zh",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zh-TW, HsiaoChenNeural)",
@@ -1256,7 +1318,8 @@
                 "Positive"
             ]
         },
-        "Language": "zh"
+        "Language": "zh",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zh-TW, YunJheNeural)",
@@ -1276,7 +1339,8 @@
                 "Positive"
             ]
         },
-        "Language": "zh"
+        "Language": "zh",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zh-TW, HsiaoYuNeural)",
@@ -1296,7 +1360,8 @@
                 "Positive"
             ]
         },
-        "Language": "zh"
+        "Language": "zh",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zh-CN-shaanxi, XiaoniNeural)",
@@ -1315,7 +1380,8 @@
                 "Bright"
             ]
         },
-        "Language": "zh"
+        "Language": "zh",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (hr-HR, GabrijelaNeural)",
@@ -1335,7 +1401,8 @@
                 "Positive"
             ]
         },
-        "Language": "hr"
+        "Language": "hr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (hr-HR, SreckoNeural)",
@@ -1355,7 +1422,8 @@
                 "Positive"
             ]
         },
-        "Language": "hr"
+        "Language": "hr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (cs-CZ, AntoninNeural)",
@@ -1375,7 +1443,8 @@
                 "Positive"
             ]
         },
-        "Language": "cs"
+        "Language": "cs",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (cs-CZ, VlastaNeural)",
@@ -1395,7 +1464,8 @@
                 "Positive"
             ]
         },
-        "Language": "cs"
+        "Language": "cs",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (da-DK, ChristelNeural)",
@@ -1415,7 +1485,8 @@
                 "Positive"
             ]
         },
-        "Language": "da"
+        "Language": "da",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (da-DK, JeppeNeural)",
@@ -1435,7 +1506,8 @@
                 "Positive"
             ]
         },
-        "Language": "da"
+        "Language": "da",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (nl-BE, ArnaudNeural)",
@@ -1455,7 +1527,8 @@
                 "Positive"
             ]
         },
-        "Language": "nl"
+        "Language": "nl",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (nl-BE, DenaNeural)",
@@ -1475,7 +1548,8 @@
                 "Positive"
             ]
         },
-        "Language": "nl"
+        "Language": "nl",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (nl-NL, ColetteNeural)",
@@ -1495,7 +1569,8 @@
                 "Positive"
             ]
         },
-        "Language": "nl"
+        "Language": "nl",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (nl-NL, FennaNeural)",
@@ -1515,7 +1590,8 @@
                 "Positive"
             ]
         },
-        "Language": "nl"
+        "Language": "nl",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (nl-NL, MaartenNeural)",
@@ -1535,7 +1611,8 @@
                 "Positive"
             ]
         },
-        "Language": "nl"
+        "Language": "nl",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-AU, WilliamMultilingualNeural)",
@@ -1555,7 +1632,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": true
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-AU, NatashaNeural)",
@@ -1575,7 +1653,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-CA, ClaraNeural)",
@@ -1595,7 +1674,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-CA, LiamNeural)",
@@ -1615,7 +1695,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-HK, YanNeural)",
@@ -1635,7 +1716,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-HK, SamNeural)",
@@ -1655,7 +1737,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-IN, NeerjaExpressiveNeural)",
@@ -1675,7 +1758,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-IN, NeerjaNeural)",
@@ -1695,7 +1779,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-IN, PrabhatNeural)",
@@ -1715,7 +1800,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-IE, ConnorNeural)",
@@ -1735,7 +1821,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-IE, EmilyNeural)",
@@ -1755,7 +1842,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-KE, AsiliaNeural)",
@@ -1775,7 +1863,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-KE, ChilembaNeural)",
@@ -1795,7 +1884,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-NZ, MitchellNeural)",
@@ -1815,7 +1905,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-NZ, MollyNeural)",
@@ -1835,7 +1926,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-NG, AbeoNeural)",
@@ -1855,7 +1947,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-NG, EzinneNeural)",
@@ -1875,7 +1968,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-PH, JamesNeural)",
@@ -1895,7 +1989,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-PH, RosaNeural)",
@@ -1915,7 +2010,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, AvaNeural)",
@@ -1938,7 +2034,8 @@
                 "Friendly"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, AndrewNeural)",
@@ -1961,7 +2058,8 @@
                 "Honest"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, EmmaNeural)",
@@ -1983,7 +2081,8 @@
                 "Conversational"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, BrianNeural)",
@@ -2005,7 +2104,8 @@
                 "Sincere"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-SG, LunaNeural)",
@@ -2025,7 +2125,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-SG, WayneNeural)",
@@ -2045,7 +2146,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-ZA, LeahNeural)",
@@ -2065,7 +2167,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-ZA, LukeNeural)",
@@ -2085,7 +2188,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-TZ, ElimuNeural)",
@@ -2105,7 +2209,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-TZ, ImaniNeural)",
@@ -2125,7 +2230,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-GB, LibbyNeural)",
@@ -2145,7 +2251,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-GB, MaisieNeural)",
@@ -2165,7 +2272,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-GB, RyanNeural)",
@@ -2185,7 +2293,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-GB, SoniaNeural)",
@@ -2205,7 +2314,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-GB, ThomasNeural)",
@@ -2225,7 +2335,8 @@
                 "Positive"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, AnaNeural)",
@@ -2245,7 +2356,8 @@
                 "Cute"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, AndrewMultilingualNeural)",
@@ -2268,7 +2380,8 @@
                 "Honest"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": true
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, AriaNeural)",
@@ -2289,7 +2402,8 @@
                 "Confident"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, AvaMultilingualNeural)",
@@ -2312,7 +2426,8 @@
                 "Friendly"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": true
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, BrianMultilingualNeural)",
@@ -2334,7 +2449,8 @@
                 "Sincere"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": true
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, ChristopherNeural)",
@@ -2355,7 +2471,8 @@
                 "Authority"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, EmmaMultilingualNeural)",
@@ -2377,7 +2494,8 @@
                 "Conversational"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": true
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, EricNeural)",
@@ -2397,7 +2515,8 @@
                 "Rational"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, GuyNeural)",
@@ -2417,7 +2536,8 @@
                 "Passion"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, JennyNeural)",
@@ -2438,7 +2558,8 @@
                 "Comfort"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, MichelleNeural)",
@@ -2459,7 +2580,8 @@
                 "Pleasant"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, RogerNeural)",
@@ -2479,7 +2601,8 @@
                 "Lively"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (en-US, SteffanNeural)",
@@ -2499,7 +2622,8 @@
                 "Rational"
             ]
         },
-        "Language": "en"
+        "Language": "en",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (et-EE, AnuNeural)",
@@ -2519,7 +2643,8 @@
                 "Positive"
             ]
         },
-        "Language": "et"
+        "Language": "et",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (et-EE, KertNeural)",
@@ -2539,7 +2664,8 @@
                 "Positive"
             ]
         },
-        "Language": "et"
+        "Language": "et",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fil-PH, AngeloNeural)",
@@ -2559,7 +2685,8 @@
                 "Positive"
             ]
         },
-        "Language": "fil"
+        "Language": "fil",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fil-PH, BlessicaNeural)",
@@ -2579,7 +2706,8 @@
                 "Positive"
             ]
         },
-        "Language": "fil"
+        "Language": "fil",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fi-FI, HarriNeural)",
@@ -2599,7 +2727,8 @@
                 "Positive"
             ]
         },
-        "Language": "fi"
+        "Language": "fi",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fi-FI, NooraNeural)",
@@ -2619,7 +2748,8 @@
                 "Positive"
             ]
         },
-        "Language": "fi"
+        "Language": "fi",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fr-BE, CharlineNeural)",
@@ -2639,7 +2769,8 @@
                 "Positive"
             ]
         },
-        "Language": "fr"
+        "Language": "fr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fr-BE, GerardNeural)",
@@ -2659,7 +2790,8 @@
                 "Positive"
             ]
         },
-        "Language": "fr"
+        "Language": "fr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fr-CA, ThierryNeural)",
@@ -2679,7 +2811,8 @@
                 "Positive"
             ]
         },
-        "Language": "fr"
+        "Language": "fr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fr-CA, AntoineNeural)",
@@ -2699,7 +2832,8 @@
                 "Positive"
             ]
         },
-        "Language": "fr"
+        "Language": "fr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fr-CA, JeanNeural)",
@@ -2719,7 +2853,8 @@
                 "Positive"
             ]
         },
-        "Language": "fr"
+        "Language": "fr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fr-CA, SylvieNeural)",
@@ -2739,7 +2874,8 @@
                 "Positive"
             ]
         },
-        "Language": "fr"
+        "Language": "fr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fr-FR, VivienneMultilingualNeural)",
@@ -2759,7 +2895,8 @@
                 "Positive"
             ]
         },
-        "Language": "fr"
+        "Language": "fr",
+        "Multilingual": true
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fr-FR, RemyMultilingualNeural)",
@@ -2779,7 +2916,8 @@
                 "Positive"
             ]
         },
-        "Language": "fr"
+        "Language": "fr",
+        "Multilingual": true
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fr-FR, DeniseNeural)",
@@ -2799,7 +2937,8 @@
                 "Positive"
             ]
         },
-        "Language": "fr"
+        "Language": "fr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fr-FR, EloiseNeural)",
@@ -2819,7 +2958,8 @@
                 "Positive"
             ]
         },
-        "Language": "fr"
+        "Language": "fr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fr-FR, HenriNeural)",
@@ -2839,7 +2979,8 @@
                 "Positive"
             ]
         },
-        "Language": "fr"
+        "Language": "fr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fr-CH, ArianeNeural)",
@@ -2859,7 +3000,8 @@
                 "Positive"
             ]
         },
-        "Language": "fr"
+        "Language": "fr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fr-CH, FabriceNeural)",
@@ -2879,7 +3021,8 @@
                 "Positive"
             ]
         },
-        "Language": "fr"
+        "Language": "fr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (gl-ES, RoiNeural)",
@@ -2899,7 +3042,8 @@
                 "Positive"
             ]
         },
-        "Language": "gl"
+        "Language": "gl",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (gl-ES, SabelaNeural)",
@@ -2919,7 +3063,8 @@
                 "Positive"
             ]
         },
-        "Language": "gl"
+        "Language": "gl",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ka-GE, EkaNeural)",
@@ -2939,7 +3084,8 @@
                 "Positive"
             ]
         },
-        "Language": "ka"
+        "Language": "ka",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ka-GE, GiorgiNeural)",
@@ -2959,7 +3105,8 @@
                 "Positive"
             ]
         },
-        "Language": "ka"
+        "Language": "ka",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (de-AT, IngridNeural)",
@@ -2979,7 +3126,8 @@
                 "Positive"
             ]
         },
-        "Language": "de"
+        "Language": "de",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (de-AT, JonasNeural)",
@@ -2999,7 +3147,8 @@
                 "Positive"
             ]
         },
-        "Language": "de"
+        "Language": "de",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (de-DE, SeraphinaMultilingualNeural)",
@@ -3019,7 +3168,8 @@
                 "Positive"
             ]
         },
-        "Language": "de"
+        "Language": "de",
+        "Multilingual": true
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (de-DE, FlorianMultilingualNeural)",
@@ -3039,7 +3189,8 @@
                 "Positive"
             ]
         },
-        "Language": "de"
+        "Language": "de",
+        "Multilingual": true
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (de-DE, AmalaNeural)",
@@ -3059,7 +3210,8 @@
                 "Positive"
             ]
         },
-        "Language": "de"
+        "Language": "de",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (de-DE, ConradNeural)",
@@ -3079,7 +3231,8 @@
                 "Positive"
             ]
         },
-        "Language": "de"
+        "Language": "de",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (de-DE, KatjaNeural)",
@@ -3099,7 +3252,8 @@
                 "Positive"
             ]
         },
-        "Language": "de"
+        "Language": "de",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (de-DE, KillianNeural)",
@@ -3119,7 +3273,8 @@
                 "Positive"
             ]
         },
-        "Language": "de"
+        "Language": "de",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (de-CH, JanNeural)",
@@ -3139,7 +3294,8 @@
                 "Positive"
             ]
         },
-        "Language": "de"
+        "Language": "de",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (de-CH, LeniNeural)",
@@ -3159,7 +3315,8 @@
                 "Positive"
             ]
         },
-        "Language": "de"
+        "Language": "de",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (el-GR, AthinaNeural)",
@@ -3179,7 +3336,8 @@
                 "Positive"
             ]
         },
-        "Language": "el"
+        "Language": "el",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (el-GR, NestorasNeural)",
@@ -3199,7 +3357,8 @@
                 "Positive"
             ]
         },
-        "Language": "el"
+        "Language": "el",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (gu-IN, DhwaniNeural)",
@@ -3219,7 +3378,8 @@
                 "Positive"
             ]
         },
-        "Language": "gu"
+        "Language": "gu",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (gu-IN, NiranjanNeural)",
@@ -3239,7 +3399,8 @@
                 "Positive"
             ]
         },
-        "Language": "gu"
+        "Language": "gu",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (he-IL, AvriNeural)",
@@ -3259,7 +3420,8 @@
                 "Positive"
             ]
         },
-        "Language": "he"
+        "Language": "he",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (he-IL, HilaNeural)",
@@ -3279,7 +3441,8 @@
                 "Positive"
             ]
         },
-        "Language": "he"
+        "Language": "he",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (hi-IN, MadhurNeural)",
@@ -3299,7 +3462,8 @@
                 "Positive"
             ]
         },
-        "Language": "hi"
+        "Language": "hi",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (hi-IN, SwaraNeural)",
@@ -3319,7 +3483,8 @@
                 "Positive"
             ]
         },
-        "Language": "hi"
+        "Language": "hi",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (hu-HU, NoemiNeural)",
@@ -3339,7 +3504,8 @@
                 "Positive"
             ]
         },
-        "Language": "hu"
+        "Language": "hu",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (hu-HU, TamasNeural)",
@@ -3359,7 +3525,8 @@
                 "Positive"
             ]
         },
-        "Language": "hu"
+        "Language": "hu",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (is-IS, GudrunNeural)",
@@ -3379,7 +3546,8 @@
                 "Positive"
             ]
         },
-        "Language": "is"
+        "Language": "is",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (is-IS, GunnarNeural)",
@@ -3399,7 +3567,8 @@
                 "Positive"
             ]
         },
-        "Language": "is"
+        "Language": "is",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (id-ID, ArdiNeural)",
@@ -3419,7 +3588,8 @@
                 "Positive"
             ]
         },
-        "Language": "id"
+        "Language": "id",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (id-ID, GadisNeural)",
@@ -3439,7 +3609,8 @@
                 "Positive"
             ]
         },
-        "Language": "id"
+        "Language": "id",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (iu-Latn-CA, SiqiniqNeural)",
@@ -3459,7 +3630,8 @@
                 "Positive"
             ]
         },
-        "Language": "iu"
+        "Language": "iu",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (iu-Latn-CA, TaqqiqNeural)",
@@ -3479,7 +3651,8 @@
                 "Positive"
             ]
         },
-        "Language": "iu"
+        "Language": "iu",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (iu-Cans-CA, SiqiniqNeural)",
@@ -3499,7 +3672,8 @@
                 "Positive"
             ]
         },
-        "Language": "iu"
+        "Language": "iu",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (iu-Cans-CA, TaqqiqNeural)",
@@ -3519,7 +3693,8 @@
                 "Positive"
             ]
         },
-        "Language": "iu"
+        "Language": "iu",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ga-IE, ColmNeural)",
@@ -3539,7 +3714,8 @@
                 "Positive"
             ]
         },
-        "Language": "ga"
+        "Language": "ga",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ga-IE, OrlaNeural)",
@@ -3559,7 +3735,8 @@
                 "Positive"
             ]
         },
-        "Language": "ga"
+        "Language": "ga",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (it-IT, GiuseppeMultilingualNeural)",
@@ -3579,7 +3756,8 @@
                 "Positive"
             ]
         },
-        "Language": "it"
+        "Language": "it",
+        "Multilingual": true
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (it-IT, DiegoNeural)",
@@ -3599,7 +3777,8 @@
                 "Positive"
             ]
         },
-        "Language": "it"
+        "Language": "it",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (it-IT, ElsaNeural)",
@@ -3619,7 +3798,8 @@
                 "Positive"
             ]
         },
-        "Language": "it"
+        "Language": "it",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (it-IT, IsabellaNeural)",
@@ -3639,7 +3819,8 @@
                 "Positive"
             ]
         },
-        "Language": "it"
+        "Language": "it",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ja-JP, KeitaNeural)",
@@ -3659,7 +3840,8 @@
                 "Positive"
             ]
         },
-        "Language": "ja"
+        "Language": "ja",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ja-JP, NanamiNeural)",
@@ -3679,7 +3861,8 @@
                 "Positive"
             ]
         },
-        "Language": "ja"
+        "Language": "ja",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (jv-ID, DimasNeural)",
@@ -3699,7 +3882,8 @@
                 "Positive"
             ]
         },
-        "Language": "jv"
+        "Language": "jv",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (jv-ID, SitiNeural)",
@@ -3719,7 +3903,8 @@
                 "Positive"
             ]
         },
-        "Language": "jv"
+        "Language": "jv",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (kn-IN, GaganNeural)",
@@ -3739,7 +3924,8 @@
                 "Positive"
             ]
         },
-        "Language": "kn"
+        "Language": "kn",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (kn-IN, SapnaNeural)",
@@ -3759,7 +3945,8 @@
                 "Positive"
             ]
         },
-        "Language": "kn"
+        "Language": "kn",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (kk-KZ, AigulNeural)",
@@ -3779,7 +3966,8 @@
                 "Positive"
             ]
         },
-        "Language": "kk"
+        "Language": "kk",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (kk-KZ, DauletNeural)",
@@ -3799,7 +3987,8 @@
                 "Positive"
             ]
         },
-        "Language": "kk"
+        "Language": "kk",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (km-KH, PisethNeural)",
@@ -3819,7 +4008,8 @@
                 "Positive"
             ]
         },
-        "Language": "km"
+        "Language": "km",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (km-KH, SreymomNeural)",
@@ -3839,7 +4029,8 @@
                 "Positive"
             ]
         },
-        "Language": "km"
+        "Language": "km",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ko-KR, HyunsuMultilingualNeural)",
@@ -3859,7 +4050,8 @@
                 "Positive"
             ]
         },
-        "Language": "ko"
+        "Language": "ko",
+        "Multilingual": true
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ko-KR, InJoonNeural)",
@@ -3879,7 +4071,8 @@
                 "Positive"
             ]
         },
-        "Language": "ko"
+        "Language": "ko",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ko-KR, SunHiNeural)",
@@ -3899,7 +4092,8 @@
                 "Positive"
             ]
         },
-        "Language": "ko"
+        "Language": "ko",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (lo-LA, ChanthavongNeural)",
@@ -3919,7 +4113,8 @@
                 "Positive"
             ]
         },
-        "Language": "lo"
+        "Language": "lo",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (lo-LA, KeomanyNeural)",
@@ -3939,7 +4134,8 @@
                 "Positive"
             ]
         },
-        "Language": "lo"
+        "Language": "lo",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (lv-LV, EveritaNeural)",
@@ -3959,7 +4155,8 @@
                 "Positive"
             ]
         },
-        "Language": "lv"
+        "Language": "lv",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (lv-LV, NilsNeural)",
@@ -3979,7 +4176,8 @@
                 "Positive"
             ]
         },
-        "Language": "lv"
+        "Language": "lv",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (lt-LT, LeonasNeural)",
@@ -3999,7 +4197,8 @@
                 "Positive"
             ]
         },
-        "Language": "lt"
+        "Language": "lt",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (lt-LT, OnaNeural)",
@@ -4019,7 +4218,8 @@
                 "Positive"
             ]
         },
-        "Language": "lt"
+        "Language": "lt",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (mk-MK, AleksandarNeural)",
@@ -4039,7 +4239,8 @@
                 "Positive"
             ]
         },
-        "Language": "mk"
+        "Language": "mk",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (mk-MK, MarijaNeural)",
@@ -4059,7 +4260,8 @@
                 "Positive"
             ]
         },
-        "Language": "mk"
+        "Language": "mk",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ms-MY, OsmanNeural)",
@@ -4079,7 +4281,8 @@
                 "Positive"
             ]
         },
-        "Language": "ms"
+        "Language": "ms",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ms-MY, YasminNeural)",
@@ -4099,7 +4302,8 @@
                 "Positive"
             ]
         },
-        "Language": "ms"
+        "Language": "ms",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ml-IN, MidhunNeural)",
@@ -4119,7 +4323,8 @@
                 "Positive"
             ]
         },
-        "Language": "ml"
+        "Language": "ml",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ml-IN, SobhanaNeural)",
@@ -4139,7 +4344,8 @@
                 "Positive"
             ]
         },
-        "Language": "ml"
+        "Language": "ml",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (mt-MT, GraceNeural)",
@@ -4159,7 +4365,8 @@
                 "Positive"
             ]
         },
-        "Language": "mt"
+        "Language": "mt",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (mt-MT, JosephNeural)",
@@ -4179,7 +4386,8 @@
                 "Positive"
             ]
         },
-        "Language": "mt"
+        "Language": "mt",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (mr-IN, AarohiNeural)",
@@ -4199,7 +4407,8 @@
                 "Positive"
             ]
         },
-        "Language": "mr"
+        "Language": "mr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (mr-IN, ManoharNeural)",
@@ -4219,7 +4428,8 @@
                 "Positive"
             ]
         },
-        "Language": "mr"
+        "Language": "mr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (mn-MN, BataaNeural)",
@@ -4239,7 +4449,8 @@
                 "Positive"
             ]
         },
-        "Language": "mn"
+        "Language": "mn",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (mn-MN, YesuiNeural)",
@@ -4259,7 +4470,8 @@
                 "Positive"
             ]
         },
-        "Language": "mn"
+        "Language": "mn",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ne-NP, HemkalaNeural)",
@@ -4279,7 +4491,8 @@
                 "Positive"
             ]
         },
-        "Language": "ne"
+        "Language": "ne",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ne-NP, SagarNeural)",
@@ -4299,7 +4512,8 @@
                 "Positive"
             ]
         },
-        "Language": "ne"
+        "Language": "ne",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (nb-NO, FinnNeural)",
@@ -4319,7 +4533,8 @@
                 "Positive"
             ]
         },
-        "Language": "nb"
+        "Language": "nb",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (nb-NO, PernilleNeural)",
@@ -4339,7 +4554,8 @@
                 "Positive"
             ]
         },
-        "Language": "nb"
+        "Language": "nb",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ps-AF, GulNawazNeural)",
@@ -4359,7 +4575,8 @@
                 "Positive"
             ]
         },
-        "Language": "ps"
+        "Language": "ps",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ps-AF, LatifaNeural)",
@@ -4379,7 +4596,8 @@
                 "Positive"
             ]
         },
-        "Language": "ps"
+        "Language": "ps",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fa-IR, DilaraNeural)",
@@ -4399,7 +4617,8 @@
                 "Positive"
             ]
         },
-        "Language": "fa"
+        "Language": "fa",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (fa-IR, FaridNeural)",
@@ -4419,7 +4638,8 @@
                 "Positive"
             ]
         },
-        "Language": "fa"
+        "Language": "fa",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (pl-PL, MarekNeural)",
@@ -4439,7 +4659,8 @@
                 "Positive"
             ]
         },
-        "Language": "pl"
+        "Language": "pl",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (pl-PL, ZofiaNeural)",
@@ -4459,7 +4680,8 @@
                 "Positive"
             ]
         },
-        "Language": "pl"
+        "Language": "pl",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (pt-BR, ThalitaMultilingualNeural)",
@@ -4479,7 +4701,8 @@
                 "Positive"
             ]
         },
-        "Language": "pt"
+        "Language": "pt",
+        "Multilingual": true
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (pt-BR, AntonioNeural)",
@@ -4499,7 +4722,8 @@
                 "Positive"
             ]
         },
-        "Language": "pt"
+        "Language": "pt",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (pt-BR, FranciscaNeural)",
@@ -4519,7 +4743,8 @@
                 "Positive"
             ]
         },
-        "Language": "pt"
+        "Language": "pt",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (pt-PT, DuarteNeural)",
@@ -4539,7 +4764,8 @@
                 "Positive"
             ]
         },
-        "Language": "pt"
+        "Language": "pt",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (pt-PT, RaquelNeural)",
@@ -4559,7 +4785,8 @@
                 "Positive"
             ]
         },
-        "Language": "pt"
+        "Language": "pt",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ro-RO, AlinaNeural)",
@@ -4579,7 +4806,8 @@
                 "Positive"
             ]
         },
-        "Language": "ro"
+        "Language": "ro",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ro-RO, EmilNeural)",
@@ -4599,7 +4827,8 @@
                 "Positive"
             ]
         },
-        "Language": "ro"
+        "Language": "ro",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ru-RU, DmitryNeural)",
@@ -4619,7 +4848,8 @@
                 "Positive"
             ]
         },
-        "Language": "ru"
+        "Language": "ru",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ru-RU, SvetlanaNeural)",
@@ -4639,7 +4869,8 @@
                 "Positive"
             ]
         },
-        "Language": "ru"
+        "Language": "ru",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (sr-RS, NicholasNeural)",
@@ -4659,7 +4890,8 @@
                 "Positive"
             ]
         },
-        "Language": "sr"
+        "Language": "sr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (sr-RS, SophieNeural)",
@@ -4679,7 +4911,8 @@
                 "Positive"
             ]
         },
-        "Language": "sr"
+        "Language": "sr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (si-LK, SameeraNeural)",
@@ -4699,7 +4932,8 @@
                 "Positive"
             ]
         },
-        "Language": "si"
+        "Language": "si",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (si-LK, ThiliniNeural)",
@@ -4719,7 +4953,8 @@
                 "Positive"
             ]
         },
-        "Language": "si"
+        "Language": "si",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (sk-SK, LukasNeural)",
@@ -4739,7 +4974,8 @@
                 "Positive"
             ]
         },
-        "Language": "sk"
+        "Language": "sk",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (sk-SK, ViktoriaNeural)",
@@ -4759,7 +4995,8 @@
                 "Positive"
             ]
         },
-        "Language": "sk"
+        "Language": "sk",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (sl-SI, PetraNeural)",
@@ -4779,7 +5016,8 @@
                 "Positive"
             ]
         },
-        "Language": "sl"
+        "Language": "sl",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (sl-SI, RokNeural)",
@@ -4799,7 +5037,8 @@
                 "Positive"
             ]
         },
-        "Language": "sl"
+        "Language": "sl",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (so-SO, MuuseNeural)",
@@ -4819,7 +5058,8 @@
                 "Positive"
             ]
         },
-        "Language": "so"
+        "Language": "so",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (so-SO, UbaxNeural)",
@@ -4839,7 +5079,8 @@
                 "Positive"
             ]
         },
-        "Language": "so"
+        "Language": "so",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-AR, ElenaNeural)",
@@ -4859,7 +5100,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-AR, TomasNeural)",
@@ -4879,7 +5121,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-BO, MarceloNeural)",
@@ -4899,7 +5142,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-BO, SofiaNeural)",
@@ -4919,7 +5163,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-CL, CatalinaNeural)",
@@ -4939,7 +5184,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-CL, LorenzoNeural)",
@@ -4959,7 +5205,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-CO, GonzaloNeural)",
@@ -4979,7 +5226,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-CO, SalomeNeural)",
@@ -4999,7 +5247,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-ES, XimenaNeural)",
@@ -5019,7 +5268,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-CR, JuanNeural)",
@@ -5039,7 +5289,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-CR, MariaNeural)",
@@ -5059,7 +5310,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-CU, BelkysNeural)",
@@ -5079,7 +5331,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-CU, ManuelNeural)",
@@ -5099,7 +5352,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-DO, EmilioNeural)",
@@ -5119,7 +5373,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-DO, RamonaNeural)",
@@ -5139,7 +5394,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-EC, AndreaNeural)",
@@ -5159,7 +5415,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-EC, LuisNeural)",
@@ -5179,7 +5436,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-SV, LorenaNeural)",
@@ -5199,7 +5457,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-SV, RodrigoNeural)",
@@ -5219,7 +5478,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-GQ, JavierNeural)",
@@ -5239,7 +5499,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-GQ, TeresaNeural)",
@@ -5259,7 +5520,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-GT, AndresNeural)",
@@ -5279,7 +5541,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-GT, MartaNeural)",
@@ -5299,7 +5562,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-HN, CarlosNeural)",
@@ -5319,7 +5583,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-HN, KarlaNeural)",
@@ -5339,7 +5604,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-MX, DaliaNeural)",
@@ -5359,7 +5625,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-MX, JorgeNeural)",
@@ -5379,7 +5646,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-NI, FedericoNeural)",
@@ -5399,7 +5667,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-NI, YolandaNeural)",
@@ -5419,7 +5688,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-PA, MargaritaNeural)",
@@ -5439,7 +5709,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-PA, RobertoNeural)",
@@ -5459,7 +5730,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-PY, MarioNeural)",
@@ -5479,7 +5751,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-PY, TaniaNeural)",
@@ -5499,7 +5772,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-PE, AlexNeural)",
@@ -5519,7 +5793,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-PE, CamilaNeural)",
@@ -5539,7 +5814,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-PR, KarinaNeural)",
@@ -5559,7 +5835,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-PR, VictorNeural)",
@@ -5579,7 +5856,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-ES, AlvaroNeural)",
@@ -5599,7 +5877,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-ES, ElviraNeural)",
@@ -5619,7 +5898,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-US, AlonsoNeural)",
@@ -5639,7 +5919,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-US, PalomaNeural)",
@@ -5659,7 +5940,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-UY, MateoNeural)",
@@ -5679,7 +5961,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-UY, ValentinaNeural)",
@@ -5699,7 +5982,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-VE, PaolaNeural)",
@@ -5719,7 +6003,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (es-VE, SebastianNeural)",
@@ -5739,7 +6024,8 @@
                 "Positive"
             ]
         },
-        "Language": "es"
+        "Language": "es",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (su-ID, JajangNeural)",
@@ -5759,7 +6045,8 @@
                 "Positive"
             ]
         },
-        "Language": "su"
+        "Language": "su",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (su-ID, TutiNeural)",
@@ -5779,7 +6066,8 @@
                 "Positive"
             ]
         },
-        "Language": "su"
+        "Language": "su",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (sw-KE, RafikiNeural)",
@@ -5799,7 +6087,8 @@
                 "Positive"
             ]
         },
-        "Language": "sw"
+        "Language": "sw",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (sw-KE, ZuriNeural)",
@@ -5819,7 +6108,8 @@
                 "Positive"
             ]
         },
-        "Language": "sw"
+        "Language": "sw",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (sw-TZ, DaudiNeural)",
@@ -5839,7 +6129,8 @@
                 "Positive"
             ]
         },
-        "Language": "sw"
+        "Language": "sw",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (sw-TZ, RehemaNeural)",
@@ -5859,7 +6150,8 @@
                 "Positive"
             ]
         },
-        "Language": "sw"
+        "Language": "sw",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (sv-SE, MattiasNeural)",
@@ -5879,7 +6171,8 @@
                 "Positive"
             ]
         },
-        "Language": "sv"
+        "Language": "sv",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (sv-SE, SofieNeural)",
@@ -5899,7 +6192,8 @@
                 "Positive"
             ]
         },
-        "Language": "sv"
+        "Language": "sv",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ta-IN, PallaviNeural)",
@@ -5919,7 +6213,8 @@
                 "Positive"
             ]
         },
-        "Language": "ta"
+        "Language": "ta",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ta-IN, ValluvarNeural)",
@@ -5939,7 +6234,8 @@
                 "Positive"
             ]
         },
-        "Language": "ta"
+        "Language": "ta",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ta-MY, KaniNeural)",
@@ -5959,7 +6255,8 @@
                 "Positive"
             ]
         },
-        "Language": "ta"
+        "Language": "ta",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ta-MY, SuryaNeural)",
@@ -5979,7 +6276,8 @@
                 "Positive"
             ]
         },
-        "Language": "ta"
+        "Language": "ta",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ta-SG, AnbuNeural)",
@@ -5999,7 +6297,8 @@
                 "Positive"
             ]
         },
-        "Language": "ta"
+        "Language": "ta",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ta-SG, VenbaNeural)",
@@ -6019,7 +6318,8 @@
                 "Positive"
             ]
         },
-        "Language": "ta"
+        "Language": "ta",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ta-LK, KumarNeural)",
@@ -6039,7 +6339,8 @@
                 "Positive"
             ]
         },
-        "Language": "ta"
+        "Language": "ta",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ta-LK, SaranyaNeural)",
@@ -6059,7 +6360,8 @@
                 "Positive"
             ]
         },
-        "Language": "ta"
+        "Language": "ta",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (te-IN, MohanNeural)",
@@ -6079,7 +6381,8 @@
                 "Positive"
             ]
         },
-        "Language": "te"
+        "Language": "te",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (te-IN, ShrutiNeural)",
@@ -6099,7 +6402,8 @@
                 "Positive"
             ]
         },
-        "Language": "te"
+        "Language": "te",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (th-TH, NiwatNeural)",
@@ -6119,7 +6423,8 @@
                 "Positive"
             ]
         },
-        "Language": "th"
+        "Language": "th",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (th-TH, PremwadeeNeural)",
@@ -6139,7 +6444,8 @@
                 "Positive"
             ]
         },
-        "Language": "th"
+        "Language": "th",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (tr-TR, EmelNeural)",
@@ -6159,7 +6465,8 @@
                 "Positive"
             ]
         },
-        "Language": "tr"
+        "Language": "tr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (tr-TR, AhmetNeural)",
@@ -6179,7 +6486,8 @@
                 "Positive"
             ]
         },
-        "Language": "tr"
+        "Language": "tr",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (uk-UA, OstapNeural)",
@@ -6199,7 +6507,8 @@
                 "Positive"
             ]
         },
-        "Language": "uk"
+        "Language": "uk",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (uk-UA, PolinaNeural)",
@@ -6219,7 +6528,8 @@
                 "Positive"
             ]
         },
-        "Language": "uk"
+        "Language": "uk",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ur-IN, GulNeural)",
@@ -6239,7 +6549,8 @@
                 "Positive"
             ]
         },
-        "Language": "ur"
+        "Language": "ur",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ur-IN, SalmanNeural)",
@@ -6259,7 +6570,8 @@
                 "Positive"
             ]
         },
-        "Language": "ur"
+        "Language": "ur",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ur-PK, AsadNeural)",
@@ -6279,7 +6591,8 @@
                 "Positive"
             ]
         },
-        "Language": "ur"
+        "Language": "ur",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (ur-PK, UzmaNeural)",
@@ -6299,7 +6612,8 @@
                 "Positive"
             ]
         },
-        "Language": "ur"
+        "Language": "ur",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (uz-UZ, MadinaNeural)",
@@ -6319,7 +6633,8 @@
                 "Positive"
             ]
         },
-        "Language": "uz"
+        "Language": "uz",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (uz-UZ, SardorNeural)",
@@ -6339,7 +6654,8 @@
                 "Positive"
             ]
         },
-        "Language": "uz"
+        "Language": "uz",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (vi-VN, HoaiMyNeural)",
@@ -6359,7 +6675,8 @@
                 "Positive"
             ]
         },
-        "Language": "vi"
+        "Language": "vi",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (vi-VN, NamMinhNeural)",
@@ -6379,7 +6696,8 @@
                 "Positive"
             ]
         },
-        "Language": "vi"
+        "Language": "vi",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (cy-GB, AledNeural)",
@@ -6399,7 +6717,8 @@
                 "Positive"
             ]
         },
-        "Language": "cy"
+        "Language": "cy",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (cy-GB, NiaNeural)",
@@ -6419,7 +6738,8 @@
                 "Positive"
             ]
         },
-        "Language": "cy"
+        "Language": "cy",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zu-ZA, ThandoNeural)",
@@ -6439,7 +6759,8 @@
                 "Positive"
             ]
         },
-        "Language": "zu"
+        "Language": "zu",
+        "Multilingual": false
     },
     {
         "Name": "Microsoft Server Speech Text to Speech Voice (zu-ZA, ThembaNeural)",
@@ -6459,6 +6780,7 @@
                 "Positive"
             ]
         },
-        "Language": "zu"
+        "Language": "zu",
+        "Multilingual": false
     }
 ]

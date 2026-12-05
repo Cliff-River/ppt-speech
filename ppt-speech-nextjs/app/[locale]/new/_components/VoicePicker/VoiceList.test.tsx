@@ -71,6 +71,21 @@ describe("VoiceList", () => {
     expect(onSelect).toHaveBeenCalledWith("en-US-JennyNeural");
   });
 
+  it("多语言语音渲染「多语言」标识，普通语音不渲染", () => {
+    const voices = [
+      makeVoice({
+        ShortName: "en-US-AvaMultilingualNeural",
+        FriendlyName: "Ava",
+        Multilingual: true,
+      }),
+      makeVoice({ ShortName: "zh-CN-YunxiNeural", FriendlyName: "云希", Multilingual: false }),
+    ];
+    renderWithProviders(
+      <VoiceList voices={voices} selectedVoice={null} onSelect={() => {}} />,
+    );
+    expect(screen.getAllByText("多语言")).toHaveLength(1);
+  });
+
   it("选中项 aria-pressed 为 true", () => {
     const voices = [makeVoice()];
     renderWithProviders(

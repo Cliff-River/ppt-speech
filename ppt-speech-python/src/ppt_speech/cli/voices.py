@@ -43,6 +43,9 @@ async def refresh_voices(output_path: str = DEFAULT_CACHE_PATH) -> list[dict[str
         OSError: 当 JSON 文件无法写入时。
     """
     voices = await get_voices_list()
+    # 派生字段：是否为多语言音色（供前端筛选，避免前端自行解析命名约定）
+    for voice in voices:
+        voice["Multilingual"] = "multilingual" in str(voice.get("ShortName", "")).lower()
     async with await anyio.open_file(output_path, "w", encoding="utf-8") as f:
         await f.write(json.dumps(voices, ensure_ascii=False, indent=4))
     return voices

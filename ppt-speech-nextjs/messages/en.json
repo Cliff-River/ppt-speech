@@ -7,7 +7,9 @@
     "language": "Language",
     "new": "New Task",
     "tasks": "Tasks",
-    "taskDetail": "Task Detail"
+    "taskDetail": "Task Detail",
+    "home": "Home",
+    "about": "About"
   },
   "pages": {
     "new": {
@@ -20,6 +22,12 @@
     },
     "taskDetail": {
       "title": "Task Detail"
+    },
+    "home": {
+      "title": "Home"
+    },
+    "about": {
+      "title": "About"
     }
   },
   "voice": {
@@ -56,7 +64,8 @@
     "selectHint": "Please select a voice first",
     "defaultLabel": "Default",
     "loading": "Loading…",
-    "selectPlaceholder": "Select a voice for narration"
+    "selectPlaceholder": "Select a voice for narration",
+    "multilingualBadge": "Multilingual"
   },
   "upload": {
     "section": "Upload",
@@ -115,7 +124,9 @@
     "retry": "Retry",
     "clear": "Clear",
     "all": "All",
-    "search": "Search"
+    "search": "Search",
+    "filterTrigger": "{label}: {value}",
+    "unlimited": "Any"
   },
   "error": {
     "generic": "Request failed. Please try again later.",
@@ -189,6 +200,77 @@
       "title": "Failed to load",
       "hint": "Please try again later",
       "retry": "Retry"
+    }
+  },
+  "home": {
+    "hero": {
+      "title": "<em>Open-source</em>, free PPT voiceover",
+      "description": "Upload a PPTX to generate narration from speaker notes and embed it into the slides. Track progress live and download the result. No sign-up, no quotas, MIT-licensed and self-hostable."
+    },
+    "cta": {
+      "start": "Get started",
+      "learn": "Learn more"
+    },
+    "stats": {
+      "total": "Total tasks",
+      "active": "In progress",
+      "voices": "Available voices",
+      "multilingual": "Multilingual voices",
+      "totalHint": "Saved locally",
+      "activeHint": "Live status",
+      "voicesHint": "Edge TTS voices",
+      "multilingualHint": "Cross-language"
+    },
+    "empty": "No tasks yet? Upload a PPTX to create your first voiceover"
+  },
+  "about": {
+    "hero": {
+      "title": "Open-source, free PPT voiceover",
+      "description": "Turn speaker notes into narration embedded into your slides, with live progress and one-click download. No sign-up, no quotas, self-hostable."
+    },
+    "cta": {
+      "source": "View source",
+      "start": "Get started"
+    },
+    "sections": {
+      "problem": {
+        "title": "The problem it solves",
+        "body": "Recording page by page, editing audio and matching each slide's duration is usually the slowest part of producing a narrated deck. This project reads the speaker notes of every slide, synthesizes narration automatically, embeds it into the PPTX and sets auto-advance transitions to match the audio."
+      },
+      "features": {
+        "title": "Core features",
+        "items": [
+          "Upload .pptx files (up to 100 MB)",
+          "322 Edge TTS voices",
+          "Multilingual voices that can read across languages",
+          "Speech rate, auto-advance and per-slide delay",
+          "Live progress over SSE, slide by slide",
+          "One-click download with audio embedded",
+          "Local task history, no account required",
+          "Chinese / English / French / Japanese UI and light/dark themes"
+        ]
+      },
+      "flow": {
+        "title": "How it works",
+        "items": [
+          "Upload a PPTX",
+          "Pick a voice and options",
+          "Wait for synthesis",
+          "Download the result"
+        ]
+      },
+      "stack": {
+        "title": "Tech stack",
+        "body": "Frontend: Next.js + Tailwind CSS + HeroUI. Backend: FastAPI + python-pptx + Edge TTS, with task progress streamed over SSE."
+      },
+      "privacy": {
+        "title": "Privacy and data",
+        "body": "There are no accounts and no per-user isolation; task ids live only in your browser's localStorage. Text that needs narration is sent to Edge TTS, and result files are kept on the server for a limited time."
+      },
+      "license": {
+        "title": "Open source",
+        "body": "Released under the MIT License. Issues and pull requests are welcome on GitHub."
+      }
     }
   }
 }

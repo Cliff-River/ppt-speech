@@ -62,9 +62,10 @@ describe("useVoicesList", () => {
         keyword: "",
         gender: null,
         language: null,
-        locale: null,
+        region: null,
         category: null,
         personality: null,
+        multilingualOnly: false,
       });
       expect(typeof result.current.setFilters).toBe("function");
       expect(typeof result.current.resetFilters).toBe("function");
@@ -75,8 +76,8 @@ describe("useVoicesList", () => {
 
       expect(result.current.availableOptions).toEqual({
         genders: ["Female", "Male"],
-        languages: ["en", "zh"],
-        locales: ["en-US", "zh-CN"],
+        languages: ["zh", "en"],
+        regions: ["CN", "US"],
         categories: ["General", "News"],
         personalities: [
           "Conversational",
@@ -131,14 +132,14 @@ describe("useVoicesList", () => {
         "en-US-JennyNeural",
       ]);
 
-      // 再设置 locale 时，gender 条件应继续生效（AND 叠加而非覆盖）
+      // 再设置 region 时，gender 条件应继续生效（AND 叠加而非覆盖）
       act(() => {
-        result.current.setFilters({ locale: "en-US" });
+        result.current.setFilters({ region: "US" });
       });
 
       expect(result.current.filters).toMatchObject({
         gender: "Female",
-        locale: "en-US",
+        region: "US",
       });
       expect(shortNames(result.current.filteredVoices)).toEqual([
         "en-US-JennyNeural",
@@ -157,6 +158,32 @@ describe("useVoicesList", () => {
       expect(result.current.filters.gender).toBeNull();
       expect(result.current.filteredVoices).toEqual(mockVoices);
     });
+
+    it("should filter to multilingual voices when multilingualOnly is set", () => {
+      const voices: Voice[] = [
+        { ...mockVoices[0], Multilingual: false },
+        {
+          ...mockVoices[1],
+          ShortName: "en-US-AvaMultilingualNeural",
+          Multilingual: true,
+        },
+      ];
+      const { result } = renderHook(() => useVoicesList(voices));
+
+      act(() => {
+        result.current.setFilters({ multilingualOnly: true });
+      });
+
+      expect(shortNames(result.current.filteredVoices)).toEqual([
+        "en-US-AvaMultilingualNeural",
+      ]);
+
+      act(() => {
+        result.current.resetFilters();
+      });
+
+      expect(result.current.filteredVoices).toEqual(voices);
+    });
   });
 
   describe("resetFilters", () => {
@@ -167,7 +194,7 @@ describe("useVoicesList", () => {
         result.current.setFilters({
           keyword: "guy",
           gender: "Male",
-          locale: "en-US",
+          region: "US",
         });
       });
       expect(shortNames(result.current.filteredVoices)).toEqual([
@@ -182,9 +209,10 @@ describe("useVoicesList", () => {
         keyword: "",
         gender: null,
         language: null,
-        locale: null,
+        region: null,
         category: null,
         personality: null,
+        multilingualOnly: false,
       });
       expect(result.current.filteredVoices).toEqual(mockVoices);
     });

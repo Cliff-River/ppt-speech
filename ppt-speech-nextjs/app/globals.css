@@ -121,6 +121,52 @@
     color: var(--app-primary);
     box-shadow: inset 3px 0 0 var(--app-primary);
   }
+
+  /* 上传区：主色渐变底 + 虚线描边，随主题切换 */
+  .upload-zone {
+    border: 2px dashed color-mix(in oklab, var(--app-primary) 28%, var(--border));
+    background:
+      radial-gradient(
+        120% 120% at 50% 0%,
+        color-mix(in oklab, var(--app-primary) 10%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--app-primary) 6%, transparent),
+        color-mix(in oklab, var(--app-accent) 8%, transparent)
+      );
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      transform 0.2s ease;
+  }
+  .upload-zone:hover {
+    border-color: color-mix(in oklab, var(--app-primary) 55%, var(--border));
+    box-shadow: 0 14px 34px -20px color-mix(in oklab, var(--app-primary) 60%, transparent);
+  }
+  .upload-zone:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--app-primary) 35%, transparent);
+  }
+  .upload-zone[data-dragging="true"] {
+    border-color: var(--app-primary);
+    background: color-mix(in oklab, var(--app-primary) 12%, transparent);
+  }
+  .upload-zone[data-disabled="true"]:hover {
+    border-color: color-mix(in oklab, var(--app-primary) 28%, var(--border));
+    box-shadow: none;
+  }
+
+  /* 上传区图标块：主色 → 强调色渐变 */
+  .upload-icon {
+    background: linear-gradient(135deg, var(--app-primary), var(--app-accent));
+    box-shadow: 0 10px 24px -12px color-mix(in oklab, var(--app-primary) 70%, transparent);
+    transition: transform 0.2s ease;
+  }
+  .upload-zone:hover .upload-icon {
+    transform: translateY(-2px) scale(1.04);
+  }
 }
 
 @keyframes fadeIn {

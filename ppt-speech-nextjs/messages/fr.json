@@ -7,7 +7,9 @@
     "language": "Langue",
     "new": "Nouvelle tâche",
     "tasks": "Tâches",
-    "taskDetail": "Détail de la tâche"
+    "taskDetail": "Détail de la tâche",
+    "home": "Accueil",
+    "about": "À propos"
   },
   "pages": {
     "new": {
@@ -20,6 +22,12 @@
     },
     "taskDetail": {
       "title": "Détail de la tâche"
+    },
+    "home": {
+      "title": "Accueil"
+    },
+    "about": {
+      "title": "À propos"
     }
   },
   "voice": {
@@ -56,7 +64,8 @@
     "selectHint": "Veuillez d'abord sélectionner une voix",
     "defaultLabel": "Par défaut",
     "loading": "Chargement…",
-    "selectPlaceholder": "Sélectionnez une voix pour la narration"
+    "selectPlaceholder": "Sélectionnez une voix pour la narration",
+    "multilingualBadge": "Multilingue"
   },
   "upload": {
     "section": "Téléversement",
@@ -115,7 +124,9 @@
     "retry": "Réessayer",
     "clear": "Effacer",
     "all": "Tous",
-    "search": "Rechercher"
+    "search": "Rechercher",
+    "filterTrigger": "{label} : {value}",
+    "unlimited": "Tous"
   },
   "error": {
     "generic": "Échec de la requête. Veuillez réessayer plus tard.",
@@ -189,6 +200,77 @@
       "title": "Échec du chargement",
       "hint": "Veuillez réessayer",
       "retry": "Réessayer"
+    }
+  },
+  "home": {
+    "hero": {
+      "title": "<em>Open source et gratuit</em> : la voix off de vos PPT",
+      "description": "Importez un PPTX pour générer une narration à partir des notes du présentateur et l'intégrer aux diapositives. Suivez la progression en direct et téléchargez le résultat. Sans inscription, sans quota, sous licence MIT et auto-hébergeable."
+    },
+    "cta": {
+      "start": "Commencer",
+      "learn": "En savoir plus"
+    },
+    "stats": {
+      "total": "Tâches totales",
+      "active": "En cours",
+      "voices": "Voix disponibles",
+      "multilingual": "Voix multilingues",
+      "totalHint": "Enregistrées localement",
+      "activeHint": "Statut en direct",
+      "voicesHint": "Voix Edge TTS",
+      "multilingualHint": "Multi-langues"
+    },
+    "empty": "Aucune tâche ? Importez un PPTX pour créer votre première voix off"
+  },
+  "about": {
+    "hero": {
+      "title": "Plateforme de voix off PPT libre et gratuite",
+      "description": "Transformez les notes du présentateur en narration intégrée aux diapositives, avec progression en direct et téléchargement en un clic. Sans inscription, sans quota, auto-hébergeable."
+    },
+    "cta": {
+      "source": "Voir le code",
+      "start": "Commencer"
+    },
+    "sections": {
+      "problem": {
+        "title": "Le problème résolu",
+        "body": "Enregistrer page par page, monter l'audio et caler la durée de chaque diapositive est souvent l'étape la plus longue. Ce projet lit les notes de chaque diapositive, synthétise la narration, l'intègre au PPTX et règle l'avancement automatique sur la durée audio."
+      },
+      "features": {
+        "title": "Fonctionnalités",
+        "items": [
+          "Import de fichiers .pptx (≤ 100 Mo)",
+          "322 voix Edge TTS",
+          "Voix multilingues lisant plusieurs langues",
+          "Débit de parole, avancement automatique et délai par diapositive",
+          "Progression en direct via SSE, diapositive par diapositive",
+          "Téléchargement en un clic, audio intégré",
+          "Historique local des tâches, sans compte",
+          "Interface zh / en / fr / ja et thèmes clair / sombre"
+        ]
+      },
+      "flow": {
+        "title": "Utilisation",
+        "items": [
+          "Importer un PPTX",
+          "Choisir une voix et les options",
+          "Attendre la synthèse",
+          "Télécharger le résultat"
+        ]
+      },
+      "stack": {
+        "title": "Stack technique",
+        "body": "Frontend : Next.js + Tailwind CSS + HeroUI. Backend : FastAPI + python-pptx + Edge TTS, progression diffusée via SSE."
+      },
+      "privacy": {
+        "title": "Confidentialité et données",
+        "body": "Pas de comptes ni d'isolation par utilisateur ; les identifiants de tâche restent dans le localStorage du navigateur. Le texte à lire est envoyé à Edge TTS et les fichiers de résultat sont conservés un temps limité côté serveur."
+      },
+      "license": {
+        "title": "Open source",
+        "body": "Publié sous licence MIT. Issues et pull requests bienvenues sur GitHub."
+      }
     }
   }
 }

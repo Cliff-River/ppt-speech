@@ -21,6 +21,11 @@ export interface Voice {
   Status: string;
   VoiceTag: VoiceTag;
   Language: string;
+  /**
+   * 是否支持多语言朗读（后端派生字段）。
+   * 旧数据可能缺失，此时前端回退到 ShortName 命名匹配。
+   */
+  Multilingual?: boolean;
 }
 
 export interface ListVoicesResponse {
@@ -44,10 +49,12 @@ export interface VoiceFilters {
   gender: VoiceGender | null;
   /** 语言代码（对应 Voice.Language，如 "zh"、"en"）；`null` 表示不限 */
   language: string | null;
-  /** 区域代码（对应 Voice.Locale，如 "zh-CN"、"en-US"）；`null` 表示不限 */
-  locale: string | null;
+  /** 区域代码（对应 Voice.Locale 拆出的地区段，如 "CN"、"US"）；`null` 表示不限 */
+  region: string | null;
   /** 内容分类（VoiceTag.ContentCategories 中的某一项，如 "News"）；`null` 表示不限 */
   category: string | null;
   /** 语音风格（VoiceTag.VoicePersonalities 中的某一项，如 "Friendly"）；`null` 表示不限 */
   personality: string | null;
+  /** 仅保留支持多语言朗读的语音 */
+  multilingualOnly: boolean;
 }

@@ -7,7 +7,9 @@
     "language": "语言",
     "new": "新建任务",
     "tasks": "任务列表",
-    "taskDetail": "任务详情"
+    "taskDetail": "任务详情",
+    "home": "首页",
+    "about": "关于"
   },
   "pages": {
     "new": {
@@ -20,6 +22,12 @@
     },
     "taskDetail": {
       "title": "任务详情"
+    },
+    "home": {
+      "title": "首页"
+    },
+    "about": {
+      "title": "关于本项目"
     }
   },
   "voice": {
@@ -56,7 +64,8 @@
     "selectHint": "请先选择一个语音",
     "defaultLabel": "默认",
     "loading": "加载中…",
-    "selectPlaceholder": "请选择一个语音用于配音"
+    "selectPlaceholder": "请选择一个语音用于配音",
+    "multilingualBadge": "多语言"
   },
   "upload": {
     "section": "上传并开始",
@@ -115,7 +124,9 @@
     "retry": "重试",
     "clear": "清空",
     "all": "全部",
-    "search": "搜索"
+    "search": "搜索",
+    "filterTrigger": "{label}：{value}",
+    "unlimited": "不限"
   },
   "error": {
     "generic": "请求失败，请稍后重试",
@@ -189,6 +200,77 @@
       "title": "加载失败",
       "hint": "请稍后重试",
       "retry": "重试"
+    }
+  },
+  "home": {
+    "hero": {
+      "title": "<em>开源免费</em>的 PPT 配音平台",
+      "description": "上传 PPTX，自动读取演讲者备注生成语音并嵌入幻灯片，实时查看进度，完成后一键下载。无需注册、无额度限制，代码 MIT 开源，也可自行部署。"
+    },
+    "cta": {
+      "start": "快速开始",
+      "learn": "了解更多"
+    },
+    "stats": {
+      "total": "历史任务",
+      "active": "进行中",
+      "voices": "可用语音",
+      "multilingual": "多语言语音",
+      "totalHint": "本机记录",
+      "activeHint": "实时状态",
+      "voicesHint": "Edge TTS 音色",
+      "multilingualHint": "可跨语种"
+    },
+    "empty": "还没有任务？上传一份 PPTX 即可生成第一个配音版本"
+  },
+  "about": {
+    "hero": {
+      "title": "开源免费的 PPT 配音平台",
+      "description": "把演讲者备注变成配音并嵌入幻灯片，全程实时进度、一键下载；无需注册、无额度限制，可自行部署。"
+    },
+    "cta": {
+      "source": "查看源码",
+      "start": "立即开始"
+    },
+    "sections": {
+      "problem": {
+        "title": "它解决什么问题",
+        "body": "逐页录音、剪辑音频、对齐每页时长，往往是制作配音 PPT 最耗时的环节。本项目读取每页演讲者备注，自动合成语音并写入幻灯片，同时按音频时长设置自动翻页。"
+      },
+      "features": {
+        "title": "核心功能",
+        "items": [
+          "上传 .pptx 文件（≤100 MB）",
+          "322 种 Edge TTS 音色",
+          "多语言音色（Multilingual），可跨语种朗读",
+          "语速调节、自动翻页与翻页停留时间",
+          "实时进度（SSE），逐页展示合成状态",
+          "结果一键下载，音频已嵌入幻灯片",
+          "本机任务记录，无需账号即可回看",
+          "中 / 英 / 法 / 日界面与明暗主题"
+        ]
+      },
+      "flow": {
+        "title": "使用流程",
+        "items": [
+          "上传 PPTX",
+          "选择音色与参数",
+          "等待合成",
+          "下载结果"
+        ]
+      },
+      "stack": {
+        "title": "技术栈与架构",
+        "body": "前端 Next.js + Tailwind CSS + HeroUI；后端 FastAPI + python-pptx + Edge TTS，任务进度通过 SSE 实时推送。"
+      },
+      "privacy": {
+        "title": "隐私与数据",
+        "body": "没有账号体系与用户隔离；任务 id 仅保存在浏览器 localStorage。需要朗读的文本会发送至 Edge TTS 服务合成，结果文件在服务端有保留期限。"
+      },
+      "license": {
+        "title": "开源与致谢",
+        "body": "基于 MIT License 开源，欢迎在 GitHub 提交 Issue 或 PR。"
+      }
     }
   }
 }

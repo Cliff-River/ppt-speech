@@ -6,6 +6,7 @@ import { Button, Chip, Spinner } from "@heroui/react";
 import { Check } from "lucide-react";
 import type { Voice } from "@/lib/types/voice";
 import { VOICE_LIST_PAGE_SIZE } from "@/lib/constants/createTask";
+import { isMultilingualVoice } from "@/lib/utils/voiceFilter";
 
 interface VoiceListProps {
   voices: Voice[];
@@ -69,7 +70,7 @@ export default function VoiceList({
   const shown = voices.slice(0, visible);
 
   return (
-    <div className="max-h-[420px] space-y-1 overflow-y-auto rounded-xl border border-default-200 p-1">
+    <div className="max-h-[420px] space-y-1 overflow-y-auto rounded-xl border border-default-200 p-1 md:max-h-[calc(100vh-16rem)]">
       {shown.map((voice) => {
         const active = selectedVoice === voice.ShortName;
         const isDefault = !!defaultVoice && voice.ShortName === defaultVoice;
@@ -91,6 +92,11 @@ export default function VoiceList({
                 {isDefault ? (
                   <Chip size="sm" variant="soft" color="accent">
                     {t("defaultLabel")}
+                  </Chip>
+                ) : null}
+                {isMultilingualVoice(voice) ? (
+                  <Chip size="sm" variant="soft" color="default">
+                    {t("multilingualBadge")}
                   </Chip>
                 ) : null}
               </div>

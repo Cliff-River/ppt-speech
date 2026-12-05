@@ -14,12 +14,15 @@ export interface UseVoiceSourceResult {
   voices: Voice[];
   loading: boolean;
   error: ApiError | null;
-  /** 重新拉取语音列表 */
+  /** 重新拉取语音列表（绕过缓存） */
   refresh: () => Promise<void>;
 }
 
 /**
  * 向后端服务请求可用语音列表的 Hook。
+ *
+ * 首屏加载走模块级缓存（5 分钟）；`refresh()` 绕过缓存强制拉取，
+ * 供用户点击「重试」时使用。
  *
  * @example
  * ```tsx
@@ -35,11 +38,11 @@ export const useVoiceSource = (
   const [loading, setLoading] = useState<boolean>(autoFetch);
   const [error, setError] = useState<ApiError | null>(null);
 
-  const refresh = useCallback(async () => {
+  const load = useCallback(async (force: boolean) => {
     setLoading(true);
     setError(null);
     try {
-      const result = await fetchVoices();
+      const result = await fetchVoices(force ? { force: true } : undefined);
       if (result.ok) {
         setVoices(result.data);
       } else {
@@ -55,13 +58,17 @@ export const useVoiceSource = (
     }
   }, []);
 
+  const refresh = useCallback(async () => {
+    await load(true);
+  }, [load]);
+
   useEffect(() => {
     if (autoFetch) {
       queueMicrotask(() => {
-        void refresh();
+        void load(false);
       });
     }
-  }, [autoFetch, refresh]);
+  }, [autoFetch, load]);
 
   return { voices, loading, error, refresh };
 };
