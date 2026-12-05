@@ -1,9 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = Number(process.env.PORT ?? 3000)
+const PORT = Number(process.env.PORT ?? 3210)
 const baseURL = `http://localhost:${PORT}`
 
-const BACKEND_PORT = Number(process.env.BACKEND_PORT ?? 8000)
+const BACKEND_PORT = Number(process.env.BACKEND_PORT ?? 8210)
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? `http://127.0.0.1:${BACKEND_PORT}`
 const BACKEND_URL = new URL(API_BASE_URL).origin

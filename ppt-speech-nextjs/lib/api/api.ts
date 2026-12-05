@@ -10,7 +10,7 @@ import type { ApiError } from "@/lib/types/voice";
  * 可通过 NEXT_PUBLIC_API_BASE_URL 环境变量覆盖；未设置时回退到本地后端默认地址，
  * 避免请求打到前端自身导致 404。末尾斜杠会被去除，便于拼接以 "/" 开头的路径。
  */
-const DEFAULT_API_BASE_URL = "http://127.0.0.1:8000";
+const DEFAULT_API_BASE_URL = "http://127.0.0.1:8210";
 
 function resolveBaseUrl(): string {
   // v8 ignore next: SSR / 非 Node 环境分支，jsdom 单测下 process 始终存在无法覆盖

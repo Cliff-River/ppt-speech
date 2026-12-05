@@ -9,7 +9,7 @@
 用法示例
 ========
 
-    uv run python src/client.py --server http://127.0.0.1:8000 \
+    uv run python src/client.py --server http://127.0.0.1:8210 \
         --input ./data/input.pptx \
         --voice-name zh-CN-XiaoxiaoNeural \
         --auto-advance --output ./out.pptx
@@ -39,8 +39,8 @@ def _parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--server",
-        default="http://127.0.0.1:8000",
-        help="服务端地址（默认 http://127.0.0.1:8000）",
+        default="http://127.0.0.1:8210",
+        help="服务端地址（默认 http://127.0.0.1:8210）",
     )
     parser.add_argument(
         "--input",

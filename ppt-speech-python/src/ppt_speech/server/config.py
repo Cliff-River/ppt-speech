@@ -44,7 +44,7 @@ class ServerConfig:
     redis_port: int = 6379
     redis_db: int = 0
     host: str = "0.0.0.0"
-    port: int = 8000
+    port: int = 8210
     work_dir: Path = field(default_factory=_default_work_dir)
     max_upload_bytes: int = 100 * 1024 * 1024
     result_ttl_seconds: int = 3600
@@ -52,8 +52,8 @@ class ServerConfig:
     cleanup_interval_seconds: int = 300
     cors_allowed_origins: list[str] = field(
         default_factory=lambda: [
-            "http://localhost:3000",
-            "http://127.0.0.1:3000",
+            "http://localhost:3210",
+            "http://127.0.0.1:3210",
         ]
     )
 
@@ -73,7 +73,7 @@ class ServerConfig:
             redis_port=int(os.environ.get("REDIS_PORT", "6379")),
             redis_db=int(os.environ.get("REDIS_DB", "0")),
             host=os.environ.get("HOST", "0.0.0.0"),
-            port=int(os.environ.get("PORT", "8000")),
+            port=int(os.environ.get("PORT", "8210")),
             work_dir=Path(work_dir) if work_dir else _default_work_dir(),
             max_upload_bytes=(
                 int(max_upload_mb) * 1024 * 1024 if max_upload_mb else 100 * 1024 * 1024
@@ -87,8 +87,8 @@ class ServerConfig:
                 [o.strip() for o in cors_origins_env.split(",") if o.strip()]
                 if cors_origins_env
                 else [
-                    "http://localhost:3000",
-                    "http://127.0.0.1:3000",
+                    "http://localhost:3210",
+                    "http://127.0.0.1:3210",
                 ]
             ),
         )

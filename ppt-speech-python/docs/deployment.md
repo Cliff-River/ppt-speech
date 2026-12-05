@@ -31,13 +31,13 @@ uv pip install -e ".[server,client,test]"
 | `REDIS_PORT` | `6379` | Redis 端口 |
 | `REDIS_DB` | `0` | Redis 数据库 |
 | `HOST` | `0.0.0.0` | 服务监听地址 |
-| `PORT` | `8000` | 服务监听端口 |
+| `PORT` | `8210` | 服务监听端口 |
 | `WORK_DIR` | 系统临时目录下 `ppt_speech_server` | 任务工作目录 |
 | `MAX_UPLOAD_MB` | `100` | 上传大小上限（MB） |
 | `RESULT_TTL_SECONDS` | `3600` | 终态任务保留时长（秒） |
 | `SSE_HEARTBEAT_SECONDS` | `15` | SSE 心跳间隔 |
 | `CLEANUP_INTERVAL_SECONDS` | `300` | 磁盘清理扫描间隔 |
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | 允许的前端来源（逗号分隔，含 SSE 跨域） |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:3210,http://127.0.0.1:3210` | 允许的前端来源（逗号分隔，含 SSE 跨域） |
 
 ## 启动服务
 
@@ -49,7 +49,7 @@ uv run ppt-speech-server
 uv run python -m ppt_speech.server
 
 # 自定义 Redis 与端口
-$env:REDIS_HOST="192.168.79.160"; $env:REDIS_PORT="6379"; $env:PORT="8000"
+$env:REDIS_HOST="192.168.79.160"; $env:REDIS_PORT="6379"; $env:PORT="8210"
 uv run ppt-speech-server
 ```
 
@@ -70,7 +70,7 @@ SSE 需要**禁用缓冲**，否则事件会被代理缓存导致延迟/堆积�
 
 ```nginx
 location /api/v1/tasks/ {
-    proxy_pass http://127.0.0.1:8000;
+    proxy_pass http://127.0.0.1:8210;
     proxy_buffering off;           # 关键：禁用响应缓冲
     proxy_cache off;
     proxy_set_header Connection '';
@@ -107,7 +107,7 @@ After=network.target
 Type=simple
 WorkingDirectory=/opt/ppt-speech-python
 Environment="REDIS_HOST=127.0.0.1"
-Environment="PORT=8000"
+Environment="PORT=8210"
 ExecStart=/opt/ppt-speech-python/.venv/bin/ppt-speech-server
 Restart=on-failure
 
@@ -118,7 +118,7 @@ WantedBy=multi-user.target
 ## 健康检查
 
 ```powershell
-curl http://127.0.0.1:8000/api/v1/health
+curl http://127.0.0.1:8210/api/v1/health
 # {"status":"ok","redis":true,"version":"0.1.0"}
 ```
 

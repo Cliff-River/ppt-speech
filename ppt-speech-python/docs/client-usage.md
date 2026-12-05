@@ -16,7 +16,7 @@
 
 | 参数 | 默认 | 说明 |
 | --- | --- | --- |
-| `--server` | `http://127.0.0.1:8000` | 服务端地址 |
+| `--server` | `http://127.0.0.1:8210` | 服务端地址 |
 | `--input` | （必填） | 输入 pptx 路径 |
 | `--voice-name` | `zh-CN-XiaoxiaoNeural` | 语音名称 |
 | `--speech-rate` | `+0%` | 语速 |
@@ -28,7 +28,7 @@
 
 ```powershell
 uv run python src/client.py `
-  --server http://127.0.0.1:8000 `
+  --server http://127.0.0.1:8210 `
   --input ./data/input.pptx `
   --voice-name zh-CN-XiaoxiaoNeural `
   --auto-advance `

@@ -34,7 +34,7 @@ useEffect(() => {
 - 前端用 `NEXT_PUBLIC_API_BASE_URL` 拼接后端**绝对地址**调 SSE（含进度流），让浏览器直连。
 - **禁止**用 `next.config.ts` rewrites 代理 `/api/*`——Next 可能缓冲 `text/event-stream`，
   导致进度一次性吐出而非逐条实时。
-- 后端开 CORS 允许 `text/event-stream`，并同时允许 `localhost:3000` 与 `127.0.0.1:3000`。
+- 后端开 CORS 允许 `text/event-stream`，并同时允许 `localhost:3210` 与 `127.0.0.1:3210`。
 
 ## 3. i18n 键：单数 string 与复数 object 不可合并
 

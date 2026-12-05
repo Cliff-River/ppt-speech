@@ -3,10 +3,10 @@
  *
  * 与单元测试（lib/hooks/useVoiceSource.test.ts，mock fetchVoices）不同，
  * 本文件不 mock 任何业务模块，Hook -> voice.api -> request -> fetch
- * 全链路真实请求后端服务（uv run ppt-speech-server，默认 http://localhost:8000）。
+ * 全链路真实请求后端服务（uv run ppt-speech-server，默认 http://localhost:8210）。
  *
  * 运行前请确保后端服务已启动；后端地址可通过环境变量覆盖：
- *   NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 pnpm vitest run tests/integration
+ *   NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8210 pnpm vitest run tests/integration
  */
 
 import { act, renderHook, waitFor } from "@testing-library/react";
@@ -17,7 +17,7 @@ import type { Voice } from "@/lib/types/voice";
 // API_BASE_URL 在 lib/api/api.ts 模块初始化时读取环境变量并固化，
 // 因此必须在动态导入业务模块之前设置好。
 const API_ORIGIN =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8210";
 process.env.NEXT_PUBLIC_API_BASE_URL = API_ORIGIN;
 const VOICES_URL = `${API_ORIGIN}/api/v1/voices`;
 

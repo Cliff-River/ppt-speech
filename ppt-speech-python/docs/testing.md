@@ -64,11 +64,11 @@ $env:REDIS_HOST="192.168.79.160"
 uv run ppt-speech-server
 
 # 2. 跑客户端
-uv run python src/client.py --server http://127.0.0.1:8000 `
+uv run python src/client.py --server http://127.0.0.1:8210 `
   --input ./data/input.pptx --output ./out.pptx
 
 # 3. 手动观察 SSE
-curl -N http://127.0.0.1:8000/api/v1/tasks/<task_id>/progress
+curl -N http://127.0.0.1:8210/api/v1/tasks/<task_id>/progress
 
 # 4. 用 test.http 验证边界用例
 ```

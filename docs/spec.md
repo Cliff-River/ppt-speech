@@ -92,7 +92,7 @@
 
 ```
 ┌──────────────────────────────┐        HTTP / SSE（浏览器直连）        ┌──────────────────────────────────┐
-│  浏览器                       │ ───────────────────────────────────▶ │  FastAPI 服务（默认 :8000）        │
+│  浏览器                       │ ───────────────────────────────────▶ │  FastAPI 服务（默认 :8210）        │
 │  Next.js 16 App Router        │ ◀─────────────────────────────────── │  server/app.py 路由 + lifespan    │
 │  React 19 + Tailwind v4       │         JSON / text/event-stream      │  ├─ TaskManager（asyncio worker） │
 │  HeroUI v3 + next-intl 4      │                                       │  ├─ ProgressReporter              │
@@ -111,7 +111,7 @@
 关键点：
 
 - 前端**直连**后端（`NEXT_PUBLIC_API_BASE_URL`），**不使用** Next rewrite 代理——避免 SSE 被缓冲（ADR-0003）。
-- 后端开启 CORS，默认允许 `http://localhost:3000` 与 `http://127.0.0.1:3000`，可用
+- 后端开启 CORS，默认允许 `http://localhost:3210` 与 `http://127.0.0.1:3210`，可用
   `CORS_ALLOWED_ORIGINS` 覆盖。
 - Redis 存任务状态（Hash）与事件通道（pub/sub）；大文件只在磁盘，按 TTL 清理。
 
@@ -237,13 +237,13 @@ ppt-speech/
 | `REDIS_PORT` | `6379` | Redis 端口 |
 | `REDIS_DB` | `0` | Redis 库 |
 | `HOST` | `0.0.0.0` | 监听地址 |
-| `PORT` | `8000` | 监听端口 |
+| `PORT` | `8210` | 监听端口 |
 | `WORK_DIR` | 系统临时目录 `ppt_speech_server` | 任务工作目录 |
 | `MAX_UPLOAD_MB` | `100` | 上传上限（MB） |
 | `RESULT_TTL_SECONDS` | `3600` | 终态结果保留秒数 |
 | `SSE_HEARTBEAT_SECONDS` | `15` | 心跳间隔 |
 | `CLEANUP_INTERVAL_SECONDS` | `300` | 清理扫描间隔 |
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | 允许的前端来源（逗号分隔） |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:3210,http://127.0.0.1:3210` | 允许的前端来源（逗号分隔） |
 
 ### 3.6 错误处理
 
@@ -462,7 +462,7 @@ components/                   # 跨页面共用
 | `lib/types/voice.ts` | `Voice`、`VoiceFilters`、`ApiError` |
 
 `API_BASE_URL` 解析规则：取 `NEXT_PUBLIC_API_BASE_URL`，去尾部斜杠；未设置回退
-`http://127.0.0.1:8000`（禁止回退为空串导致请求打到前端自身）。
+`http://127.0.0.1:8210`（禁止回退为空串导致请求打到前端自身）。
 
 ---
 
@@ -579,7 +579,7 @@ components/                   # 跨页面共用
    `/api/*` rewrite（会缓冲 `text/event-stream`）。
 
 6. **开发来源**：`next.config.ts` 的 `allowedDevOrigins` 包含 `localhost` 与 `127.0.0.1`，
-   否则用 `127.0.0.1:3000` 打开时 JS 块被拦截、无法 hydrate。
+   否则用 `127.0.0.1:3210` 打开时 JS 块被拦截、无法 hydrate。
 
 7. **i18n Link**：站内导航一律用 `@/i18n/navigation`。
 
@@ -636,10 +636,10 @@ uv run coverage report -m
 
 ### 9.4 E2E 规范
 
-- `playwright.config.ts` 配 `webServer` 数组：真实前端（:3000）+ 真实后端（:8000，需 Redis）。
+- `playwright.config.ts` 配 `webServer` 数组：真实前端（:3210）+ 真实后端（:8210，需 Redis）。
 - `workers: 1`（dev 单进程，串行稳定）；`expect.timeout: 15_000`（dev 首屏编译慢）。
 - `reuseExistingServer: !process.env.CI`。
-- Trae 注入 `CI=true` 会让 Playwright 自行拉起 :3000 与现有 dev 冲突；
+- Trae 注入 `CI=true` 会让 Playwright 自行拉起 :3210 与现有 dev 冲突；
   复用现有服务器时用 `CI= pnpm test:e2e`。
 - 覆盖：默认跳 `/tasks`、空态、创建页校验、提交→详情→下载、列表→详情、语言切换、主题切换。
 
@@ -676,17 +676,17 @@ uv run coverage report -m
 make dev
 
 # 或分开
-make dev-backend      # uv run ppt-speech-server（:8000）
-make dev-frontend     # pnpm dev（:3000）
+make dev-backend      # uv run ppt-speech-server（:8210）
+make dev-frontend     # pnpm dev（:3210）
 ```
 
-`make dev` 自动注入 `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`、`PORT`、
+`make dev` 自动注入 `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8210`、`PORT`、
 `REDIS_HOST` / `REDIS_PORT`。前提：Redis（默认 `127.0.0.1:6379`）可用。
 
 单独启动前端时，`.env.local` 配置：
 
 ```bash
-NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000
+NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8210
 ```
 
 ### 10.2 生产构建与启动
@@ -700,7 +700,7 @@ make start          # 后端 + 前端生产服务器
 
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_BASE_URL` | `http://127.0.0.1:8000` | 后端基地址（含 SSE 直连）；生产必须显式设置 |
+| `NEXT_PUBLIC_API_BASE_URL` | `http://127.0.0.1:8210` | 后端基地址（含 SSE 直连）；生产必须显式设置 |
 
 `.env.example` 已提交；`.env.local` 已 gitignore。
 

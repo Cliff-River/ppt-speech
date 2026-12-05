@@ -26,7 +26,7 @@ def main() -> None:
     （``ppt-speech-server = "ppt_speech.server:main"``），亦可经由
     ``python -m ppt_speech.server``（见 :mod:`ppt_speech.server.__main__`）触发。
 
-    监听地址与端口由环境变量 ``HOST`` / ``PORT`` 控制（默认 0.0.0.0:8000）。
+    监听地址与端口由环境变量 ``HOST`` / ``PORT`` 控制（默认 0.0.0.0:8210）。
     """
     import uvicorn
 

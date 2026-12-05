@@ -2,7 +2,7 @@
 ### 使用 VS Code REST Client / JetBrains HTTP Client 运行。
 ### 前置：启动服务 → uv run ppt-speech-server
 ### 变量
-@host = http://127.0.0.1:8000
+@host = http://127.0.0.1:8210
 @taskId = 22df3859-69d9-4cc1-9192-377efd39822d
 
 

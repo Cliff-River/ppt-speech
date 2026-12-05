@@ -24,7 +24,7 @@
 本地联调建议：
 
 1. 先启动本服务端（本项目 README 其余部分为服务端使用说明）
-2. 再启动前端并通过环境变量 `NEXT_PUBLIC_API_BASE_URL` 配置后端地址（默认 `http://127.0.0.1:8000`；从仓库根执行 `make dev` 会自动注入，详见前端 README 与 ADR-0003）
+2. 再启动前端并通过环境变量 `NEXT_PUBLIC_API_BASE_URL` 配置后端地址（默认 `http://127.0.0.1:8210`；从仓库根执行 `make dev` 会自动注入，详见前端 README 与 ADR-0003）
 
 ## 目录
 
@@ -284,7 +284,7 @@ uv run ppt-speech-server
 
 # 3. 另起终端，运行客户端（实时查看进度 + 下载结果）
 uv run python src/client.py \
-  --server http://127.0.0.1:8000 \
+  --server http://127.0.0.1:8210 \
   --input ./data/input.pptx \
   --voice-name zh-CN-XiaoxiaoNeural \
   --auto-advance --output ./out.pptx

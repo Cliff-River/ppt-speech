@@ -22,7 +22,7 @@ export default defineConfig({
 
 ```ts
 webServer: [
-  { command: 'pnpm dev', url: 'http://127.0.0.1:3000', reuseExistingServer: !process.env.CI, env: {...} },
+  { command: 'pnpm dev', url: 'http://127.0.0.1:3210', reuseExistingServer: !process.env.CI, env: {...} },
   { command: 'uv --directory ../ppt-speech-python run ppt-speech-server',
     url: `${BACKEND_URL}/api/v1/health`, reuseExistingServer: !process.env.CI, env: {...} },
 ],
@@ -31,7 +31,7 @@ webServer: [
 ## 3. `CI` 注入陷阱（Trae 特有）
 
 Trae shell 会注入 `CI=true`。`reuseExistingServer: !process.env.CI` 在 `CI=true` 时变 `false`，
-Playwright 会试图**自己起** :3000，与已运行的 dev server 端口冲突 → 报 "port already used"。
+Playwright 会试图**自己起** :3210，与已运行的 dev server 端口冲突 → 报 "port already used"。
 
 **复用现有服务器时必须**：
 ```bash
@@ -48,9 +48,9 @@ fullyParallel: true,
 
 ## 5. 连接与跨域
 
-- 前端 `.env.local` 配 `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`，**直连后端**（不走 rewrite 代理，避免 SSE 缓冲）。
+- 前端 `.env.local` 配 `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8210`，**直连后端**（不走 rewrite 代理，避免 SSE 缓冲）。
 - `next.config.ts` 加 `allowedDevOrigins: ['127.0.0.1', 'localhost']`，否则 dev 阻断来自 `127.0.0.1` 的 `/_next/static/chunks/*.js` → 页面不水合。改完必须重启 dev。
-- 后端 CORS 同时允许 `http://localhost:3000` 和 `http://127.0.0.1:3000`，否则浏览器跨域失败。
+- 后端 CORS 同时允许 `http://localhost:3210` 和 `http://127.0.0.1:3210`，否则浏览器跨域失败。
 
 ## 6. 完成信号用唯一元素
 

@@ -23,17 +23,17 @@ cd /path/to/ppt-speech
 make dev
 ```
 
-`make dev` 会自动注入 `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`、`PORT`、
-`REDIS_HOST` / `REDIS_PORT`，同时启动后端（`uv run ppt-speech-server`，:8000）与前端（:3000）。
-浏览器打开 <http://localhost:3000>。
+`make dev` 会自动注入 `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8210`、`PORT`、
+`REDIS_HOST` / `REDIS_PORT`，同时启动后端（`uv run ppt-speech-server`，:8210）与前端（:3210）。
+浏览器打开 <http://localhost:3210>。
 
 > 前提：Redis 可用（默认 `127.0.0.1:6379`），以便跑通「提交 → 进度 → 下载」真实闭环。
 
 ### 方式二：单独启动前端
 
-1. 确保后端 `:8000` 与 Redis 已起（后端 `cd ../ppt-speech-python && uv run ppt-speech-server`）。
+1. 确保后端 `:8210` 与 Redis 已起（后端 `cd ../ppt-speech-python && uv run ppt-speech-server`）。
 2. 配置环境变量：复制 `.env.example` 为 `.env.local`（已 gitignore），确认
-   `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`。
+   `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8210`。
 3. 启动：
 
    ```bash
@@ -42,13 +42,13 @@ make dev
    ```
 
 前端**直连**后端（不走 Next rewrite 代理，避免 SSE 被缓冲）；后端已开 CORS 允许
-`localhost:3000` 与 `127.0.0.1:3000`。
+`localhost:3210` 与 `127.0.0.1:3210`。
 
 ## 环境变量
 
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_BASE_URL` | `http://127.0.0.1:8000` | 后端基地址（含 SSE 直连）。生产部署必须显式设置。 |
+| `NEXT_PUBLIC_API_BASE_URL` | `http://127.0.0.1:8210` | 后端基地址（含 SSE 直连）。生产部署必须显式设置。 |
 
 `.env.example` 已提交；本地用 `.env.local` 覆盖。
 
@@ -90,7 +90,7 @@ pnpm test:e2e         # Playwright E2E（真实后端闭环），需前后端已
 覆盖率分级阈值（`vitest.config.mts`）：`lib/api` / `lib/utils` / `lib/types` ≥ 90%，
 `lib/hooks` ≥ 80%，`components/**` ≥ 70%。
 
-> **E2E 运行提示**：Trae 环境会注入 `CI=true`，会让 Playwright 尝试自行拉起 :3000 并与已有 dev
+> **E2E 运行提示**：Trae 环境会注入 `CI=true`，会让 Playwright 尝试自行拉起 :3210 并与已有 dev
 > 冲突。复用现有服务器时请用 `CI= pnpm test:e2e`（`reuseExistingServer` 生效）。
 > `pnpm lint` / `build` / `test` / `dev` 在沙箱内可能报 "sandbox backend failed"，
 > 需关闭沙箱执行。

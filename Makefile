@@ -72,12 +72,12 @@ BACKEND_DIR  ?= ppt-speech-python
 FRONTEND_DIR ?= ppt-speech-nextjs
 
 BACKEND_HOST ?= 0.0.0.0
-BACKEND_PORT ?= 8000
+BACKEND_PORT ?= 8210
 REDIS_HOST   ?= localhost
 REDIS_PORT   ?= 6379
 REDIS_DB     ?= 0
 
-FRONTEND_PORT ?= 3000
+FRONTEND_PORT ?= 3210
 API_BASE_URL  ?= http://127.0.0.1:$(BACKEND_PORT)
 
 # UV 直接携带后端工作目录，所有 uv 调用都在 BACKEND_DIR 下执行。

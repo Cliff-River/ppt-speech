@@ -7,7 +7,7 @@
 
 ## 背景
 
-前端要与 `ppt-speech-python` 后端（FastAPI，默认 `http://127.0.0.1:8000`）通信，存在三个待决策的问题：
+前端要与 `ppt-speech-python` 后端（FastAPI，默认 `http://127.0.0.1:8210`）通信，存在三个待决策的问题：
 
 1. **连接方式**：`lib/api/api.ts` 用相对路径，依赖 Next.js rewrites 代理，但 `next.config.ts` 未配置 rewrites、也无 `.env`，前端实际无法连后端。且若用 rewrite 代理 SSE，Next.js 可能缓冲响应导致进度不实时。
 2. **列表页实时性**：后端 SSE 仅有单任务流 `GET /api/v1/tasks/{task_id}/progress`，没有覆盖多个任务的流。任务列表页要总览 N 个任务进度，原方案退化为对每个 id 每 10s 轮询 `getTask`（N+1 请求、非实时）。
@@ -16,7 +16,7 @@
 ## 决策
 
 1. **前端直连后端（不用 rewrite 代理）**：
-   - 前端通过环境变量 `NEXT_PUBLIC_API_BASE_URL`（默认 `http://127.0.0.1:8000`）拼接后端绝对地址调用，包括 SSE。
+   - 前端通过环境变量 `NEXT_PUBLIC_API_BASE_URL`（默认 `http://127.0.0.1:8210`）拼接后端绝对地址调用，包括 SSE。
    - 新增 `ppt-speech-nextjs/.env.example` 记录该变量；本地用 `.env.local`（已 gitignore）覆盖。
    - 后端开启 CORS，允许前端来源跨域访问（含 SSE 的 `text/event-stream`）。
    - 理由：浏览器直连 SSE 不会被 Next.js 缓冲，进度逐条实时到达；连接配置显式、可移植。

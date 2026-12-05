@@ -118,7 +118,7 @@ app = FastAPI(
 
 # CORS：前端通过 NEXT_PUBLIC_API_BASE_URL 浏览器直连后端（含 SSE
 # text/event-stream），不走反向代理。允许来源由 CORS_ALLOWED_ORIGINS 环境
-# 变量（逗号分隔）配置，默认 http://localhost:3000 与 http://127.0.0.1:3000，便于本地与部署切换。
+# 变量（逗号分隔）配置，默认 http://localhost:3210 与 http://127.0.0.1:3210，便于本地与部署切换。
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_config().cors_allowed_origins,

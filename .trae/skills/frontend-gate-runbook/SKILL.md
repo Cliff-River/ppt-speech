@@ -12,7 +12,7 @@ description: 前端改动交付前的标准验证门——build/lint/test:unit/t
 
 1. **停掉运行中的 dev server** 再跑 `build`：`next dev` 与 `next build` 共享 `.next` 目录，
    并发会冲突。用 `StopCommand` 停，`build` 完成后再重启。
-2. Redis 与后端（:8000）已起（E2E 与 integration 测试需要）。
+2. Redis 与后端（:8210）已起（E2E 与 integration 测试需要）。
 3. 前端 `.env.local` 已配 `NEXT_PUBLIC_API_BASE_URL`。
 
 ## 顺序

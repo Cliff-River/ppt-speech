@@ -31,18 +31,18 @@ pnpm install
 pnpm dev
 ```
 
-前端通过 `NEXT_PUBLIC_API_BASE_URL`（默认 `http://127.0.0.1:8000`）**直连后端**（含 SSE），
+前端通过 `NEXT_PUBLIC_API_BASE_URL`（默认 `http://127.0.0.1:8210`）**直连后端**（含 SSE），
 不使用 Next rewrite 代理——避免 `text/event-stream` 被缓冲。后端已开启 CORS，默认允许
-`http://localhost:3000` 与 `http://127.0.0.1:3000`。
+`http://localhost:3210` 与 `http://127.0.0.1:3210`。
 
 > 推荐从仓库根执行 `make dev`：自动注入环境变量并同时启动 Redis 容器、后端与前端。
 
 打开：
 
-- http://localhost:3000/zh
-- http://localhost:3000/en
-- http://localhost:3000/fr
-- http://localhost:3000/ja
+- http://localhost:3210/zh
+- http://localhost:3210/en
+- http://localhost:3210/fr
+- http://localhost:3210/ja
 
 ## 文档
 
