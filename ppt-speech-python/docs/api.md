@@ -184,5 +184,7 @@ SSE 实时进度流。`Content-Type: text/event-stream`。
 列出 Edge TTS 可用语音列表。
 
 - `200` `{"voices": [ <语音对象>, ... ]}`
+  - 每个语音对象除 Edge TTS 基础字段外，包含派生布尔字段 `Multilingual`，由 `refresh_voices()` 根据 `ShortName` 是否包含 `multilingual`（忽略大小写）生成。
+  - 前端以该字段为准筛选多语言音色；旧数据缺字段时回退到 `ShortName` 命名匹配。
 - `502` `{"tts_unavailable":"Edge TTS 服务不可用"}`
 - `500` `{"voices_failed":"获取语音列表失败"}`

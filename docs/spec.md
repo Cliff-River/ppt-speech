@@ -1,7 +1,7 @@
 # ppt-speech 项目设计与规范（Spec）
 
-- 版本：1.0
-- 状态：已实施（7 个阶段全部完成并通过交付门）
+- 版本：1.1
+- 状态：已实施（首页、语音筛选与关于页改造已落地）
 - 适用代码：`ppt-speech-python/`（后端）、`ppt-speech-nextjs/`（前端）
 
 本文是项目的**设计与规范总纲**：产品范围、系统架构、接口契约摘要、前端信息架构与实现约定、
@@ -62,8 +62,8 @@
 ### 1.4 核心用户流程
 
 ```
-进入应用 → /tasks（空态引导）
-        → 点「创建任务」→ /new
+进入应用 → /（首页：项目简介、指标与快捷入口）
+        → 点「快速开始」→ /new
         → 选 .pptx + 语音 + 高级选项 → 提交
         → 自动跳转 /tasks/[id]（SSE 实时进度）
         → 完成：下载结果 / 再做一份
@@ -314,10 +314,11 @@ ppt-speech/
 
 | 路径 | 页面 | 职责 |
 | --- | --- | --- |
-| `/[locale]` | — | 重定向到 `/[locale]/tasks` |
+| `/[locale]` | 首页（默认落地页） | 项目简介、关键指标、快速开始与关于页入口 |
 | `/[locale]/new` | 创建任务 | 上传 + 选音 + 高级选项 + 提交 |
-| `/[locale]/tasks` | 任务列表（默认首页） | 本地任务总览、多任务 SSE 迷你进度 |
+| `/[locale]/tasks` | 任务列表 | 本地任务总览、多任务 SSE 迷你进度 |
 | `/[locale]/tasks/[id]` | 任务详情 | 单任务 SSE 实时进度 + 下载 / 重试 |
+| `/[locale]/about` | 关于页 | 项目定位、功能、流程、技术栈、隐私与开源信息 |
 
 - 路由位于 `app/[locale]/`，由 next-intl 的 `proxy.ts`（matcher 排除 `/api`、`/_next`、含点路径）处理 locale。
 - 所有内部链接使用 `@/i18n/navigation` 的 `Link` / `useRouter`，语言切换保持当前路由。
@@ -332,22 +333,46 @@ ppt-speech/
 
 - **桌面端**：固定左侧边栏（宽 260px，`lg` 起显示）+ 顶部工具条（高 64px，玻璃拟态）+ 主内容区（`max-w-7xl`）。
 - **移动端**：侧边栏收起，顶部汉堡按钮打开左侧 Drawer；Drawer 以 `pathname` 为 key，路由变化自动关闭。
-- 侧边栏：品牌 Logo + 导航项（创建任务 / 任务列表），当前项高亮（主色浅底 + 左侧 3px 竖条）。
-- 顶部工具条：页面标题/副标题、语言选择、主题切换、GitHub、移动端菜单。
+- 侧边栏：品牌 Logo + 导航项（首页 / 创建任务 / 任务列表），当前项高亮（主色浅底 + 左侧 3px 竖条）；「关于」不进入侧边栏。
+- 顶部工具条：页面标题/副标题、语言选择、主题切换、GitHub、移动端菜单；右侧提供「关于」入口，位于 `/about` 时标记 `aria-current="page"`。
+- `AppShell.deriveTitleKey` 精确识别 `/`、`/about`、`/tasks` 与 `/tasks/`；首页和关于页不显示副标题。
 - `AppShell` 负责挂载全局 `ToastProvider`，命令式 `toast.*` 在此渲染。
 
 ### 5.3 页面规格
+
+#### `/` 首页
+
+- 默认落地页，不再重定向到 `/tasks`；页面不承担任务操作。
+- 结构：Hero（标题、简介、快速开始 / 了解更多）→ 四项指标 → 空态引导。
+- 指标来源：历史任务数来自本地 task ids，进行中数来自 `useTasksList(ids)` 的非终态任务，可用语音与多语言语音数来自 `useVoiceSource()`。
+- 语音请求失败时数值显示 `—` 并提供重试；加载中显示占位。localStorage 派生值必须经 `useIsHydrated()` 门控。
+- 指标网格：`<640px` 单列、`≥640px` 两列、`≥1280px` 四列。
+- `TopBar` 已渲染页面唯一 `h1`，首页 Hero 标题使用 `h2`；页面不出现「概览 / Overview」字样。
+
+#### `/about` 关于页
+
+- 静态文案页，无数据请求；入口仅限首页「了解更多」与顶栏「关于」，侧边栏不增加入口。
+- 内容分区：项目定位、解决的问题、核心功能、使用流程、技术栈、隐私与数据、开源与致谢。
+- CTA：「查看源码」在新窗口打开并带 `rel="noopener noreferrer"`；「立即开始」跳 `/new`。
+- 页面主体使用 `h2`，`h1` 由顶栏提供；只描述已实现能力，不承诺账号、云存储或批量多语音任务。
 
 #### `/new` 创建任务
 
 - 表单分区：上传 PPTX → 语音选择 → 高级选项 → 提交。
 - 上传校验：扩展名 `.pptx`（MIME 兜底）、≤ 100MB、非空；错误行内提示。
+- 页面容器 `max-w-4xl`，外层 `AppShell` 仍为 `max-w-7xl`。
+- 上传区：渐变虚线容器、渐变图标块、hover / 键盘聚焦 / 拖拽态、已选文件卡与禁用态；样式集中在 `.upload-zone` / `.upload-icon`，颜色由主题 token 派生。
 - 语音选择：
-  - 复用 `useVoiceSource` + `useVoicesList`，筛选维度：关键字 / 性别 / 语言 / 地区 / 风格。
+  - 复用 `useVoiceSource` + `useVoicesList`；筛选维度：关键字 / 性别 / 语言 / 地区 / 风格 / 仅多语言，条件之间为 AND。
+  - 下拉触发器显示「维度：值」，未选时显示「维度：不限」；语言显示名与选项一致。
+  - 语言按 `zh / en / fr / ja` 置顶，其余字母序；置顶语言使用母语显示名，不参与 i18n。
+  - 地区由 `splitLocale(Locale)` 派生，兼容 `zh-CN-liaoning`、`zh-CN-shaanxi`、`iu-Latn-CA`；只展示区域码并按字母序排序。
+  - 多语言判定优先读 `Voice.Multilingual`，字段缺失时回退匹配 `ShortName` 中的 `Multilingual`；列表项显示多语言 Chip。
+  - 筛选项采用级联派生：每个维度应用其余全部条件后计算可选值，自身维度豁免，避免出现选了即无结果的选项。
   - 默认 `zh-CN-XiaoxiaoNeural`，不存在则取列表第一条。
   - 最近使用最多 5 个（localStorage），点击快速选中。
-  - 语音数百条，列表按 `VOICE_LIST_PAGE_SIZE = 50` 分批展示。
-  - 不做试听。
+  - 语音数百条，列表按 `VOICE_LIST_PAGE_SIZE = 50` 分批展示；不做试听。
+- 响应式：`≥768px` 语音区为左 280px 筛选 + 右列表，`≥1024px` 左栏吸顶；`<768px` 上下堆叠。筛选控件始终两列，列表宽屏随视口限高、窄屏独立滚动。
 - 高级选项：
   - 语速预设 `-20% / -10% / +0% / +10% / +20%`，支持自定义，正则 `^[+-]?\d+%$`。
   - `auto_advance` 开关，默认开；`auto_advance_delay` 范围 0–10 秒、步长 0.5，默认 2.0。
@@ -387,6 +412,9 @@ ppt-speech/
 | 列表 `/tasks` | `GET /api/v1/tasks?ids=` 批量快照 | 一条 `GET /api/v1/tasks/progress?ids=` 多任务 SSE | 轮询、逐条 `getTask`、无 `ids` 全量列表 |
 | 详情 `/tasks/[id]` | 服务端 `getTask(id)` 快照 | 一条单任务 SSE | 轮询 |
 | 创建 `/new` | 语音列表 `GET /api/v1/voices` | — | — |
+| 首页 `/` | 本地 ids + 语音列表 | 有活跃任务时复用了列表的多任务 SSE | 无 ids 时不请求任务、不建 SSE |
+
+语音列表在客户端进程内缓存 5 分钟，首页与新建页共享成功结果和在途 Promise；用户主动重试使用 `fetchVoices({ force: true })` 绕过缓存，失败结果不缓存。
 
 合并原则：**快照为底，SSE 覆盖更新**；终态以 SSE 为准；首屏与增量短暂不一致可接受。
 
@@ -416,8 +444,8 @@ SSE 实现要点：
 
 | Hook | 职责 |
 | --- | --- |
-| `useVoiceSource` | 拉取 Edge TTS 语音列表（loading / error / 重试） |
-| `useVoicesList` | 多条件筛选（关键字 / 性别 / 语言 / 地区 / 风格） |
+| `useVoiceSource` | 拉取 Edge TTS 语音列表（loading / error / 强制重试） |
+| `useVoicesList` | 多条件筛选与级联选项（关键字 / 性别 / 语言 / 地区 / 风格 / 仅多语言） |
 | `useRecentVoices` | 最近使用语音读写 |
 | `useCreateTask` | 提交任务（submitting / error） |
 | `useCreateFormDraft` | 创建页草稿持久化与回填 |
@@ -432,7 +460,10 @@ SSE 实现要点：
 
 ```
 app/[locale]/
-├── new/_components/          # 创建页专用：index / FileUpload / AdvancedOptions / VoicePicker
+├── page.tsx                  # 首页
+├── _components/StatCard.tsx  # 首页指标卡
+├── about/page.tsx            # 关于页（静态内容）
+├── new/                      # 创建页：page + _components
 ├── tasks/_components/        # 列表页专用：index / TaskCard
 └── tasks/[id]/_components/   # 详情页专用：index / StageSteps / LogStream
 
@@ -455,7 +486,7 @@ components/                   # 跨页面共用
 | 文件 | 导出 |
 | --- | --- |
 | `lib/api/api.ts` | `API_BASE_URL`、`request<T>()`（统一错误、网络异常 → `network_error`） |
-| `lib/api/voice.api.ts` | `fetchVoices()` |
+| `lib/api/voice.api.ts` | `fetchVoices(options?: RequestInit & { force?: boolean })`、5 分钟客户端缓存 |
 | `lib/api/task.api.ts` | `createTask`、`getTask`、`getTasksSnapshot`、`getResultDownloadUrl`、`fetchHealth` |
 | `lib/api/progress.sse.ts` | `parseProgressEvent`、`subscribeProgress`、`subscribeTasksProgress` |
 | `lib/types/task.ts` | `TaskStatus`、`TaskStage`、`ProgressEvent`、`TaskSnapshot`、`isTerminalStatus` |
@@ -498,6 +529,7 @@ components/                   # 跨页面共用
 
 - 统一缓动 `cubic-bezier(0.4, 0, 0.2, 1)`，时长 150–300ms。
 - 工具类：`.glass`、`.card-hover`、`.text-gradient`、`.animate-fade-in`、`.animate-pulse-ring`、`.sidebar-active`。
+- 上传与首页：`.upload-zone` / `.upload-icon` 提供品牌渐变与状态反馈；`.btn-primary` / `.btn-ghost` 为首页和关于页 CTA；首页装饰与动效须服从 `prefers-reduced-motion`。
 - `@media (prefers-reduced-motion: reduce)` 下将动画/过渡降至近 0 并关闭平滑滚动。
 
 ### 6.5 主题机制
@@ -524,7 +556,7 @@ components/                   # 跨页面共用
 - 语言：`zh`（默认）、`en`、`fr`、`ja`；启用 locale 自动检测（Cookie `NEXT_LOCALE` → `Accept-Language`）。
 - 路由：`app/[locale]/` + `proxy.ts`（next-intl middleware）。
 - 文案按域组织在 `messages/{locale}.json`，主要命名空间：`app`、`nav`、`pages`、`common`、
-  `upload`、`voice`、`options`、`task`、`taskList`、`taskDetail`、`progress`、`error`。
+  `upload`、`voice`、`options`、`task`、`taskList`、`taskDetail`、`progress`、`error`、`home`、`about`。
 - 阶段 / 状态文案通过纯映射表（`lib/utils/taskMeta.ts`）指向 i18n key：
   - `task.status.*`（object）
   - `progress.stages.*`（**复数**，object）
@@ -641,7 +673,7 @@ uv run coverage report -m
 - `reuseExistingServer: !process.env.CI`。
 - Trae 注入 `CI=true` 会让 Playwright 自行拉起 :3210 与现有 dev 冲突；
   复用现有服务器时用 `CI= pnpm test:e2e`。
-- 覆盖：默认跳 `/tasks`、空态、创建页校验、提交→详情→下载、列表→详情、语言切换、主题切换。
+- 覆盖：默认渲染首页、首页→关于页、创建页校验、提交→详情→下载、列表→详情、语言切换、主题切换。
 
 ### 9.5 交付门（顺序执行）
 
@@ -656,14 +688,15 @@ uv run coverage report -m
 
 ### 9.6 浏览器验证清单
 
-1. 默认进入 `/tasks`，空态引导正确。
-2. 侧边栏当前项高亮；主题切换无闪烁；语言切换保持当前路由（四种语言）。
-3. `/new`：拖拽/点击上传、非 pptx / 超大 / 空文件校验、语音筛选与选中、高级选项折叠。
-4. 主流程：提交 → 跳转详情 → 阶段/百分比/页数/日志/ETA 实时更新 → 下载结果。
-5. `/tasks`：多任务 SSE 实时微动（Network 仅 1 条 SSE + 1 次快照，无轮询）→ 点击进详情。
-6. 异常：SSE 断线重连、409/410/404 下载提示、任务不存在走 `not-found.tsx`。
-7. 响应式：PC / 平板 / 手机三档；移动端抽屉可用。
-8. 无控制台报错、无 hydration 警告、无未捕获异常。
+1. 默认进入 `/`，首页 Hero、四项指标与空态引导正确；侧边栏「首页」高亮。
+2. 首页「了解更多」与顶栏「关于」均可进入 `/about`；关于页无侧边栏入口，源码链接新窗口打开。
+3. 侧边栏当前项高亮；主题切换无闪烁；语言切换保持当前路由（四种语言）。
+4. `/new`：拖拽/点击上传、非 pptx / 超大 / 空文件校验；语音筛选维度、语言置顶、地区码、仅多语言与级联选项正确；768 / 1024px 分栏与吸顶正常。
+5. 主流程：提交 → 跳转详情 → 阶段/百分比/页数/日志/ETA 实时更新 → 下载结果。
+6. `/tasks`：多任务 SSE 实时微动（Network 仅 1 条 SSE + 1 次快照，无轮询）→ 点击进详情。
+7. 异常：SSE 断线重连、409/410/404 下载提示、任务不存在走 `not-found.tsx`。
+8. 响应式：PC / 平板 / 手机三档；移动端抽屉可用，无横向溢出。
+9. 无控制台报错、无 hydration 警告、无未捕获异常。
 
 ---
 
@@ -744,6 +777,8 @@ make start          # 后端 + 前端生产服务器
 | SSE 被代理缓冲 | 进度一次性吐出 | 前端直连后端；Nginx `proxy_buffering off` |
 | 本地历史丢失 | 清缓存/换设备/隐私模式 | 凭 URL 仍可访问；未来引入用户体系需新 ADR |
 | 任务 id 失效 | 后端清理后 `getTask` 404 | 列表标记「已失效」并可移除 |
+| 地区筛选合并方言变体 | `zh-CN-liaoning` / `zh-CN-shaanxi` 都归入 `CN`，无法仅凭地区筛选区分 | 需要区分时扩展地区显示与筛选模型 |
+| 语音客户端缓存 | 缓存 TTL 5 分钟，后端新增音色最多延迟一个 TTL 出现 | 用户主动重试可强制绕过缓存 |
 | HeroUI v3 API 差异 | v2 与 v3 复合组件不同 | 查类型定义与 `.trae/rules/heroui-rules.md` |
 | Next 16 行为差异 | 中间件文件为 `proxy.ts`、开发来源校验等 | 以本地 `node_modules/next/dist/docs` 为准 |
 | 文件过大 | 上传/磁盘/处理时间 | 100MB 上限、TTL 清理、磁盘监控 |
@@ -758,13 +793,14 @@ make start          # 后端 + 前端生产服务器
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
 | 0 | 设计 Token、主题、HeroUI、环境变量、CORS、覆盖率配置 | 完成 |
-| 1 | AppShell / Sidebar / TopBar + 三页路由骨架 + `/` 重定向 | 完成 |
+| 1 | AppShell / Sidebar / TopBar + 页面路由骨架 | 完成 |
 | 2 | 后端新端点（`ids` 过滤、多任务 SSE、快照创建参数）+ 前端 API/类型/Hooks | 完成 |
 | 3 | `/new` 创建页（上传 / 选音 / 高级选项 / 提交） | 完成 |
 | 4 | `/tasks` 列表页（批量快照 + 多任务 SSE） | 完成 |
 | 5 | `/tasks/[id]` 详情页（SSE + 下载 + 重连 + 重试 + not-found） | 完成 |
 | 6 | 响应式、动效、a11y、E2E、覆盖率收口 | 完成 |
 | 7 | 浏览器验证、文档与 ADR 同步 | 完成 |
+| 8 | 首页与关于页、语音筛选/级联/多语言、上传区与宽屏分栏 | 完成 |
 
 交付证据：`pnpm lint` / `pnpm test:unit` / `pnpm test:coverage` / `pnpm build` / `pnpm test:e2e` 全绿；
 真实 Chromium 走查无 console 错误与 hydration 警告；后端 unittest 全绿。
@@ -776,7 +812,7 @@ make start          # 后端 + 前端生产服务器
 ### 15.1 验收标准
 
 1. **视觉**：侧边栏 + 顶部条 + 卡片化主内容达到现代 SaaS 质感；明暗双主题无闪烁。
-2. **导航**：当前项高亮、移动端抽屉、语言/主题/GitHub 正常；三页切换流畅。
+2. **导航**：默认落地首页；首页 / 关于页 / 创建 / 列表 / 详情切换流畅，当前项高亮，移动端抽屉与语言/主题/GitHub 正常。
 3. **主流程**：上传 → 选音/配置 → 提交 → 自动跳详情 → SSE 实时进度 → 下载，全程无阻断。
 4. **多任务总览**：列表实时微动（多任务 SSE，非轮询）；点击进详情；操作按状态启用。
 5. **异常**：文件校验、提交失败、SSE 断线重连、409/410/404、任务不存在均有明确提示与可操作路径。
@@ -812,7 +848,7 @@ make start          # 后端 + 前端生产服务器
 
 | 编号 | 决策 | 影响 |
 | --- | --- | --- |
-| [0001](./adr/0001-frontend-information-architecture.md) | 左侧边栏 + 三页分工 | 路由与布局基线 |
+| [0001](./adr/0001-frontend-information-architecture.md) | 左侧边栏 + 多页分工 | 路由与布局基线，后扩展首页与关于页 |
 | [0002](./adr/0002-no-auth-browser-history.md) | 不做登录，历史靠 localStorage | 数据来源与隐私取舍 |
 | [0003](./adr/0003-frontend-data-strategy.md) | 直连后端 + 多任务 SSE + 批量快照 | 数据获取与实时性 |
 
