@@ -163,6 +163,135 @@ async def get_voices_list() -> list[dict[str, Any]]:
     return voices if isinstance(voices, list) else []
 
 
+#: WordBoundary 时间戳单位为 100 纳秒（ticks），换算毫秒需除以该值。
+_TICKS_PER_MS = 10_000
+
+
+async def _stream_to_file(
+    text: str,
+    save_path: Path,
+    full_voice: str,
+    speech_rate: str,
+) -> list[dict[str, Any]]:
+    """流式合成并落盘，同时收集词边界时间戳。
+
+    ``Communicate`` 的 ``boundary`` 默认是 ``SentenceBoundary``，只有显式
+    指定 ``WordBoundary`` 才会返回逐词事件。分片形如
+    ``{"type": "audio", "data": bytes}`` 与
+    ``{"type": "WordBoundary", "offset": ticks, "duration": ticks, "text": str}``。
+
+    Args:
+        text: 待合成文本。
+        save_path: MP3 输出路径，父目录不存在时自动创建。
+        full_voice: 已标准化的完整语音名称。
+        speech_rate: 语速，格式为 '+0%'。
+
+    Returns:
+        词边界列表，元素形如 ``{"text", "offset_ms", "duration_ms"}``；
+        服务未返回词边界时为空列表。
+    """
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    words: list[dict[str, Any]] = []
+    communicate = Communicate(
+        text, full_voice, rate=speech_rate, boundary="WordBoundary"
+    )
+
+    with save_path.open("wb") as handle:
+        async for chunk in communicate.stream():
+            if chunk["type"] == "audio":
+                handle.write(chunk["data"])
+            elif chunk["type"] == "WordBoundary":
+                words.append(
+                    {
+                        "text": chunk["text"],
+                        "offset_ms": round(chunk["offset"] / _TICKS_PER_MS),
+                        "duration_ms": round(chunk["duration"] / _TICKS_PER_MS),
+                    }
+                )
+
+    return words
+
+
+async def _synthesize(
+    text: str,
+    save_path: Path,
+    voice_name: str,
+    speech_rate: str,
+    max_retries: int,
+    *,
+    with_words: bool,
+) -> list[dict[str, Any]] | None:
+    """合成骨架：参数校验 + 指数退避重试。
+
+    Args:
+        text: 待合成文本。
+        save_path: MP3 输出路径。
+        voice_name: 语音名称（短格式或完整格式）。
+        speech_rate: 语速，格式为 '+0%'。
+        max_retries: 首次尝试失败后额外重试的次数。
+        with_words: 为 True 时流式合成并收集词边界；否则沿用 ``save``。
+
+    Returns:
+        词边界列表（``with_words=False`` 时为 ``[]``）；文本为空时返回 None。
+    """
+    if not text.strip():
+        return None
+
+    if not _RATE_PATTERN.match(speech_rate):
+        raise ValueError(f"语速格式错误: '{speech_rate}'，应为 '+0%' 格式")
+
+    full_voice = normalize_voice_name(voice_name)
+    total_attempts = max(0, max_retries) + 1
+    last_error: BaseException | None = None
+
+    for attempt in range(1, total_attempts + 1):
+        try:
+            if with_words:
+                words = await _stream_to_file(
+                    text, save_path, full_voice, speech_rate
+                )
+            else:
+                # 每次尝试都重建 Communicate：其内部 state 与单次连接绑定，
+                # 复用旧实例会因 ``stream`` 只能调用一次而失败。
+                communicate = Communicate(
+                    text, full_voice, rate=speech_rate
+                )
+                save_path.parent.mkdir(parents=True, exist_ok=True)
+                await communicate.save(str(save_path))
+                words = []
+        except _RETRYABLE_EXCEPTIONS as exc:
+            last_error = exc
+            # 无论是否继续重试都清理半成品文件，避免留下空/截断的 mp3。
+            _discard_partial_audio(save_path)
+            if attempt < total_attempts:
+                delay = _retry_delay(attempt)
+                logger.warning(
+                    "TTS 合成第 %d/%d 次尝试失败（%s），%.1fs 后重试",
+                    attempt,
+                    total_attempts,
+                    exc,
+                    delay,
+                )
+                await sleep(delay)
+                continue
+            logger.error(
+                "TTS 合成在 %d 次尝试后仍失败：%s", total_attempts, exc
+            )
+        except OSError as exc:
+            # 走到这里的只剩磁盘/权限等本地错误：与网络无关，重试无意义，
+            # 直接失败。（TimeoutError / ConnectionError 属于 OSError 子类，
+            # 已由上面的分支先行捕获。）
+            raise OSError(f"音频文件保存失败 '{save_path}': {exc}") from exc
+        else:
+            if attempt > 1:
+                logger.info("TTS 合成在第 %d 次尝试成功", attempt)
+            return words
+
+    raise EdgeTTSException(
+        f"TTS 合成失败（已重试 {total_attempts - 1} 次）: {last_error}"
+    )
+
+
 async def text_to_mp3(
     text: str,
     save_path: Path,
@@ -199,51 +328,42 @@ async def text_to_mp3(
             异常响应、网络错误、超时等）。
         OSError: 当音频文件无法写入（权限、磁盘等）时（不重试）。
     """
-    if not text.strip():
-        return False
-
-    if not _RATE_PATTERN.match(speech_rate):
-        raise ValueError(f"语速格式错误: '{speech_rate}'，应为 '+0%' 格式")
-
-    full_voice = normalize_voice_name(voice_name)
-    total_attempts = max(0, max_retries) + 1
-    last_error: BaseException | None = None
-
-    for attempt in range(1, total_attempts + 1):
-        # 每次尝试都重建 Communicate：其内部 state 与单次连接绑定，
-        # 复用旧实例会因 ``stream`` 只能调用一次而失败。
-        communicate = Communicate(text, full_voice, rate=speech_rate)
-        try:
-            save_path.parent.mkdir(parents=True, exist_ok=True)
-            await communicate.save(str(save_path))
-        except _RETRYABLE_EXCEPTIONS as exc:
-            last_error = exc
-            # 无论是否继续重试都清理半成品文件，避免留下空/截断的 mp3。
-            _discard_partial_audio(save_path)
-            if attempt < total_attempts:
-                delay = _retry_delay(attempt)
-                logger.warning(
-                    "TTS 合成第 %d/%d 次尝试失败（%s），%.1fs 后重试",
-                    attempt,
-                    total_attempts,
-                    exc,
-                    delay,
-                )
-                await sleep(delay)
-                continue
-            logger.error(
-                "TTS 合成在 %d 次尝试后仍失败：%s", total_attempts, exc
-            )
-        except OSError as exc:
-            # 走到这里的只剩磁盘/权限等本地错误：与网络无关，重试无意义，
-            # 直接失败。（TimeoutError / ConnectionError 属于 OSError 子类，
-            # 已由上面的分支先行捕获。）
-            raise OSError(f"音频文件保存失败 '{save_path}': {exc}") from exc
-        else:
-            if attempt > 1:
-                logger.info("TTS 合成在第 %d 次尝试成功", attempt)
-            return True
-
-    raise EdgeTTSException(
-        f"TTS 合成失败（已重试 {total_attempts - 1} 次）: {last_error}"
+    words = await _synthesize(
+        text, save_path, voice_name, speech_rate, max_retries, with_words=False
     )
+    return words is not None
+
+
+async def text_to_mp3_with_words(
+    text: str,
+    save_path: Path,
+    voice_name: str = "zh-CN-XiaoxiaoNeural",
+    speech_rate: str = "+0%",
+    max_retries: int = DEFAULT_MAX_RETRIES,
+) -> list[dict[str, Any]]:
+    """合成 MP3 并返回逐词时间戳（用于试听逐词跟随）。
+
+    与 :func:`text_to_mp3` 共用同一套校验与重试策略，区别在于以
+    ``boundary="WordBoundary"`` 流式合成，边落盘边收集词边界；重试时
+    会连同半成品音频一起丢弃该次已收集的时间戳，避免音频与时间轴错位。
+
+    Args:
+        text: 待合成文本；空白文本直接返回空列表。
+        save_path: MP3 文件的保存路径。
+        voice_name: 语音名称，如 'zh-CN-XiaoxiaoNeural'。
+        speech_rate: 语速调整，格式为 '+0%'。
+        max_retries: 首次尝试失败后额外重试的次数。
+
+    Returns:
+        词边界列表 ``[{"text", "offset_ms", "duration_ms"}]``；服务未返回
+        词边界时为空列表（前端据此降级）。
+
+    Raises:
+        ValueError: 当语速格式非法时。
+        EdgeTTSException: 重试耗尽后仍失败。
+        OSError: 音频文件无法写入时（不重试）。
+    """
+    words = await _synthesize(
+        text, save_path, voice_name, speech_rate, max_retries, with_words=True
+    )
+    return words or []

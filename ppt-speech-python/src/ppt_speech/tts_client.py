@@ -8,10 +8,12 @@ from ppt_speech.core.tts_client import (
     get_voices_list,
     normalize_voice_name,
     text_to_mp3,
+    text_to_mp3_with_words,
 )
 
 __all__ = [
     "normalize_voice_name",
     "text_to_mp3",
+    "text_to_mp3_with_words",
     "get_voices_list",
 ]

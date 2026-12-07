@@ -37,6 +37,22 @@ export interface ApiError {
   detail: string;
 }
 
+/** 试听合成返回的逐词时间戳，时间单位均为毫秒。 */
+export interface PreviewWord {
+  text: string;
+  offset_ms: number;
+  duration_ms: number;
+}
+
+/** `POST /api/v1/voices/preview` 的响应：音频 Base64 + 词时间轴。 */
+export interface VoicePreviewResponse {
+  content_type: string;
+  audio_base64: string;
+  duration_ms: number;
+  boundary: "word" | "none";
+  words: PreviewWord[];
+}
+
 /**
  * 声音列表筛选条件。
  *

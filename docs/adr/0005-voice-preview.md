@@ -29,3 +29,17 @@
 - 试听沿用无登录模型，500 字符上限限制单次成本；公开部署如需更严格配额，应在网关层增加限流。
 - 新增跨端契约必须同步 API 文档、后端测试和前端测试。
 - 外部 Edge TTS 网络波动仍可能返回 `502 tts_unavailable`，与现有语音列表的可用性约束一致。
+
+## 后续演进（2026-12-07）：响应改为音频 + 词时间戳
+
+**背景**：前端最初按 `currentTime / duration` 等比映射字符位置做高亮，属于估算，句中后段会累积偏移，且无法做到逐词（英文按单词、中文按词）。
+
+**变更**：`POST /api/v1/voices/preview` 的响应从裸 MP3 改为 JSON：
+
+- `audio_base64`：MP3 的 Base64，前端解码为 Blob 播放；
+- `words[]`：`{text, offset_ms, duration_ms}`，来自 `edge-tts` 的 `WordBoundary` 事件（`Communicate(..., boundary="WordBoundary")`，默认的 `SentenceBoundary` 不返回词级信息）；
+- `boundary`：`word` / `none`，后者表示服务未返回词边界，前端降级为字符比例。
+
+**取舍**：Base64 使响应体积增加约 33%，换来单请求原子性（音频与时间轴必然同源）以及无需临时文件 TTL、清理任务与 Range 请求支持；500 字符上限下体积仍在数百 KB~1.5MB 量级。已排除响应头传词表（超 header 限制）、`multipart/form-data` 响应（手写 boundary 拼装）与两段式 URL（多一次往返且引入临时文件生命周期）。
+
+**影响**：原「一次性 MP3」结论由本节取代；临时文件仍然创建但仅用于合成落盘，响应构造后立即删除。

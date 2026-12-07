@@ -16,7 +16,7 @@
 | GET | `/api/v1/tasks/progress` | 多任务 SSE 实时进度流（`ids` 过滤） | 200 |
 | GET | `/api/v1/health` | 健康检查 | 200 |
 | GET | `/api/v1/voices` | 列出 Edge TTS 可用语音 | 200 |
-| POST | `/api/v1/voices/preview` | 合成短文本并返回试听 MP3 | 200 |
+| POST | `/api/v1/voices/preview` | 合成短文本并返回试听音频与词时间戳 | 200 |
 
 ---
 
@@ -193,7 +193,8 @@ SSE 实时进度流。`Content-Type: text/event-stream`。
 
 ## POST /api/v1/voices/preview
 
-使用指定语音与语速合成短文本，直接返回试听 MP3；不创建任务、不写 Redis、不进入任务历史。
+使用指定语音与语速合成短文本，返回 Base64 音频与逐词时间戳（用于试听逐词高亮）；
+不创建任务、不写 Redis、不进入任务历史。
 
 **请求**：`multipart/form-data`
 
@@ -203,11 +204,32 @@ SSE 实时进度流。`Content-Type: text/event-stream`。
 | `voice_name` | string | 否 | `zh-CN-XiaoxiaoNeural` | Edge TTS 语音名称，校验规则同创建任务 |
 | `speech_rate` | string | 否 | `+0%` | 语速，格式 `[+-]数字%` |
 
-**成功响应** `200`：
+**成功响应** `200 application/json`（`Cache-Control: no-store`）：
 
-- `Content-Type: audio/mpeg`，响应体为 MP3 二进制。
-- `Cache-Control: no-store`。
-- 临时音频在响应完成后删除，客户端可直接将 Blob 交给 `Audio` 播放，无需下载或轮询任务。
+```json
+{
+  "content_type": "audio/mpeg",
+  "audio_base64": "SUQzBAAAAAAAI1RTU0UAAAA...",
+  "duration_ms": 660,
+  "boundary": "word",
+  "words": [
+    { "text": "生活", "offset_ms": 0, "duration_ms": 320 },
+    { "text": "海洋", "offset_ms": 320, "duration_ms": 340 }
+  ]
+}
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| `content_type` | 音频 MIME 类型，固定 `audio/mpeg` |
+| `audio_base64` | MP3 的 Base64（不带 data URL 前缀） |
+| `duration_ms` | 末词 `offset_ms + duration_ms`；无词边界时为 0，由前端按音频时长降级 |
+| `boundary` | `word` 表示含词边界；`none` 表示服务未返回词边界 |
+| `words[].text` | 词单元，中文为词/短语，英文为单词，可能不含标点 |
+| `words[].offset_ms` | 词起始时间（相对音频起点，毫秒，已由 100ns ticks 换算） |
+| `words[].duration_ms` | 词持续时间（毫秒） |
+
+临时 MP3 在响应构造完成后即删除；客户端解码 Base64 后交给 `Audio` 播放。
 
 **错误**：
 

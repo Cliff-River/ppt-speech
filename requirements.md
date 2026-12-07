@@ -1,6 +1,6 @@
 # 试听逐词跟随改造方案（WordBoundary 精准高亮）
 
-- 状态：待实施
+- 状态：已实施（2026-12-07）
 - 关联：`docs/adr/0005-voice-preview.md`、`ppt-speech-python/docs/api.md`、`docs/spec.md`
 - 目标页面：`/new`（新建任务页）语音试听面板
 

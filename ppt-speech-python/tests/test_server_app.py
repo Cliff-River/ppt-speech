@@ -261,35 +261,65 @@ class TestServerApp(unittest.TestCase):
     # ------------------------------------------------------------------
 
     def test_voice_preview_success(self) -> None:
-        preview_path: Path | None = None
+        import base64
 
-        def write_audio(text, save_path, voice_name, speech_rate):
+        preview_path: Path | None = None
+        words = [
+            {"text": "生活", "offset_ms": 0, "duration_ms": 320},
+            {"text": "海洋", "offset_ms": 320, "duration_ms": 340},
+        ]
+
+        def synthesize(text, save_path, voice_name, speech_rate):
             nonlocal preview_path
             preview_path = save_path
             save_path.parent.mkdir(parents=True, exist_ok=True)
             save_path.write_bytes(b"fake mp3")
+            return words
 
         with patch(
-            "ppt_speech.tts_client.text_to_mp3",
-            new=AsyncMock(side_effect=write_audio),
-        ) as synthesize:
+            "ppt_speech.tts_client.text_to_mp3_with_words",
+            new=AsyncMock(side_effect=synthesize),
+        ) as synthesize_mock:
             with self._client() as client:
                 resp = client.post(
                     "/api/v1/voices/preview",
                     data={
-                        "text": "你好，世界",
+                        "text": "生活海洋",
                         "voice_name": "zh-CN-XiaoxiaoNeural",
                         "speech_rate": "-10%",
                     },
                 )
 
         self.assertEqual(resp.status_code, 200)
-        self.assertEqual(resp.content, b"fake mp3")
-        self.assertEqual(resp.headers["content-type"], "audio/mpeg")
         self.assertEqual(resp.headers["cache-control"], "no-store")
-        synthesize.assert_awaited_once()
+        payload = resp.json()
+        self.assertEqual(payload["content_type"], "audio/mpeg")
+        self.assertEqual(base64.b64decode(payload["audio_base64"]), b"fake mp3")
+        self.assertEqual(payload["duration_ms"], 660)
+        self.assertEqual(payload["boundary"], "word")
+        self.assertEqual(payload["words"], words)
+        synthesize_mock.assert_awaited_once()
         self.assertIsNotNone(preview_path)
         self.assertFalse(preview_path.exists())
+
+    def test_voice_preview_without_word_boundary(self) -> None:
+        def synthesize(text, save_path, voice_name, speech_rate):
+            save_path.parent.mkdir(parents=True, exist_ok=True)
+            save_path.write_bytes(b"fake mp3")
+            return []
+
+        with patch(
+            "ppt_speech.tts_client.text_to_mp3_with_words",
+            new=AsyncMock(side_effect=synthesize),
+        ):
+            with self._client() as client:
+                resp = client.post("/api/v1/voices/preview", data={"text": "你好"})
+
+        self.assertEqual(resp.status_code, 200)
+        payload = resp.json()
+        self.assertEqual(payload["boundary"], "none")
+        self.assertEqual(payload["words"], [])
+        self.assertEqual(payload["duration_ms"], 0)
 
     def test_voice_preview_empty_text(self) -> None:
         with self._client() as client:
@@ -325,7 +355,7 @@ class TestServerApp(unittest.TestCase):
         from edge_tts.exceptions import EdgeTTSException
 
         with patch(
-            "ppt_speech.tts_client.text_to_mp3",
+            "ppt_speech.tts_client.text_to_mp3_with_words",
             new=AsyncMock(side_effect=EdgeTTSException("boom")),
         ):
             with self._client() as client:
@@ -335,7 +365,7 @@ class TestServerApp(unittest.TestCase):
 
     def test_voice_preview_unexpected_error(self) -> None:
         with patch(
-            "ppt_speech.tts_client.text_to_mp3",
+            "ppt_speech.tts_client.text_to_mp3_with_words",
             new=AsyncMock(side_effect=RuntimeError("boom")),
         ):
             with self._client() as client:

@@ -37,6 +37,7 @@ from ppt_speech import (
     set_advance_after_time,
     speak_ppt_notes,
     text_to_mp3,
+    text_to_mp3_with_words,
 )
 from ppt_speech.audio import P14_NS, P_NS, _apply_autoplay_timing
 from ppt_speech.slide_transition import _clear_adv_tm, _set_adv_tm
@@ -570,6 +571,136 @@ class TestTextToMP3(unittest.IsolatedAsyncioTestCase):
         await text_to_mp3("测试", deep_path)
 
         self.assertTrue(deep_path.parent.exists())
+
+
+class TestTextToMP3WithWords(unittest.IsolatedAsyncioTestCase):
+    """text_to_mp3_with_words 词边界收集测试。"""
+
+    def setUp(self) -> None:
+        self.temp_dir = Path(tempfile.mkdtemp())
+
+    def tearDown(self) -> None:
+        if self.temp_dir.exists():
+            shutil.rmtree(self.temp_dir, ignore_errors=True)
+
+    @staticmethod
+    def _comm_with_chunks(chunks: list[dict]) -> MagicMock:
+        async def fake_stream():
+            for chunk in chunks:
+                yield chunk
+
+        comm = MagicMock()
+        comm.stream = fake_stream
+        return comm
+
+    @patch("ppt_speech.core.tts_client.Communicate")
+    async def test_returns_word_boundaries_in_ms(
+        self, mock_communicate_class: MagicMock
+    ) -> None:
+        """测试收集词边界并把 100ns ticks 换算为毫秒。"""
+        mock_communicate_class.return_value = self._comm_with_chunks(
+            [
+                {"type": "audio", "data": b"ID3"},
+                {
+                    "type": "WordBoundary",
+                    "offset": 0,
+                    "duration": 3_200_000,
+                    "text": "生活",
+                },
+                {"type": "audio", "data": b"rest"},
+                {
+                    "type": "WordBoundary",
+                    "offset": 3_200_000,
+                    "duration": 2_600_000,
+                    "text": "海洋",
+                },
+            ]
+        )
+        target = self.temp_dir / "preview.mp3"
+
+        words = await text_to_mp3_with_words(
+            "生活海洋", target, "zh-CN-XiaoxiaoNeural"
+        )
+
+        self.assertEqual(
+            words,
+            [
+                {"text": "生活", "offset_ms": 0, "duration_ms": 320},
+                {"text": "海洋", "offset_ms": 320, "duration_ms": 260},
+            ],
+        )
+        self.assertEqual(target.read_bytes(), b"ID3rest")
+        call_kwargs = mock_communicate_class.call_args[1]
+        self.assertEqual(call_kwargs["boundary"], "WordBoundary")
+
+    @patch("ppt_speech.core.tts_client.Communicate")
+    async def test_no_word_boundary_returns_empty_list(
+        self, mock_communicate_class: MagicMock
+    ) -> None:
+        """测试服务未返回词边界时返回空列表且仍落盘音频。"""
+        mock_communicate_class.return_value = self._comm_with_chunks(
+            [{"type": "audio", "data": b"ID3"}]
+        )
+        target = self.temp_dir / "preview.mp3"
+
+        words = await text_to_mp3_with_words("你好", target)
+
+        self.assertEqual(words, [])
+        self.assertEqual(target.read_bytes(), b"ID3")
+
+    async def test_empty_text_returns_empty_list(self) -> None:
+        """测试空白文本不发起合成。"""
+        with patch("ppt_speech.core.tts_client.Communicate") as mock_cls:
+            words = await text_to_mp3_with_words("   ", self.temp_dir / "x.mp3")
+        self.assertEqual(words, [])
+        mock_cls.assert_not_called()
+
+    async def test_invalid_rate_raises(self) -> None:
+        """测试非法语速抛出 ValueError。"""
+        with self.assertRaises(ValueError):
+            await text_to_mp3_with_words(
+                "测试", self.temp_dir / "x.mp3", speech_rate="1.0"
+            )
+
+    @patch("ppt_speech.core.tts_client.sleep", new=AsyncMock())
+    @patch("ppt_speech.core.tts_client.Communicate")
+    async def test_retry_discards_partial_words(
+        self, mock_communicate_class: MagicMock
+    ) -> None:
+        """测试重试成功后只保留最后一次的词表与音频。"""
+        failing = MagicMock()
+
+        async def failing_stream():
+            yield {"type": "audio", "data": b"bad"}
+            yield {
+                "type": "WordBoundary",
+                "offset": 0,
+                "duration": 100,
+                "text": "旧",
+            }
+            raise WebSocketError("boom")
+
+        failing.stream = failing_stream
+        success = self._comm_with_chunks(
+            [
+                {"type": "audio", "data": b"good"},
+                {
+                    "type": "WordBoundary",
+                    "offset": 10_000,
+                    "duration": 20_000,
+                    "text": "新",
+                },
+            ]
+        )
+        mock_communicate_class.side_effect = [failing, success]
+        target = self.temp_dir / "preview.mp3"
+
+        words = await text_to_mp3_with_words("新", target)
+
+        self.assertEqual(
+            words, [{"text": "新", "offset_ms": 1, "duration_ms": 2}]
+        )
+        self.assertEqual(target.read_bytes(), b"good")
 
 
 class TestApplyAutoplayTiming(unittest.TestCase):

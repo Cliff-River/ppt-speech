@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
   pause: vi.fn(),
   createObjectURL: vi.fn(),
   revokeObjectURL: vi.fn(),
+  addEventListener: vi.fn(),
+  removeEventListener: vi.fn(),
 }));
 
 vi.mock("@/lib/api/voice.api", () => ({ previewVoice: mocks.previewVoice }));
@@ -23,6 +25,8 @@ class MockAudio {
   onerror: (() => void) | null = null;
   play = mocks.play;
   pause = mocks.pause;
+  addEventListener = mocks.addEventListener;
+  removeEventListener = mocks.removeEventListener;
 
   get currentTime() {
     return mediaState.currentTime;
@@ -69,7 +73,12 @@ describe("VoicePreview", () => {
     });
     mocks.previewVoice.mockResolvedValue({
       ok: true,
-      data: new Blob(["mp3"], { type: "audio/mpeg" }),
+      data: {
+        blob: new Blob(["mp3"], { type: "audio/mpeg" }),
+        words: [],
+        durationMs: 0,
+        boundary: "none",
+      },
     });
     mocks.play.mockResolvedValue(undefined);
   });
@@ -96,17 +105,17 @@ describe("VoicePreview", () => {
     expect(await screen.findByRole("button", { name: "停止播放" })).toBeInTheDocument();
   });
 
-  it("播放中可停止并释放音频 URL", async () => {
+  it("播放中可停止，并保留缓存供重播", async () => {
     renderWithProviders(<VoicePreview voice={VOICE} speechRate="+0%" rateInvalid={false} />);
     fireEvent.click(screen.getByRole("button", { name: "试听" }));
     fireEvent.click(await screen.findByRole("button", { name: "停止播放" }));
 
     expect(mocks.pause).toHaveBeenCalledTimes(1);
-    expect(mocks.revokeObjectURL).toHaveBeenCalledWith("blob:preview");
+    expect(mocks.revokeObjectURL).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "试听" })).toBeInTheDocument();
   });
 
-  it("播放时文本框灰显，朗读光标随进度移动", async () => {
+  it("无词边界时降级为字符比例推进", async () => {
     renderWithProviders(<VoicePreview voice={VOICE} speechRate="+0%" rateInvalid={false} />);
     fireEvent.change(screen.getByLabelText("试听文本"), {
       target: { value: "一二三四五六七八九十" },
@@ -133,6 +142,56 @@ describe("VoicePreview", () => {
     expect(screen.getByRole("textbox", { name: "试听文本" })).toHaveValue(
       "一二三四五六七八九十",
     );
+  });
+
+  it("按词时间轴逐词高亮并保留标点", async () => {
+    const words = [
+      { text: "生活", offset_ms: 0, duration_ms: 300 },
+      { text: "就像", offset_ms: 300, duration_ms: 300 },
+      { text: "海洋", offset_ms: 600, duration_ms: 300 },
+    ];
+    mocks.previewVoice.mockResolvedValue({
+      ok: true,
+      data: {
+        blob: new Blob(["mp3"], { type: "audio/mpeg" }),
+        words,
+        durationMs: 900,
+        boundary: "word",
+      },
+    });
+    renderWithProviders(<VoicePreview voice={VOICE} speechRate="+0%" rateInvalid={false} />);
+    fireEvent.change(screen.getByLabelText("试听文本"), {
+      target: { value: "生活就像海洋，" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "试听" }));
+    await screen.findByRole("button", { name: "停止播放" });
+
+    const advanceTo = async (ms: number) => {
+      mediaState.currentTime = ms / 1000;
+      const frame = frames.pop();
+      await act(async () => {
+        frame?.(0);
+      });
+      return screen.getByTestId("preview-word-current").textContent;
+    };
+
+    expect(await advanceTo(0)).toBe("生活");
+    expect(await advanceTo(320)).toBe("就像");
+    expect(await advanceTo(650)).toBe("海洋");
+    // 词间标点保留，整段文本不丢字符
+    expect(screen.getByTestId("preview-karaoke").textContent).toBe("生活就像海洋，");
+  });
+
+  it("相同参数重复试听复用音频，不重复合成", async () => {
+    renderWithProviders(<VoicePreview voice={VOICE} speechRate="+0%" rateInvalid={false} />);
+    fireEvent.click(screen.getByRole("button", { name: "试听" }));
+    fireEvent.click(await screen.findByRole("button", { name: "停止播放" }));
+    fireEvent.click(screen.getByRole("button", { name: "试听" }));
+
+    await waitFor(() => expect(mocks.play).toHaveBeenCalledTimes(2));
+    expect(mocks.previewVoice).toHaveBeenCalledTimes(1);
+    expect(mocks.createObjectURL).toHaveBeenCalledTimes(1);
+    expect(await screen.findByRole("button", { name: "停止播放" })).toBeInTheDocument();
   });
 
   it("合成失败时显示后端错误", async () => {

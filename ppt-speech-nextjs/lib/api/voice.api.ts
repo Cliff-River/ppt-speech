@@ -6,7 +6,14 @@
  * `force: true` 绕过缓存。
  */
 
-import type { ApiError, ListVoicesResponse, Voice } from "@/lib/types/voice";
+import type {
+  ApiError,
+  ListVoicesResponse,
+  PreviewWord,
+  Voice,
+  VoicePreviewResponse,
+} from "@/lib/types/voice";
+import { base64ToBlob } from "@/lib/utils/voicePreview";
 import { API_BASE_URL, request } from "./api";
 
 const VOICES_ENDPOINT = "/api/v1/voices";
@@ -14,7 +21,16 @@ const VOICE_PREVIEW_ENDPOINT = "/api/v1/voices/preview";
 const VOICES_CACHE_TTL_MS = 5 * 60 * 1000;
 
 type FetchVoicesResult = { data: Voice[]; ok: true } | { error: ApiError; ok: false };
-type PreviewVoiceResult = { data: Blob; ok: true } | { error: ApiError; ok: false };
+
+/** 可直接播放的试听音频及其词时间轴。 */
+export interface PreviewSpeech {
+  blob: Blob;
+  words: PreviewWord[];
+  durationMs: number;
+  boundary: "word" | "none";
+}
+
+type PreviewVoiceResult = { data: PreviewSpeech; ok: true } | { error: ApiError; ok: false };
 
 interface PreviewVoiceParams {
   text: string;
@@ -83,7 +99,7 @@ export async function fetchVoices(
   }
 }
 
-/** 使用指定语音与语速合成短文本，返回可直接播放的 MP3 Blob。 */
+/** 使用指定语音与语速合成短文本，返回音频 Blob 与逐词时间轴。 */
 export async function previewVoice(
   params: PreviewVoiceParams,
   signal?: AbortSignal,
@@ -96,7 +112,7 @@ export async function previewVoice(
   try {
     const response = await fetch(`${API_BASE_URL}${VOICE_PREVIEW_ENDPOINT}`, {
       method: "POST",
-      headers: { Accept: "audio/mpeg" },
+      headers: { Accept: "application/json" },
       body: formData,
       signal,
     });
@@ -110,7 +126,17 @@ export async function previewVoice(
         },
       };
     }
-    return { ok: true, data: await response.blob() };
+
+    const body = (await response.json()) as VoicePreviewResponse;
+    return {
+      ok: true,
+      data: {
+        blob: base64ToBlob(body.audio_base64, body.content_type || "audio/mpeg"),
+        words: body.words ?? [],
+        durationMs: body.duration_ms ?? 0,
+        boundary: body.boundary === "word" ? "word" : "none",
+      },
+    };
   } catch (err) {
     return {
       ok: false,

@@ -283,27 +283,64 @@ describe("voice.api.ts", () => {
       speechRate: "-10%",
     };
 
-    it("posts form data and returns the MP3 blob", async () => {
-      const blob = new Blob(["mp3"], { type: "audio/mpeg" });
+    it("posts form data and decodes audio with word timings", async () => {
       const controller = new AbortController();
+      const payload = {
+        content_type: "audio/mpeg",
+        audio_base64: btoa("mp3"),
+        duration_ms: 660,
+        boundary: "word",
+        words: [
+          { text: "生活", offset_ms: 0, duration_ms: 320 },
+          { text: "海洋", offset_ms: 320, duration_ms: 340 },
+        ],
+      };
       const fetchMock = vi.fn().mockResolvedValue({
         ok: true,
-        blob: vi.fn().mockResolvedValue(blob),
+        json: vi.fn().mockResolvedValue(payload),
       });
       vi.stubGlobal("fetch", fetchMock);
 
       const result = await previewVoice(params, controller.signal);
 
-      expect(result).toEqual({ ok: true, data: blob });
+      expect(result.ok).toBe(true);
+      if (!result.ok) throw new Error("unreachable");
+      expect(result.data.blob.type).toBe("audio/mpeg");
+      expect(result.data.words).toEqual(payload.words);
+      expect(result.data.durationMs).toBe(660);
+      expect(result.data.boundary).toBe("word");
+
       const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
       expect(url).toBe("/api/v1/voices/preview");
       expect(init.method).toBe("POST");
-      expect(init.headers).toEqual({ Accept: "audio/mpeg" });
+      expect(init.headers).toEqual({ Accept: "application/json" });
       expect(init.signal).toBe(controller.signal);
       const body = init.body as FormData;
       expect(body.get("text")).toBe("你好");
       expect(body.get("voice_name")).toBe(params.voiceName);
       expect(body.get("speech_rate")).toBe(params.speechRate);
+    });
+
+    it("normalizes a missing word boundary to none", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue({
+          ok: true,
+          json: vi.fn().mockResolvedValue({
+            audio_base64: btoa("mp3"),
+            duration_ms: 0,
+            boundary: "sentence",
+          }),
+        }),
+      );
+
+      const result = await previewVoice(params);
+
+      expect(result.ok).toBe(true);
+      if (!result.ok) throw new Error("unreachable");
+      expect(result.data.boundary).toBe("none");
+      expect(result.data.words).toEqual([]);
+      expect(result.data.blob.type).toBe("audio/mpeg");
     });
 
     it("returns a structured backend error", async () => {

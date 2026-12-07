@@ -7,7 +7,7 @@
 - ``GET /api/v1/tasks/{task_id}``：任务状态 JSON。
 - ``GET /api/v1/tasks/{task_id}/result``：下载处理结果 pptx。
 - ``GET /api/v1/health``：健康检查（含 Redis 连通性）。
-- ``POST /api/v1/voices/preview``：短文本试听，返回一次性 MP3。
+- ``POST /api/v1/voices/preview``：短文本试听，返回 Base64 音频与逐词时间戳。
 
 生命周期（lifespan）启动时校验 Redis 可用（fail-fast），构建
 :class:`TaskManager` 并启动磁盘清理协程；关闭时取消清理协程并释放 Redis。
@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator, Optional
@@ -25,7 +26,6 @@ from fastapi import Depends, FastAPI, File, Form, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from redis.asyncio import Redis
-from starlette.background import BackgroundTask
 
 from ppt_speech.core.config import validate_voice_name
 from ppt_speech.server import redis_client
@@ -201,11 +201,15 @@ async def preview_voice(
     voice_name: str = Form("zh-CN-XiaoxiaoNeural"),
     speech_rate: str = Form("+0%"),
     config: ServerConfig = Depends(get_config),
-) -> JSONResponse | FileResponse:
-    """合成短文本并返回 MP3，响应发送完成后删除临时文件。"""
+) -> JSONResponse:
+    """合成短文本，返回 Base64 音频与逐词时间戳。
+
+    一次响应同时携带音频与时间轴，前端无需二次请求即可做逐词高亮；
+    临时 MP3 在响应构造完成后即删除，不落地持久化。
+    """
     from edge_tts.exceptions import EdgeTTSException
 
-    from ppt_speech.tts_client import text_to_mp3
+    from ppt_speech.tts_client import text_to_mp3_with_words
 
     preview_text = text.strip()
     if not preview_text:
@@ -220,22 +224,34 @@ async def preview_voice(
 
     preview_path = config.work_dir / "previews" / f"{uuid4().hex}.mp3"
     try:
-        await text_to_mp3(preview_text, preview_path, voice_name, speech_rate)
+        words = await text_to_mp3_with_words(
+            preview_text, preview_path, voice_name, speech_rate
+        )
+        audio_bytes = preview_path.read_bytes()
     except ValueError as exc:
-        _discard_preview(preview_path)
         return _error(422, "invalid_config", str(exc))
     except EdgeTTSException as exc:
-        _discard_preview(preview_path)
         return _error(502, "tts_unavailable", str(exc))
     except Exception as exc:
-        _discard_preview(preview_path)
         return _error(500, "preview_failed", str(exc))
+    finally:
+        _discard_preview(preview_path)
 
-    return FileResponse(
-        path=str(preview_path),
-        media_type="audio/mpeg",
+    duration_ms = 0
+    if words:
+        last = words[-1]
+        duration_ms = int(last["offset_ms"]) + int(last["duration_ms"])
+
+    return JSONResponse(
+        status_code=200,
+        content={
+            "content_type": "audio/mpeg",
+            "audio_base64": base64.b64encode(audio_bytes).decode("ascii"),
+            "duration_ms": duration_ms,
+            "boundary": "word" if words else "none",
+            "words": words,
+        },
         headers={"Cache-Control": "no-store"},
-        background=BackgroundTask(_discard_preview, preview_path),
     )
 
 

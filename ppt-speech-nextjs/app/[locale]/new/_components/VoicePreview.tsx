@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button, Label, Spinner, TextArea, TextField } from "@heroui/react";
 import { Play, Square, Volume2 } from "lucide-react";
 import { previewVoice } from "@/lib/api/voice.api";
-import type { Voice } from "@/lib/types/voice";
+import type { PreviewWord, Voice } from "@/lib/types/voice";
 import {
+  buildPreviewSegments,
   getDefaultVoicePreviewText,
+  type PreviewSegment,
   VOICE_PREVIEW_MAX_LENGTH,
 } from "@/lib/utils/voicePreview";
 
@@ -17,6 +19,28 @@ interface VoicePreviewProps {
   rateInvalid: boolean;
 }
 
+interface CachedSpeech {
+  /** 合成参数指纹：文本、语音或语速变化即失效。 */
+  key: string;
+  url: string;
+  words: PreviewWord[];
+  durationMs: number;
+}
+
+interface ActiveSpeech {
+  text: string;
+  /** 词片段映射；`null` 表示无词边界，走字符比例降级。 */
+  segments: PreviewSegment[] | null;
+}
+
+const CARET = (
+  <span
+    data-testid="preview-caret"
+    aria-hidden="true"
+    className="mx-px inline-block h-4 w-0.5 animate-pulse rounded-full bg-primary align-middle motion-reduce:animate-none"
+  />
+);
+
 export default function VoicePreview({ voice, speechRate, rateInvalid }: VoicePreviewProps) {
   const t = useTranslations("voice.preview");
   const locale = useLocale();
@@ -25,13 +49,17 @@ export default function VoicePreview({ voice, speechRate, rateInvalid }: VoicePr
   );
   const [loading, setLoading] = useState(false);
   const [playing, setPlaying] = useState(false);
-  /** 已朗读的字符数，按音频播放进度换算，用于移动朗读光标。 */
-  const [spokenLength, setSpokenLength] = useState(0);
+  /** 当前朗读词的下标，`-1` 表示尚未开始。 */
+  const [spokenIndex, setSpokenIndex] = useState(-1);
+  /** 无词边界时按字符比例推进的已读长度。 */
+  const [fallbackLength, setFallbackLength] = useState(0);
+  const [activeSpeech, setActiveSpeech] = useState<ActiveSpeech | null>(null);
   const [error, setError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const objectUrlRef = useRef<string | null>(null);
+  const cacheRef = useRef<CachedSpeech | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const frameRef = useRef<number | null>(null);
+  const wordIndexRef = useRef(-1);
 
   const stopFrameLoop = useCallback(() => {
     if (frameRef.current !== null) {
@@ -44,36 +72,141 @@ export default function VoicePreview({ voice, speechRate, rateInvalid }: VoicePr
     stopFrameLoop();
     audioRef.current?.pause();
     audioRef.current = null;
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current);
-      objectUrlRef.current = null;
+  }, [stopFrameLoop]);
+
+  const releaseCache = useCallback(() => {
+    if (cacheRef.current) {
+      URL.revokeObjectURL(cacheRef.current.url);
+      cacheRef.current = null;
     }
+  }, []);
+
+  const resetCursor = useCallback(() => {
+    stopFrameLoop();
+    wordIndexRef.current = -1;
+    setSpokenIndex(-1);
+    setFallbackLength(0);
   }, [stopFrameLoop]);
 
   useEffect(
     () => () => {
       abortRef.current?.abort();
       stopPlayback();
+      releaseCache();
     },
-    [stopPlayback],
+    [releaseCache, stopPlayback],
+  );
+
+  /** 播放一段已合成的音频，按词时间轴推进高亮。 */
+  const playSpeech = useCallback(
+    async (speech: CachedSpeech, previewText: string) => {
+      const audio = new Audio(speech.url);
+      audioRef.current = audio;
+      const segments = buildPreviewSegments(previewText, speech.words);
+      const total = previewText.length;
+
+      wordIndexRef.current = -1;
+      setSpokenIndex(-1);
+      setFallbackLength(0);
+      setActiveSpeech({ text: previewText, segments });
+
+      /** 按当前媒体时间推进高亮；词索引不变时不触发重渲染。 */
+      const sync = () => {
+        const media = audioRef.current;
+        if (!media) return;
+        const positionMs = media.currentTime * 1000;
+
+        if (segments) {
+          // 单调指针：只在跨过某个词的 offset 时更新状态。
+          let next = wordIndexRef.current;
+          while (
+            next + 1 < speech.words.length &&
+            speech.words[next + 1].offset_ms <= positionMs
+          ) {
+            next += 1;
+          }
+          if (next !== wordIndexRef.current) {
+            wordIndexRef.current = next;
+            setSpokenIndex(next);
+          }
+        } else {
+          const duration =
+            Number.isFinite(media.duration) && media.duration > 0
+              ? media.duration
+              : speech.durationMs / 1000;
+          if (duration > 0) {
+            const ratio = Math.min(1, Math.max(0, media.currentTime / duration));
+            setFallbackLength(Math.min(total, Math.floor(ratio * total)));
+          }
+        }
+      };
+
+      const tick = () => {
+        sync();
+        frameRef.current = requestAnimationFrame(tick);
+      };
+
+      // rAF 提供逐帧平滑，timeupdate 兜底：标签页不可见时 rAF 会被节流，
+      // 而媒体时间更新仍按播放进度触发，保证高亮不会停在原地。
+      audio.addEventListener("timeupdate", sync);
+
+      audio.onended = () => {
+        audio.removeEventListener("timeupdate", sync);
+        resetCursor();
+        setPlaying(false);
+        setActiveSpeech(null);
+      };
+      audio.onerror = () => {
+        audio.removeEventListener("timeupdate", sync);
+        stopPlayback();
+        resetCursor();
+        setPlaying(false);
+        setActiveSpeech(null);
+        setError(t("playFailed"));
+      };
+
+      try {
+        await audio.play();
+        setPlaying(true);
+        sync();
+        frameRef.current = requestAnimationFrame(tick);
+      } catch {
+        audio.removeEventListener("timeupdate", sync);
+        stopPlayback();
+        resetCursor();
+        setActiveSpeech(null);
+        setError(t("playFailed"));
+      }
+    },
+    [resetCursor, stopPlayback, t],
   );
 
   const handlePreview = async () => {
     if (playing) {
       stopPlayback();
+      resetCursor();
       setPlaying(false);
-      setSpokenLength(0);
+      setActiveSpeech(null);
       return;
     }
     if (!voice || !text.trim() || rateInvalid || loading) return;
 
+    const previewText = text.trim();
+    const key = `${voice.ShortName}|${speechRate}|${previewText}`;
+    const cached = cacheRef.current;
+    setError(null);
+
+    if (cached && cached.key === key) {
+      // 同一条试听直接复用音频与词表，不重复合成。
+      await playSpeech(cached, previewText);
+      return;
+    }
+
     const controller = new AbortController();
     abortRef.current = controller;
     stopPlayback();
-    setError(null);
     setLoading(true);
 
-    const previewText = text.trim();
     const result = await previewVoice(
       { text: previewText, voiceName: voice.ShortName, speechRate },
       controller.signal,
@@ -86,60 +219,35 @@ export default function VoicePreview({ voice, speechRate, rateInvalid }: VoicePr
       return;
     }
 
-    const objectUrl = URL.createObjectURL(result.data);
-    const audio = new Audio(objectUrl);
-    objectUrlRef.current = objectUrl;
-    audioRef.current = audio;
-
-    // MP3 没有词级时间戳，按播放进度等比映射字符数，得到平滑移动的朗读光标。
-    const trackProgress = () => {
-      const media = audioRef.current;
-      if (!media) return;
-      const duration = Number.isFinite(media.duration) ? media.duration : 0;
-      if (duration > 0) {
-        const ratio = Math.min(1, Math.max(0, media.currentTime / duration));
-        setSpokenLength(
-          Math.min(previewText.length, Math.floor(ratio * previewText.length)),
-        );
-      }
-      frameRef.current = requestAnimationFrame(trackProgress);
+    releaseCache();
+    const speech: CachedSpeech = {
+      key,
+      url: URL.createObjectURL(result.data.blob),
+      words: result.data.words,
+      durationMs: result.data.durationMs,
     };
-
-    audio.onended = () => {
-      if (controller.signal.aborted) return;
-      stopFrameLoop();
-      setPlaying(false);
-      setSpokenLength(0);
-    };
-    audio.onerror = () => {
-      if (controller.signal.aborted) return;
-      stopPlayback();
-      setPlaying(false);
-      setSpokenLength(0);
-      setError(t("playFailed"));
-    };
-
-    try {
-      await audio.play();
-      if (!controller.signal.aborted) {
-        setPlaying(true);
-        setSpokenLength(0);
-        frameRef.current = requestAnimationFrame(trackProgress);
-      }
-    } catch {
-      if (!controller.signal.aborted) {
-        stopPlayback();
-        setError(t("playFailed"));
-      }
-    } finally {
-      if (!controller.signal.aborted) setLoading(false);
-    }
+    cacheRef.current = speech;
+    setLoading(false);
+    await playSpeech(speech, previewText);
   };
 
-  const spokenText = text.trim();
-  const spoken = spokenText.slice(0, spokenLength);
-  const current = spokenText.slice(spokenLength, spokenLength + 1);
-  const pending = spokenText.slice(spokenLength + 1);
+  const activeSegments = activeSpeech?.segments ?? null;
+  const spokenText = activeSpeech?.text ?? text.trim();
+
+  // 非词片段归属它前面最近的词，用于决定已读/未读配色。
+  const segmentOwners = useMemo(
+    () =>
+      (activeSegments ?? []).reduce<number[]>((owners, segment) => {
+        const previous = owners.length > 0 ? owners[owners.length - 1] : -1;
+        owners.push(segment.wordIndex === null ? previous : segment.wordIndex);
+        return owners;
+      }, []),
+    [activeSegments],
+  );
+
+  const fallbackSpoken = spokenText.slice(0, fallbackLength);
+  const fallbackCurrent = spokenText.slice(fallbackLength, fallbackLength + 1);
+  const fallbackPending = spokenText.slice(fallbackLength + 1);
 
   return (
     <div className="space-y-3">
@@ -154,22 +262,64 @@ export default function VoicePreview({ voice, speechRate, rateInvalid }: VoicePr
       </div>
 
       {playing ? (
-        // 播放中：文本框灰显为只读面板，已朗读文字变浅，光标跟随当前字移动。
+        // 播放中：文本框灰显为只读面板，高亮随词时间轴前进。
         <div className="space-y-1.5">
           <span className="text-sm font-medium text-foreground">{t("textLabel")}</span>
           <div
             data-testid="preview-karaoke"
+            data-spoken-index={spokenIndex}
             aria-label={t("textLabel")}
             className="min-h-24 w-full whitespace-pre-wrap break-words rounded-lg border border-default-200 bg-default-100 p-3 text-sm leading-6 text-default-400"
           >
-            <span data-testid="preview-spoken">{spoken}</span>
-            <span
-              data-testid="preview-caret"
-              aria-hidden="true"
-              className="mx-px inline-block h-4 w-0.5 animate-pulse rounded-full bg-primary align-middle"
-            />
-            <span className="rounded bg-primary/20 text-foreground">{current}</span>
-            <span className="text-foreground">{pending}</span>
+            {activeSegments ? (
+              <>
+                {spokenIndex === -1 ? CARET : null}
+                {activeSegments.map((segment, index) => {
+                  const isCurrent =
+                    segment.wordIndex !== null && segment.wordIndex === spokenIndex;
+                  const isRead =
+                    segment.wordIndex === null
+                      ? segmentOwners[index] < spokenIndex
+                      : segment.wordIndex < spokenIndex;
+                  if (isCurrent) {
+                    return (
+                      <span
+                        key={index}
+                        data-testid="preview-word-current"
+                        className="rounded bg-primary/20 px-0.5 text-foreground"
+                      >
+                        {CARET}
+                        {segment.text}
+                      </span>
+                    );
+                  }
+                  return (
+                    <span
+                      key={index}
+                      data-testid={segment.wordIndex === null ? undefined : "preview-word"}
+                      className={
+                        isRead
+                          ? "text-default-400"
+                          : segment.wordIndex === null
+                            ? undefined
+                            : "text-foreground"
+                      }
+                    >
+                      {segment.text}
+                    </span>
+                  );
+                })}
+              </>
+            ) : (
+              <>
+                <span data-testid="preview-spoken">{fallbackSpoken}</span>
+                {CARET}
+                <span className="rounded bg-primary/20 text-foreground">
+                  {fallbackCurrent}
+                </span>
+                <span className="text-foreground">{fallbackPending}</span>
+              </>
+            )}
           </div>
         </div>
       ) : (
