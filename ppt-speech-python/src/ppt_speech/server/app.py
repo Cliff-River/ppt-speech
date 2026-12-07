@@ -7,6 +7,7 @@
 - ``GET /api/v1/tasks/{task_id}``：任务状态 JSON。
 - ``GET /api/v1/tasks/{task_id}/result``：下载处理结果 pptx。
 - ``GET /api/v1/health``：健康检查（含 Redis 连通性）。
+- ``POST /api/v1/voices/preview``：短文本试听，返回一次性 MP3。
 
 生命周期（lifespan）启动时校验 Redis 可用（fail-fast），构建
 :class:`TaskManager` 并启动磁盘清理协程；关闭时取消清理协程并释放 Redis。
@@ -18,12 +19,15 @@ import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator, Optional
+from uuid import uuid4
 
 from fastapi import Depends, FastAPI, File, Form, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from redis.asyncio import Redis
+from starlette.background import BackgroundTask
 
+from ppt_speech.core.config import validate_voice_name
 from ppt_speech.server import redis_client
 from ppt_speech.server.cleanup import cleanup_loop
 from ppt_speech.server.config import ServerConfig
@@ -35,6 +39,9 @@ from ppt_speech.server.tasks import TaskManager
 _PPTX_MEDIA_TYPE = (
     "application/vnd.openxmlformats-officedocument.presentationml.presentation"
 )
+
+# 试听文本上限，避免无任务形态的合成接口被用于生成超长音频。
+_PREVIEW_TEXT_MAX_LENGTH = 500
 
 # SSE 响应头：禁用缓存与代理缓冲，保障流式实时性（单/多任务流共用）。
 _SSE_HEADERS = {
@@ -140,6 +147,14 @@ def _error(status_code: int, code: str, detail: str) -> JSONResponse:
     )
 
 
+def _discard_preview(path: Path) -> None:
+    """清理试听失败时可能残留的临时音频。"""
+    try:
+        path.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
 # ---------------------------------------------------------------------------
 # 路由
 # ---------------------------------------------------------------------------
@@ -178,6 +193,50 @@ async def list_voices() -> JSONResponse:
         return _error(500, "voices_failed", str(exc))
 
     return JSONResponse(status_code=200, content={"voices": voices})
+
+
+@app.post("/api/v1/voices/preview", response_model=None)
+async def preview_voice(
+    text: str = Form(""),
+    voice_name: str = Form("zh-CN-XiaoxiaoNeural"),
+    speech_rate: str = Form("+0%"),
+    config: ServerConfig = Depends(get_config),
+) -> JSONResponse | FileResponse:
+    """合成短文本并返回 MP3，响应发送完成后删除临时文件。"""
+    from edge_tts.exceptions import EdgeTTSException
+
+    from ppt_speech.tts_client import text_to_mp3
+
+    preview_text = text.strip()
+    if not preview_text:
+        return _error(400, "empty_text", "试听文本不能为空")
+    if len(preview_text) > _PREVIEW_TEXT_MAX_LENGTH:
+        return _error(422, "text_too_long", "试听文本不能超过 500 个字符")
+
+    try:
+        validate_voice_name(voice_name)
+    except ValueError as exc:
+        return _error(422, "invalid_config", str(exc))
+
+    preview_path = config.work_dir / "previews" / f"{uuid4().hex}.mp3"
+    try:
+        await text_to_mp3(preview_text, preview_path, voice_name, speech_rate)
+    except ValueError as exc:
+        _discard_preview(preview_path)
+        return _error(422, "invalid_config", str(exc))
+    except EdgeTTSException as exc:
+        _discard_preview(preview_path)
+        return _error(502, "tts_unavailable", str(exc))
+    except Exception as exc:
+        _discard_preview(preview_path)
+        return _error(500, "preview_failed", str(exc))
+
+    return FileResponse(
+        path=str(preview_path),
+        media_type="audio/mpeg",
+        headers={"Cache-Control": "no-store"},
+        background=BackgroundTask(_discard_preview, preview_path),
+    )
 
 
 @app.post("/api/v1/tasks", response_model=None)

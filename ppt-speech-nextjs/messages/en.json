@@ -65,7 +65,21 @@
     "defaultLabel": "Default",
     "loading": "Loading…",
     "selectPlaceholder": "Select a voice for narration",
-    "multilingualBadge": "Multilingual"
+    "multilingualBadge": "Multilingual",
+    "preview": {
+      "title": "Voice preview",
+      "description": "Enter text to hear it with the selected voice and speech rate",
+      "textLabel": "Preview text",
+      "placeholder": "Enter text to preview",
+      "currentVoice": "Selected voice: {name}",
+      "noVoice": "Select a voice first",
+      "play": "Play preview",
+      "loading": "Generating preview audio…",
+      "playing": "Playing…",
+      "stop": "Stop playback",
+      "failed": "Preview failed. Please try again.",
+      "playFailed": "The audio could not be played. Please try again."
+    }
   },
   "upload": {
     "section": "Upload",

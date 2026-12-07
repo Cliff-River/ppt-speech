@@ -15,6 +15,8 @@
 | GET | `/api/v1/tasks` | 列出任务（支持 `ids` 过滤） | 200 |
 | GET | `/api/v1/tasks/progress` | 多任务 SSE 实时进度流（`ids` 过滤） | 200 |
 | GET | `/api/v1/health` | 健康检查 | 200 |
+| GET | `/api/v1/voices` | 列出 Edge TTS 可用语音 | 200 |
+| POST | `/api/v1/voices/preview` | 合成短文本并返回试听 MP3 | 200 |
 
 ---
 
@@ -188,3 +190,31 @@ SSE 实时进度流。`Content-Type: text/event-stream`。
   - 前端以该字段为准筛选多语言音色；旧数据缺字段时回退到 `ShortName` 命名匹配。
 - `502` `{"tts_unavailable":"Edge TTS 服务不可用"}`
 - `500` `{"voices_failed":"获取语音列表失败"}`
+
+## POST /api/v1/voices/preview
+
+使用指定语音与语速合成短文本，直接返回试听 MP3；不创建任务、不写 Redis、不进入任务历史。
+
+**请求**：`multipart/form-data`
+
+| 字段 | 类型 | 必填 | 默认 | 说明 |
+| --- | --- | --- | --- | --- |
+| `text` | string | 是 | — | 去除首尾空白后非空，最多 500 字符 |
+| `voice_name` | string | 否 | `zh-CN-XiaoxiaoNeural` | Edge TTS 语音名称，校验规则同创建任务 |
+| `speech_rate` | string | 否 | `+0%` | 语速，格式 `[+-]数字%` |
+
+**成功响应** `200`：
+
+- `Content-Type: audio/mpeg`，响应体为 MP3 二进制。
+- `Cache-Control: no-store`。
+- 临时音频在响应完成后删除，客户端可直接将 Blob 交给 `Audio` 播放，无需下载或轮询任务。
+
+**错误**：
+
+| 状态码 | code | 触发条件 |
+| --- | --- | --- |
+| 400 | `empty_text` | 文本缺失、为空或仅含空白 |
+| 422 | `text_too_long` | 文本超过 500 字符 |
+| 422 | `invalid_config` | `voice_name` 或 `speech_rate` 非法 |
+| 502 | `tts_unavailable` | Edge TTS 合成失败 |
+| 500 | `preview_failed` | 临时文件写入或其他非预期错误 |

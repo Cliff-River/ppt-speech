@@ -65,7 +65,21 @@
     "defaultLabel": "既定",
     "loading": "読み込み中…",
     "selectPlaceholder": "読み上げに使用する音声を選択してください",
-    "multilingualBadge": "多言語"
+    "multilingualBadge": "多言語",
+    "preview": {
+      "title": "音声プレビュー",
+      "description": "テキストを入力し、選択中の音声と読み上げ速度で再生します",
+      "textLabel": "プレビューテキスト",
+      "placeholder": "読み上げるテキストを入力",
+      "currentVoice": "選択中の音声：{name}",
+      "noVoice": "先に音声を選択してください",
+      "play": "試聴",
+      "loading": "プレビュー音声を生成中…",
+      "playing": "再生中…",
+      "stop": "再生を停止",
+      "failed": "試聴に失敗しました。もう一度お試しください。",
+      "playFailed": "音声を再生できませんでした。もう一度お試しください。"
+    }
   },
   "upload": {
     "section": "アップロード",

@@ -257,6 +257,93 @@ class TestServerApp(unittest.TestCase):
         self.assertEqual(resp.json()["code"], "voices_failed")
 
     # ------------------------------------------------------------------
+    # 语音试听
+    # ------------------------------------------------------------------
+
+    def test_voice_preview_success(self) -> None:
+        preview_path: Path | None = None
+
+        def write_audio(text, save_path, voice_name, speech_rate):
+            nonlocal preview_path
+            preview_path = save_path
+            save_path.parent.mkdir(parents=True, exist_ok=True)
+            save_path.write_bytes(b"fake mp3")
+
+        with patch(
+            "ppt_speech.tts_client.text_to_mp3",
+            new=AsyncMock(side_effect=write_audio),
+        ) as synthesize:
+            with self._client() as client:
+                resp = client.post(
+                    "/api/v1/voices/preview",
+                    data={
+                        "text": "你好，世界",
+                        "voice_name": "zh-CN-XiaoxiaoNeural",
+                        "speech_rate": "-10%",
+                    },
+                )
+
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.content, b"fake mp3")
+        self.assertEqual(resp.headers["content-type"], "audio/mpeg")
+        self.assertEqual(resp.headers["cache-control"], "no-store")
+        synthesize.assert_awaited_once()
+        self.assertIsNotNone(preview_path)
+        self.assertFalse(preview_path.exists())
+
+    def test_voice_preview_empty_text(self) -> None:
+        with self._client() as client:
+            resp = client.post("/api/v1/voices/preview", data={"text": "  "})
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.json()["code"], "empty_text")
+
+    def test_voice_preview_text_too_long(self) -> None:
+        with self._client() as client:
+            resp = client.post("/api/v1/voices/preview", data={"text": "字" * 501})
+        self.assertEqual(resp.status_code, 422)
+        self.assertEqual(resp.json()["code"], "text_too_long")
+
+    def test_voice_preview_invalid_voice(self) -> None:
+        with self._client() as client:
+            resp = client.post(
+                "/api/v1/voices/preview",
+                data={"text": "你好", "voice_name": "bad-voice"},
+            )
+        self.assertEqual(resp.status_code, 422)
+        self.assertEqual(resp.json()["code"], "invalid_config")
+
+    def test_voice_preview_invalid_rate(self) -> None:
+        with self._client() as client:
+            resp = client.post(
+                "/api/v1/voices/preview",
+                data={"text": "你好", "speech_rate": "1.0"},
+            )
+        self.assertEqual(resp.status_code, 422)
+        self.assertEqual(resp.json()["code"], "invalid_config")
+
+    def test_voice_preview_tts_error(self) -> None:
+        from edge_tts.exceptions import EdgeTTSException
+
+        with patch(
+            "ppt_speech.tts_client.text_to_mp3",
+            new=AsyncMock(side_effect=EdgeTTSException("boom")),
+        ):
+            with self._client() as client:
+                resp = client.post("/api/v1/voices/preview", data={"text": "你好"})
+        self.assertEqual(resp.status_code, 502)
+        self.assertEqual(resp.json()["code"], "tts_unavailable")
+
+    def test_voice_preview_unexpected_error(self) -> None:
+        with patch(
+            "ppt_speech.tts_client.text_to_mp3",
+            new=AsyncMock(side_effect=RuntimeError("boom")),
+        ):
+            with self._client() as client:
+                resp = client.post("/api/v1/voices/preview", data={"text": "你好"})
+        self.assertEqual(resp.status_code, 500)
+        self.assertEqual(resp.json()["code"], "preview_failed")
+
+    # ------------------------------------------------------------------
     # 查询任务
     # ------------------------------------------------------------------
 

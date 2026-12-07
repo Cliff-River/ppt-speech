@@ -10,9 +10,17 @@ import type { ApiError, ListVoicesResponse, Voice } from "@/lib/types/voice";
 import { API_BASE_URL, request } from "./api";
 
 const VOICES_ENDPOINT = "/api/v1/voices";
+const VOICE_PREVIEW_ENDPOINT = "/api/v1/voices/preview";
 const VOICES_CACHE_TTL_MS = 5 * 60 * 1000;
 
 type FetchVoicesResult = { data: Voice[]; ok: true } | { error: ApiError; ok: false };
+type PreviewVoiceResult = { data: Blob; ok: true } | { error: ApiError; ok: false };
+
+interface PreviewVoiceParams {
+  text: string;
+  voiceName: string;
+  speechRate: string;
+}
 
 interface VoicesCacheEntry {
   data: Voice[];
@@ -72,5 +80,44 @@ export async function fetchVoices(
     return result;
   } finally {
     if (inflight === promise) inflight = null;
+  }
+}
+
+/** 使用指定语音与语速合成短文本，返回可直接播放的 MP3 Blob。 */
+export async function previewVoice(
+  params: PreviewVoiceParams,
+  signal?: AbortSignal,
+): Promise<PreviewVoiceResult> {
+  const formData = new FormData();
+  formData.append("text", params.text);
+  formData.append("voice_name", params.voiceName);
+  formData.append("speech_rate", params.speechRate);
+
+  try {
+    const response = await fetch(`${API_BASE_URL}${VOICE_PREVIEW_ENDPOINT}`, {
+      method: "POST",
+      headers: { Accept: "audio/mpeg" },
+      body: formData,
+      signal,
+    });
+    if (!response.ok) {
+      const body = (await response.json().catch(() => null)) as Partial<ApiError> | null;
+      return {
+        ok: false,
+        error: {
+          code: body?.code ?? `http_${response.status}`,
+          detail: body?.detail ?? (response.statusText || `HTTP ${response.status}`),
+        },
+      };
+    }
+    return { ok: true, data: await response.blob() };
+  } catch (err) {
+    return {
+      ok: false,
+      error: {
+        code: "network_error",
+        detail: err instanceof Error ? err.message : String(err),
+      },
+    };
   }
 }

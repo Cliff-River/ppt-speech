@@ -65,7 +65,21 @@
     "defaultLabel": "默认",
     "loading": "加载中…",
     "selectPlaceholder": "请选择一个语音用于配音",
-    "multilingualBadge": "多语言"
+    "multilingualBadge": "多语言",
+    "preview": {
+      "title": "语音试听",
+      "description": "输入文本，使用当前语音与语速播放",
+      "textLabel": "试听文本",
+      "placeholder": "输入要试听的文字",
+      "currentVoice": "当前语音：{name}",
+      "noVoice": "请先选择语音",
+      "play": "试听",
+      "loading": "正在生成试听音频…",
+      "playing": "播放中…",
+      "stop": "停止播放",
+      "failed": "试听失败，请稍后重试",
+      "playFailed": "音频无法播放，请再试一次"
+    }
   },
   "upload": {
     "section": "上传并开始",

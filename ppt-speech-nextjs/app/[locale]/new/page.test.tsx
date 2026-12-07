@@ -123,6 +123,7 @@ describe("NewTaskPage", () => {
     renderWithProviders(<NewTaskPage />);
     expect(screen.getByText("拖拽文件到此处，或点击选择")).toBeInTheDocument();
     expect(screen.getByText("语音选择")).toBeInTheDocument();
+    expect(screen.getByText("语音试听")).toBeInTheDocument();
     expect(screen.getByText("提交任务")).toBeInTheDocument();
     expect(screen.getByText("高级选项")).toBeInTheDocument();
   });

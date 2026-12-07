@@ -7,6 +7,7 @@ import { Button, Spinner, toast, useIsHydrated } from "@heroui/react";
 import FileUpload from "./_components/FileUpload";
 import VoicePicker from "./_components/VoicePicker";
 import AdvancedOptions from "./_components/AdvancedOptions";
+import VoicePreview from "./_components/VoicePreview";
 import { useVoiceSource } from "@/lib/hooks/useVoiceSource";
 import { useVoicesList } from "@/lib/hooks/useVoicesList";
 import { useRecentVoices } from "@/lib/hooks/useRecentVoices";
@@ -53,6 +54,8 @@ export default function NewTaskPage() {
   const list = useVoicesList(source.voices);
   const recent = useRecentVoices();
   const create = useCreateTask();
+  const selectedVoiceInfo =
+    source.voices.find((voice) => voice.ShortName === selectedVoice) ?? null;
 
   // 默认语音：优先 zh-CN-XiaoxiaoNeural，否则取列表第一条
   const defaultVoice = useMemo(() => {
@@ -186,6 +189,14 @@ export default function NewTaskPage() {
           onSelect={setSelectedVoice}
           recentItems={recentItems}
         />
+        <div className="mt-5 border-t border-default-200 pt-5">
+          <VoicePreview
+            key={selectedVoice ?? "no-voice"}
+            voice={selectedVoiceInfo}
+            speechRate={speechRate}
+            rateInvalid={rateInvalid}
+          />
+        </div>
       </section>
 
       <AdvancedOptions

@@ -65,7 +65,21 @@
     "defaultLabel": "Par défaut",
     "loading": "Chargement…",
     "selectPlaceholder": "Sélectionnez une voix pour la narration",
-    "multilingualBadge": "Multilingue"
+    "multilingualBadge": "Multilingue",
+    "preview": {
+      "title": "Écoute de la voix",
+      "description": "Saisissez un texte pour l’écouter avec la voix et la vitesse sélectionnées",
+      "textLabel": "Texte d’écoute",
+      "placeholder": "Saisissez le texte à écouter",
+      "currentVoice": "Voix sélectionnée : {name}",
+      "noVoice": "Sélectionnez d’abord une voix",
+      "play": "Écouter",
+      "loading": "Génération de l’audio…",
+      "playing": "Lecture…",
+      "stop": "Arrêter la lecture",
+      "failed": "Échec de l’écoute. Veuillez réessayer.",
+      "playFailed": "Impossible de lire l’audio. Veuillez réessayer."
+    }
   },
   "upload": {
     "section": "Téléversement",

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { clearVoicesCache, fetchVoices } from "./voice.api";
+import { clearVoicesCache, fetchVoices, previewVoice } from "./voice.api";
 import type { Voice, ApiError } from "@/lib/types/voice";
 
 // 模拟 request 函数
@@ -273,6 +273,97 @@ describe("voice.api.ts", () => {
       resolveRequest({ ok: true, data: { voices: mockVoices } });
       await expect(first).resolves.toEqual({ ok: true, data: mockVoices });
       await expect(second).resolves.toEqual({ ok: true, data: mockVoices });
+    });
+  });
+
+  describe("previewVoice()", () => {
+    const params = {
+      text: "你好",
+      voiceName: "zh-CN-XiaoxiaoNeural",
+      speechRate: "-10%",
+    };
+
+    it("posts form data and returns the MP3 blob", async () => {
+      const blob = new Blob(["mp3"], { type: "audio/mpeg" });
+      const controller = new AbortController();
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: true,
+        blob: vi.fn().mockResolvedValue(blob),
+      });
+      vi.stubGlobal("fetch", fetchMock);
+
+      const result = await previewVoice(params, controller.signal);
+
+      expect(result).toEqual({ ok: true, data: blob });
+      const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+      expect(url).toBe("/api/v1/voices/preview");
+      expect(init.method).toBe("POST");
+      expect(init.headers).toEqual({ Accept: "audio/mpeg" });
+      expect(init.signal).toBe(controller.signal);
+      const body = init.body as FormData;
+      expect(body.get("text")).toBe("你好");
+      expect(body.get("voice_name")).toBe(params.voiceName);
+      expect(body.get("speech_rate")).toBe(params.speechRate);
+    });
+
+    it("returns a structured backend error", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue({
+          ok: false,
+          status: 422,
+          statusText: "Unprocessable Entity",
+          json: vi.fn().mockResolvedValue({ code: "invalid_config", detail: "语速错误" }),
+        }),
+      );
+
+      await expect(previewVoice(params)).resolves.toEqual({
+        ok: false,
+        error: { code: "invalid_config", detail: "语速错误" },
+      });
+    });
+
+    it("falls back to the HTTP status when the error body is not JSON", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue({
+          ok: false,
+          status: 502,
+          statusText: "Bad Gateway",
+          json: vi.fn().mockRejectedValue(new Error("not json")),
+        }),
+      );
+
+      await expect(previewVoice(params)).resolves.toEqual({
+        ok: false,
+        error: { code: "http_502", detail: "Bad Gateway" },
+      });
+    });
+
+    it("uses the numeric status when statusText is empty", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue({
+          ok: false,
+          status: 500,
+          statusText: "",
+          json: vi.fn().mockResolvedValue(null),
+        }),
+      );
+
+      await expect(previewVoice(params)).resolves.toEqual({
+        ok: false,
+        error: { code: "http_500", detail: "HTTP 500" },
+      });
+    });
+
+    it.each([new Error("offline"), "offline"])("normalizes network error %s", async (error) => {
+      vi.stubGlobal("fetch", vi.fn().mockRejectedValue(error));
+
+      await expect(previewVoice(params)).resolves.toEqual({
+        ok: false,
+        error: { code: "network_error", detail: "offline" },
+      });
     });
   });
 });
