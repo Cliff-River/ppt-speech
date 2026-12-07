@@ -61,6 +61,17 @@ describe("VoicePicker", () => {
     ).toBeTruthy();
   });
 
+  it("试听插槽渲染在筛选面板之前", () => {
+    renderWithProviders(
+      <VoicePicker {...baseProps} preview={<p>试听占位</p>} />,
+    );
+    const slot = screen.getByTestId("voice-preview-slot");
+    const search = screen.getByLabelText("搜索");
+    expect(
+      slot.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("有最近使用项时渲染最近使用区", () => {
     renderWithProviders(
       <VoicePicker

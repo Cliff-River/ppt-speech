@@ -188,15 +188,15 @@ export default function NewTaskPage() {
           defaultVoice={defaultVoice}
           onSelect={setSelectedVoice}
           recentItems={recentItems}
+          preview={
+            <VoicePreview
+              key={selectedVoice ?? "no-voice"}
+              voice={selectedVoiceInfo}
+              speechRate={speechRate}
+              rateInvalid={rateInvalid}
+            />
+          }
         />
-        <div className="mt-5 border-t border-default-200 pt-5">
-          <VoicePreview
-            key={selectedVoice ?? "no-voice"}
-            voice={selectedVoiceInfo}
-            speechRate={speechRate}
-            rateInvalid={rateInvalid}
-          />
-        </div>
       </section>
 
       <AdvancedOptions

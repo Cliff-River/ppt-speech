@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Voice } from "@/lib/types/voice";
 import type { UseVoicesListResult } from "@/lib/hooks/useVoicesList";
@@ -14,6 +15,8 @@ interface VoicePickerProps {
   defaultVoice: string | null;
   onSelect: (shortName: string) => void;
   recentItems: RecentVoiceItem[];
+  /** 试听面板插槽，渲染在筛选面板之前。 */
+  preview?: ReactNode;
 }
 
 /**
@@ -30,6 +33,7 @@ export default function VoicePicker({
   defaultVoice,
   onSelect,
   recentItems,
+  preview,
 }: VoicePickerProps) {
   const t = useTranslations("voice");
 
@@ -42,6 +46,12 @@ export default function VoicePicker({
 
       {recentItems.length > 0 ? (
         <RecentVoices items={recentItems} selected={selectedVoice} onSelect={onSelect} />
+      ) : null}
+
+      {preview ? (
+        <div data-testid="voice-preview-slot" className="rounded-xl border border-default-200 p-4">
+          {preview}
+        </div>
       ) : null}
 
       <div

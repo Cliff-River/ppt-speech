@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
 import type { Voice } from "@/lib/types/voice";
 import VoicePreview from "./VoicePreview";
@@ -14,11 +14,23 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/api/voice.api", () => ({ previewVoice: mocks.previewVoice }));
 
+const frames: FrameRequestCallback[] = [];
+/** 共享播放进度，测试直接改写以模拟音频播放位置。 */
+const mediaState = { currentTime: 0, duration: 0 };
+
 class MockAudio {
   onended: (() => void) | null = null;
   onerror: (() => void) | null = null;
   play = mocks.play;
   pause = mocks.pause;
+
+  get currentTime() {
+    return mediaState.currentTime;
+  }
+
+  get duration() {
+    return mediaState.duration;
+  }
 
   constructor(public url: string) {}
 }
@@ -38,7 +50,15 @@ const VOICE: Voice = {
 describe("VoicePreview", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    frames.length = 0;
+    mediaState.currentTime = 0;
+    mediaState.duration = 0;
     vi.stubGlobal("Audio", MockAudio);
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
     Object.defineProperty(URL, "createObjectURL", {
       configurable: true,
       value: mocks.createObjectURL.mockReturnValue("blob:preview"),
@@ -84,6 +104,35 @@ describe("VoicePreview", () => {
     expect(mocks.pause).toHaveBeenCalledTimes(1);
     expect(mocks.revokeObjectURL).toHaveBeenCalledWith("blob:preview");
     expect(screen.getByRole("button", { name: "试听" })).toBeInTheDocument();
+  });
+
+  it("播放时文本框灰显，朗读光标随进度移动", async () => {
+    renderWithProviders(<VoicePreview voice={VOICE} speechRate="+0%" rateInvalid={false} />);
+    fireEvent.change(screen.getByLabelText("试听文本"), {
+      target: { value: "一二三四五六七八九十" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "试听" }));
+    await screen.findByRole("button", { name: "停止播放" });
+
+    // 播放中文本框被只读灰底面板替换，完整文本与朗读光标可见
+    expect(screen.queryByRole("textbox", { name: "试听文本" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("preview-karaoke").textContent).toBe("一二三四五六七八九十");
+    expect(screen.getByTestId("preview-caret")).toBeInTheDocument();
+
+    // 播放到一半时，光标移动到文本中部
+    mediaState.duration = 10;
+    mediaState.currentTime = 5;
+    const frame = frames.pop();
+    await act(async () => {
+      frame?.(0);
+    });
+    expect(screen.getByTestId("preview-spoken").textContent).toBe("一二三四五");
+
+    // 停止后恢复可编辑文本框并保留原文
+    fireEvent.click(screen.getByRole("button", { name: "停止播放" }));
+    expect(screen.getByRole("textbox", { name: "试听文本" })).toHaveValue(
+      "一二三四五六七八九十",
+    );
   });
 
   it("合成失败时显示后端错误", async () => {
