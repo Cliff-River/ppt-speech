@@ -554,7 +554,7 @@ components/                   # 跨页面共用
 ## 7. 国际化（i18n）
 
 - 语言：`zh`（默认）、`en`、`fr`、`ja`；启用 locale 自动检测（Cookie `NEXT_LOCALE` → `Accept-Language`）。
-- 路由：`app/[locale]/` + `proxy.ts`（next-intl middleware）。
+- 路由：`app/[locale]/` + `proxy.ts`（next-intl middleware）。方案与取舍见 [ADR-0004](./adr/0004-internationalization.md)。
 - 文案按域组织在 `messages/{locale}.json`，主要命名空间：`app`、`nav`、`pages`、`common`、
   `upload`、`voice`、`options`、`task`、`taskList`、`taskDetail`、`progress`、`error`、`home`、`about`。
 - 阶段 / 状态文案通过纯映射表（`lib/utils/taskMeta.ts`）指向 i18n key：
@@ -576,6 +576,9 @@ components/                   # 跨页面共用
 - 纯逻辑（映射、校验、解析、格式化）→ `lib/utils/`；副作用与状态 → `lib/hooks/`；
   网络 → `lib/api/`；类型 → `lib/types/`；常量 → `lib/constants/`。
 - `lib/api/` 每个文件对应一个资源域；组件目录 PascalCase，`index.tsx` 做桶导出。
+- 页面级内容（Hero、区块组合、状态聚合）直接写在路由的 `page.tsx`；`_components/` 只放该路由专用的子组件
+  （PascalCase 单文件），**不再**用 `_components/index.tsx` 充当页面容器；跨路由复用的组件放 `components/`
+  （如 `components/layout`、`components/ui`、`components/providers`）。
 
 ### 8.2 React / Next.js 硬约束
 
