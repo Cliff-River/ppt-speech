@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithProviders } from "@/tests/renderWithProviders";
 import type { Voice } from "@/lib/types/voice";
+import { getDefaultVoicePreviewText } from "@/lib/utils/voicePreview";
 import VoicePreview from "./VoicePreview";
 
 const mocks = vi.hoisted(() => ({
@@ -51,6 +52,17 @@ const VOICE: Voice = {
   Language: "zh",
 };
 
+const EN_VOICE: Voice = {
+  ...VOICE,
+  Name: "Microsoft Server Speech Text to Speech Voice (en-NZ, MitchellNeural)",
+  ShortName: "en-NZ-MitchellNeural",
+  Locale: "en-NZ",
+  FriendlyName: "Mitchell",
+  Language: "en",
+};
+
+const EN_DEFAULT_TEXT = getDefaultVoicePreviewText(EN_VOICE.Locale);
+
 describe("VoicePreview", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -89,6 +101,38 @@ describe("VoicePreview", () => {
       "生活就像海洋，只有意志坚强的人才能到达彼岸",
     );
     expect(screen.getByText("当前语音：晓晓")).toBeInTheDocument();
+  });
+
+  it("语音列表异步加载完成后，默认文本切换为所选语音的语言", async () => {
+    // 模拟进入页面时草稿已回填选中语音名，但语音列表尚未返回：voice 为 null。
+    const { rerender } = renderWithProviders(
+      <VoicePreview voice={null} speechRate="+0%" rateInvalid={false} />,
+    );
+    expect(screen.getByLabelText("试听文本")).toHaveValue(
+      "生活就像海洋，只有意志坚强的人才能到达彼岸",
+    );
+
+    // 语音列表加载完成，拿到 English 语音信息（key 未变，组件不重挂载）。
+    rerender(<VoicePreview voice={EN_VOICE} speechRate="+0%" rateInvalid={false} />);
+    await waitFor(() =>
+      expect(screen.getByLabelText("试听文本")).toHaveValue(EN_DEFAULT_TEXT),
+    );
+  });
+
+  it("用户已编辑文本时，语音信息就绪不覆盖其输入", async () => {
+    const { rerender } = renderWithProviders(
+      <VoicePreview voice={null} speechRate="+0%" rateInvalid={false} />,
+    );
+    fireEvent.change(screen.getByLabelText("试听文本"), {
+      target: { value: "我自己输入的内容" },
+    });
+
+    rerender(<VoicePreview voice={EN_VOICE} speechRate="+0%" rateInvalid={false} />);
+    // 推进微任务，确保默认文本对齐逻辑已执行完毕。
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.getByLabelText("试听文本")).toHaveValue("我自己输入的内容");
   });
 
   it("点击试听发送当前文本、语音和语速并播放返回的音频", async () => {

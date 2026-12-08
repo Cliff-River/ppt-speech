@@ -16,9 +16,19 @@ export function renderWithProviders(
   ui: ReactElement,
   { locale = "zh" }: { locale?: TestLocale } = {},
 ) {
-  return render(
+  const result = render(
     <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]}>
       {ui}
     </NextIntlClientProvider>,
   );
+  return {
+    ...result,
+    // rerender 会替换整棵渲染树，必须重新包裹 Provider，否则 next-intl context 丢失。
+    rerender: (nextUi: ReactElement) =>
+      result.rerender(
+        <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]}>
+          {nextUi}
+        </NextIntlClientProvider>,
+      ),
+  };
 }

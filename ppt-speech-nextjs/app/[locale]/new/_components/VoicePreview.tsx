@@ -60,6 +60,8 @@ export default function VoicePreview({ voice, speechRate, rateInvalid }: VoicePr
   const abortRef = useRef<AbortController | null>(null);
   const frameRef = useRef<number | null>(null);
   const wordIndexRef = useRef(-1);
+  /** 用户是否手动编辑过试听文本；编辑后切换/加载语音不再覆盖其输入。 */
+  const editedRef = useRef(false);
 
   const stopFrameLoop = useCallback(() => {
     if (frameRef.current !== null) {
@@ -96,6 +98,25 @@ export default function VoicePreview({ voice, speechRate, rateInvalid }: VoicePr
     },
     [releaseCache, stopPlayback],
   );
+
+  /**
+   * 首次进入页面时语音列表可能尚未加载完成：`voice` 为 null，
+   * 默认文本只能先用 UI 语言生成。等语音信息就绪后，若用户尚未手动编辑，
+   * 用所选语音自身语言的默认文案替换，保证试听文本与语音语言一致。
+   * 切换语音时父组件通过 `key` 重挂载本组件，文本与编辑标记会一并重置。
+   */
+  useEffect(() => {
+    if (!voice) return;
+    let alive = true;
+    queueMicrotask(() => {
+      if (!alive || editedRef.current) return;
+      const defaultText = getDefaultVoicePreviewText(voice.Locale);
+      setText((prev) => (prev === defaultText ? prev : defaultText));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [voice]);
 
   /** 播放一段已合成的音频，按词时间轴推进高亮。 */
   const playSpeech = useCallback(
@@ -269,7 +290,7 @@ export default function VoicePreview({ voice, speechRate, rateInvalid }: VoicePr
             data-testid="preview-karaoke"
             data-spoken-index={spokenIndex}
             aria-label={t("textLabel")}
-            className="min-h-24 w-full whitespace-pre-wrap break-words rounded-lg border border-default-200 bg-default-100 p-3 text-sm leading-6 text-default-400"
+            className="min-h-24 w-full whitespace-pre-wrap wrap-break-word rounded-lg border border-default-200 bg-default-100 p-3 text-sm leading-6 text-default-400"
           >
             {activeSegments ? (
               <>
@@ -327,6 +348,7 @@ export default function VoicePreview({ voice, speechRate, rateInvalid }: VoicePr
           fullWidth
           value={text}
           onChange={(value) => {
+            editedRef.current = true;
             setText(value);
             setError(null);
           }}
