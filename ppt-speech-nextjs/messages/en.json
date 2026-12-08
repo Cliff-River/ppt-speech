@@ -78,7 +78,11 @@
       "playing": "Playing…",
       "stop": "Stop playback",
       "failed": "Preview failed. Please try again.",
-      "playFailed": "The audio could not be played. Please try again."
+      "playFailed": "The audio could not be played. Please try again.",
+      "download": "Generate & Download",
+      "downloadHint": "Generate speech from the preview text and download it",
+      "downloading": "Generating & downloading…",
+      "downloadFailed": "Generation failed. Please try again."
     }
   },
   "upload": {

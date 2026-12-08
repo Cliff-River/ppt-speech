@@ -78,7 +78,11 @@
       "playing": "播放中…",
       "stop": "停止播放",
       "failed": "试听失败，请稍后重试",
-      "playFailed": "音频无法播放，请再试一次"
+      "playFailed": "音频无法播放，请再试一次",
+      "download": "生成并下载",
+      "downloadHint": "根据试听文本生成语音并下载",
+      "downloading": "正在生成并下载…",
+      "downloadFailed": "生成失败，请稍后重试"
     }
   },
   "upload": {

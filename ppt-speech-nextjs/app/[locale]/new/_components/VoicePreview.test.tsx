@@ -7,6 +7,7 @@ import VoicePreview from "./VoicePreview";
 
 const mocks = vi.hoisted(() => ({
   previewVoice: vi.fn(),
+  triggerBlobDownload: vi.fn(),
   play: vi.fn(),
   pause: vi.fn(),
   createObjectURL: vi.fn(),
@@ -16,6 +17,9 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/api/voice.api", () => ({ previewVoice: mocks.previewVoice }));
+vi.mock("@/lib/utils/download", () => ({
+  triggerBlobDownload: mocks.triggerBlobDownload,
+}));
 
 const frames: FrameRequestCallback[] = [];
 /** 共享播放进度，测试直接改写以模拟音频播放位置。 */
@@ -62,6 +66,16 @@ const EN_VOICE: Voice = {
 };
 
 const EN_DEFAULT_TEXT = getDefaultVoicePreviewText(EN_VOICE.Locale);
+
+/**
+ * 下载按钮被 Tooltip.Trigger 包裹，而该 wrapper 也带 `role="button"`，
+ * 直接按 role 查询会命中两个元素；这里从按钮文本定位真实 <button>。
+ */
+function getDownloadButton(): HTMLButtonElement {
+  const button = screen.getByText("生成并下载").closest("button");
+  if (!button) throw new Error("未找到生成并下载按钮");
+  return button;
+}
 
 describe("VoicePreview", () => {
   beforeEach(() => {
@@ -272,6 +286,54 @@ describe("VoicePreview", () => {
     renderWithProviders(<VoicePreview voice={VOICE} speechRate="+0%" rateInvalid={false} />);
     fireEvent.change(screen.getByLabelText("试听文本"), { target: { value: "   " } });
     expect(screen.getByRole("button", { name: "试听" })).toBeDisabled();
+  });
+
+  it("点击生成并下载会合成音频并触发 MP3 下载", async () => {
+    renderWithProviders(<VoicePreview voice={VOICE} speechRate="+0%" rateInvalid={false} />);
+    fireEvent.click(getDownloadButton());
+
+    await waitFor(() => expect(mocks.triggerBlobDownload).toHaveBeenCalledTimes(1));
+    expect(mocks.previewVoice).toHaveBeenCalledWith(
+      {
+        text: "生活就像海洋，只有意志坚强的人才能到达彼岸",
+        voiceName: VOICE.ShortName,
+        speechRate: "+0%",
+      },
+      expect.any(AbortSignal),
+    );
+    const [blob, filename] = mocks.triggerBlobDownload.mock.calls[0] as [Blob, string];
+    expect(blob).toBeInstanceOf(Blob);
+    expect(filename).toMatch(/^preview-zh-CN-XiaoxiaoNeural-\d{8}-\d{6}\.mp3$/);
+  });
+
+  it("试听已合成相同音频时，下载直接复用缓存不重复合成", async () => {
+    renderWithProviders(<VoicePreview voice={VOICE} speechRate="+0%" rateInvalid={false} />);
+    // 先试听合成并建立缓存
+    fireEvent.click(screen.getByRole("button", { name: "试听" }));
+    fireEvent.click(await screen.findByRole("button", { name: "停止播放" }));
+    expect(mocks.previewVoice).toHaveBeenCalledTimes(1);
+
+    // 再下载：命中缓存，不再请求后端
+    fireEvent.click(getDownloadButton());
+    await waitFor(() => expect(mocks.triggerBlobDownload).toHaveBeenCalledTimes(1));
+    expect(mocks.previewVoice).toHaveBeenCalledTimes(1);
+  });
+
+  it("下载合成失败时显示错误且不触发下载", async () => {
+    mocks.previewVoice.mockResolvedValue({
+      ok: false,
+      error: { code: "tts_unavailable", detail: "语音服务暂不可用" },
+    });
+    renderWithProviders(<VoicePreview voice={VOICE} speechRate="+0%" rateInvalid={false} />);
+    fireEvent.click(getDownloadButton());
+
+    expect(await screen.findByText("语音服务暂不可用")).toBeInTheDocument();
+    expect(mocks.triggerBlobDownload).not.toHaveBeenCalled();
+  });
+
+  it("无语音时禁用生成并下载", () => {
+    renderWithProviders(<VoicePreview voice={null} speechRate="+0%" rateInvalid={false} />);
+    expect(getDownloadButton()).toBeDisabled();
   });
 
   it("卸载时中止未完成请求并停止播放", async () => {

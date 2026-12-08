@@ -78,7 +78,11 @@
       "playing": "Lecture…",
       "stop": "Arrêter la lecture",
       "failed": "Échec de l’écoute. Veuillez réessayer.",
-      "playFailed": "Impossible de lire l’audio. Veuillez réessayer."
+      "playFailed": "Impossible de lire l’audio. Veuillez réessayer.",
+      "download": "Générer et télécharger",
+      "downloadHint": "Générer la voix à partir du texte d’écoute et la télécharger",
+      "downloading": "Génération et téléchargement…",
+      "downloadFailed": "Échec de la génération. Veuillez réessayer."
     }
   },
   "upload": {

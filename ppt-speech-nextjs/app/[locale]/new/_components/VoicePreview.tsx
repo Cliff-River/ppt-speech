@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Button, Label, Spinner, TextArea, TextField } from "@heroui/react";
-import { Play, Square, Volume2 } from "lucide-react";
+import { Button, Label, Spinner, TextArea, TextField, Tooltip } from "@heroui/react";
+import { Download, Play, Square, Volume2 } from "lucide-react";
 import { previewVoice } from "@/lib/api/voice.api";
 import type { PreviewWord, Voice } from "@/lib/types/voice";
+import { triggerBlobDownload } from "@/lib/utils/download";
 import {
   buildPreviewSegments,
   getDefaultVoicePreviewText,
@@ -23,6 +24,8 @@ interface CachedSpeech {
   /** 合成参数指纹：文本、语音或语速变化即失效。 */
   key: string;
   url: string;
+  /** 原始音频 Blob，供「生成并下载」复用，避免重复合成。 */
+  blob: Blob;
   words: PreviewWord[];
   durationMs: number;
 }
@@ -31,6 +34,16 @@ interface ActiveSpeech {
   text: string;
   /** 词片段映射；`null` 表示无词边界，走字符比例降级。 */
   segments: PreviewSegment[] | null;
+}
+
+/** 生成下载文件名：preview-{音色名}-{年月日}-{时分秒}.mp3。 */
+function buildDownloadFilename(shortName: string): string {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(
+    now.getDate(),
+  )}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  return `preview-${shortName}-${stamp}.mp3`;
 }
 
 const CARET = (
@@ -55,6 +68,7 @@ export default function VoicePreview({ voice, speechRate, rateInvalid }: VoicePr
   const [fallbackLength, setFallbackLength] = useState(0);
   const [activeSpeech, setActiveSpeech] = useState<ActiveSpeech | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cacheRef = useRef<CachedSpeech | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -244,12 +258,57 @@ export default function VoicePreview({ voice, speechRate, rateInvalid }: VoicePr
     const speech: CachedSpeech = {
       key,
       url: URL.createObjectURL(result.data.blob),
+      blob: result.data.blob,
       words: result.data.words,
       durationMs: result.data.durationMs,
     };
     cacheRef.current = speech;
     setLoading(false);
     await playSpeech(speech, previewText);
+  };
+
+  /** 合成当前文本并下载为 MP3；命中试听缓存时直接复用，不重复请求。 */
+  const handleDownload = async () => {
+    if (!voice || !text.trim() || rateInvalid || loading || playing || downloading) return;
+
+    const previewText = text.trim();
+    const key = `${voice.ShortName}|${speechRate}|${previewText}`;
+    const cached = cacheRef.current;
+    setError(null);
+
+    if (cached && cached.key === key) {
+      triggerBlobDownload(cached.blob, buildDownloadFilename(voice.ShortName));
+      return;
+    }
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setDownloading(true);
+    try {
+      const result = await previewVoice(
+        { text: previewText, voiceName: voice.ShortName, speechRate },
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+
+      if (!result.ok) {
+        setError(result.error.detail || t("downloadFailed"));
+        return;
+      }
+
+      releaseCache();
+      const speech: CachedSpeech = {
+        key,
+        url: URL.createObjectURL(result.data.blob),
+        blob: result.data.blob,
+        words: result.data.words,
+        durationMs: result.data.durationMs,
+      };
+      cacheRef.current = speech;
+      triggerBlobDownload(result.data.blob, buildDownloadFilename(voice.ShortName));
+    } finally {
+      setDownloading(false);
+    }
   };
 
   const activeSegments = activeSpeech?.segments ?? null;
@@ -374,31 +433,63 @@ export default function VoicePreview({ voice, speechRate, rateInvalid }: VoicePr
             {text.length} / {VOICE_PREVIEW_MAX_LENGTH}
           </p>
         </div>
-        <Button
-          variant="secondary"
-          className="shrink-0 sm:min-w-32"
-          isPending={loading}
-          isDisabled={!voice || !text.trim() || rateInvalid || loading}
-          onPress={handlePreview}
-        >
-          {({ isPending }) =>
-            isPending ? (
-              <>
-                <Spinner color="current" size="sm" />
-                {t("loading")}
-              </>
-            ) : (
-              <>
-                {playing ? (
-                  <Square className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Play className="h-4 w-4" aria-hidden="true" />
-                )}
-                {playing ? t("stop") : t("play")}
-              </>
-            )
-          }
-        </Button>
+        <div className="flex shrink-0 gap-2">
+          <Button
+            variant="secondary"
+            className="sm:min-w-28"
+            isPending={loading}
+            isDisabled={
+              !voice || !text.trim() || rateInvalid || loading || downloading
+            }
+            onPress={handlePreview}
+          >
+            {({ isPending }) =>
+              isPending ? (
+                <>
+                  <Spinner color="current" size="sm" />
+                  {t("loading")}
+                </>
+              ) : (
+                <>
+                  {playing ? (
+                    <Square className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Play className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {playing ? t("stop") : t("play")}
+                </>
+              )
+            }
+          </Button>
+          <Tooltip delay={150}>
+            <Tooltip.Trigger>
+              <Button
+                variant="secondary"
+                className="sm:min-w-32"
+                isPending={downloading}
+                isDisabled={
+                  !voice || !text.trim() || rateInvalid || loading || playing || downloading
+                }
+                onPress={handleDownload}
+              >
+                {({ isPending }) =>
+                  isPending ? (
+                    <>
+                      <Spinner color="current" size="sm" />
+                      {t("downloading")}
+                    </>
+                  ) : (
+                    <>
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                      {t("download")}
+                    </>
+                  )
+                }
+              </Button>
+            </Tooltip.Trigger>
+            <Tooltip.Content placement="top">{t("downloadHint")}</Tooltip.Content>
+          </Tooltip>
+        </div>
       </div>
 
       {error ? <p className="text-sm text-danger">{error}</p> : null}
