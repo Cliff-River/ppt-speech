@@ -5,6 +5,13 @@
 - 后端 `ppt-speech-python/`：FastAPI + Redis + SSE，负责将 PPT 备注合成语音、嵌入音频并输出结果文件
 - 前端 `ppt-speech-nextjs/`：Next.js + HeroUI + Tailwind，负责语音选择、上传任务、实时进度与下载
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/home-hero-dark.png">
+    <img src="docs/assets/home-hero-light.png" alt="首页 Hero：开源免费的 PPT 配音平台" width="100%">
+  </picture>
+</p>
+
 ## 快速开始（本地联调）
 
 ### 1) 启动后端
