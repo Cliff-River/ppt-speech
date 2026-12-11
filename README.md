@@ -1,4 +1,4 @@
-# ppt-speech
+# ppt-speech ：开源免费的 PPT 配音平台
 
 前后端分离的 PowerPoint 配音平台：
 
